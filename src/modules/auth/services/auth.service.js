@@ -1,0 +1,24 @@
+import { api } from "@/lib/apiClient";
+
+// Auth module ki saari API calls yahin. Components/pages seedha fetch nahi karte.
+
+// Backend par kaunse OTP channels chalu hain (email; baad mein sms/whatsapp)
+export const getOptions = () => api.get("/auth/options");
+
+// language: OTP email kis bhasha mein aaye (naye user ke account ki bhasha bhi)
+export const requestOtp = ({ channel = "email", identifier, language }) =>
+  api.post("/auth/otp/request", { channel, identifier, language });
+
+export const verifyOtp = ({ channel = "email", identifier, code, language }) =>
+  api.post("/auth/otp/verify", { channel, identifier, code, language });
+
+export const getMe = () => api.get("/auth/me");
+
+export const logout = () => api.post("/auth/logout");
+
+// SIRF development: demo accounts (backend mein DEV_LOGIN band ho to 404)
+export const getDevAccounts = () => api.get("/auth/dev/accounts");
+export const devLogin = (email) => api.post("/auth/dev/login", { email });
+
+// { themePreference } aur/ya { language }
+export const updatePreferences = (preferences) => api.patch("/auth/me/preferences", preferences);

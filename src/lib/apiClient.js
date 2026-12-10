@@ -4,18 +4,49 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 const SHOP_ID = process.env.NEXT_PUBLIC_SHOP_ID;
 
+// Backend error ki poori jaankari. code + params se UI Hindi/English message
+// dikhata hai (useI18n().tError(err)); message English fallback hai.
+export class ApiError extends Error {
+  constructor(message, { status, code, params, errors, retryAfter } = {}) {
+    super(message);
+    this.status = status;
+    this.code = code || null;
+    this.params = params || null;
+    this.errors = errors || null;
+    this.retryAfter = retryAfter || null;
+  }
+}
+
 export async function apiRequest(path, options = {}) {
+  // File upload (FormData): Content-Type browser khud lagata hai (boundary ke saath)
+  const isForm = typeof FormData !== "undefined" && options.body instanceof FormData;
   const headers = {
-    "Content-Type": "application/json",
+    ...(isForm ? {} : { "Content-Type": "application/json" }),
     ...(SHOP_ID ? { "x-shop-id": SHOP_ID } : {}),
     ...options.headers,
   };
 
-  const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+  let res;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers,
+      credentials: "include", // login cookie (httpOnly) saath bhejo
+    });
+  } catch {
+    throw new ApiError("Cannot reach the server", { status: 0, code: "NETWORK_ERROR" });
+  }
+
   const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    throw new Error(data.message || `Request failed (${res.status})`);
+    throw new ApiError(data.message || `Request failed (${res.status})`, {
+      status: res.status,
+      code: data.code,
+      params: data.params,
+      errors: data.errors,
+      retryAfter: data.retryAfter || Number(res.headers.get("retry-after")) || null,
+    });
   }
   return data;
 }
@@ -24,5 +55,12 @@ export const api = {
   get: (path) => apiRequest(path),
   post: (path, body) => apiRequest(path, { method: "POST", body: JSON.stringify(body) }),
   put: (path, body) => apiRequest(path, { method: "PUT", body: JSON.stringify(body) }),
+  patch: (path, body) => apiRequest(path, { method: "PATCH", body: JSON.stringify(body) }),
   delete: (path) => apiRequest(path, { method: "DELETE" }),
+  /** File bhejna: api.upload("/shops/1/logo", { logo: file }) */
+  upload: (path, files, method = "POST") => {
+    const form = new FormData();
+    for (const [field, file] of Object.entries(files)) form.append(field, file);
+    return apiRequest(path, { method, body: form });
+  },
 };

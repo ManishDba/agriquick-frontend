@@ -1,26 +1,126 @@
 @import "tailwindcss";
 
+/*
+  Theme tokens: "AgriQuick Fresh Commerce" design system (ui/agriquick_design_system.md).
+  Asli values ThemeProvider (src/theme) runtime par lagata hai (shop branding, dark mode);
+  yahan default hain taaki JS load hone se pehle bhi page sahi dikhe.
+  Components mein rang hardcode mat karo: bg-primary, bg-surface, text-muted, border-border ... use karo.
+*/
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --aq-primary: #176b3a;
+  --aq-primary-foreground: #ffffff;
+  --aq-primary-container: #c1ffd4;
+  --aq-secondary: #299d55;
+  --aq-secondary-foreground: #00210d;
+  --aq-accent: #f5b82e;
+  --aq-accent-foreground: #261900;
+  --aq-background: #f7f9f5;
+  --aq-surface: #ffffff;
+  --aq-surface-muted: #eff1ee;
+  --aq-surface-tint: #e8f4e8;
+  --aq-text: #141e17;
+  --aq-muted: #3e4941;
+  --aq-border: #bdcabe;
+  --aq-danger: #ba1a1a;
+  --aq-danger-container: #ffdad6;
+  --aq-success: #176b3a;
+  --aq-success-container: #c1ffd4;
+  --aq-sidebar: #176b3a;
+  --aq-sidebar-foreground: #ffffff;
+  --aq-sidebar-muted: #c1ffd4;
+  --aq-sidebar-active: #299d55;
+  --aq-sidebar-active-foreground: #00210d;
+  --aq-radius: 8px;
+  --aq-radius-card: 16px;
+  --aq-shadow-card: 0 2px 8px rgb(20 83 45 / 0.05);
+  --aq-shadow-raised: 0 8px 20px rgb(20 83 45 / 0.08);
+  color-scheme: light;
 }
 
+:root[data-theme="dark"] {
+  --aq-primary: #6fd69a;
+  --aq-primary-foreground: #00391b;
+  --aq-primary-container: #0f5129;
+  --aq-secondary: #8bdda2;
+  --aq-secondary-foreground: #00210d;
+  --aq-accent: #f5b82e;
+  --aq-accent-foreground: #261900;
+  --aq-background: #0e1511;
+  --aq-surface: #161f19;
+  --aq-surface-muted: #1d2821;
+  --aq-surface-tint: #1a2e21;
+  --aq-text: #e1e9e2;
+  --aq-muted: #b4c2b6;
+  --aq-border: #3a473d;
+  --aq-danger: #ffb4ab;
+  --aq-danger-container: #5c0b0b;
+  --aq-success: #6fd69a;
+  --aq-success-container: #0f5129;
+  --aq-sidebar: #102419;
+  --aq-sidebar-foreground: #e1e9e2;
+  --aq-sidebar-muted: #9fc9ad;
+  --aq-sidebar-active: #1f6b3f;
+  --aq-sidebar-active-foreground: #ffffff;
+  --aq-shadow-card: 0 2px 8px rgb(0 0 0 / 0.3);
+  --aq-shadow-raised: 0 8px 20px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+/* Tailwind classes <- CSS variables */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-primary: var(--aq-primary);
+  --color-primary-foreground: var(--aq-primary-foreground);
+  --color-primary-container: var(--aq-primary-container);
+  --color-secondary: var(--aq-secondary);
+  --color-secondary-foreground: var(--aq-secondary-foreground);
+  --color-accent: var(--aq-accent);
+  --color-accent-foreground: var(--aq-accent-foreground);
+  --color-background: var(--aq-background);
+  --color-surface: var(--aq-surface);
+  --color-surface-muted: var(--aq-surface-muted);
+  --color-surface-tint: var(--aq-surface-tint);
+  --color-text: var(--aq-text);
+  --color-muted: var(--aq-muted);
+  --color-border: var(--aq-border);
+  --color-danger: var(--aq-danger);
+  --color-danger-container: var(--aq-danger-container);
+  --color-success: var(--aq-success);
+  --color-success-container: var(--aq-success-container);
+  --color-sidebar: var(--aq-sidebar);
+  --color-sidebar-foreground: var(--aq-sidebar-foreground);
+  --color-sidebar-muted: var(--aq-sidebar-muted);
+  --color-sidebar-active: var(--aq-sidebar-active);
+  --color-sidebar-active-foreground: var(--aq-sidebar-active-foreground);
+
+  --radius-theme: var(--aq-radius); /* rounded-theme: buttons, inputs */
+  --radius-card: var(--aq-radius-card); /* rounded-card: cards, modals */
+  --shadow-card: var(--aq-shadow-card);
+  --shadow-raised: var(--aq-shadow-raised);
+
+  /* font-sans = body (Instrument Sans), font-heading = Wix Madefor Display, font-mono = Source Code Pro */
+  --font-sans: var(--aq-font-body, var(--font-instrument-sans)), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--aq-font-heading, var(--font-wix-madefor)), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-source-code-pro), ui-monospace, monospace;
+
+  --ease-state: cubic-bezier(0, 0, 0.2, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Layout settings (theme): content ki chaudai aur "compact" (sab thoda chhota, ek screen mein zyada) */
+:root {
+  --aq-content-width: 80rem;
+}
+:root[data-density="compact"] {
+  font-size: 93.75%; /* 15px: rem par bani har cheez chhoti */
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--aq-background);
+  color: var(--aq-text);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
 }
