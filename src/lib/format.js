@@ -17,6 +17,20 @@ export const formatDate = (value, locale, withTime = false) => {
   }).format(new Date(value));
 };
 
+/** Rupaye: 12500.5 -> "₹12,500.50" (Indian grouping). null/undefined -> "-" */
+export const formatMoney = (value, locale) => {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) return "-";
+  return new Intl.NumberFormat(locale === "hi" ? "hi-IN" : "en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: 2,
+  }).format(Number(value));
+};
+
+/** Maatra: 1250.5 -> "1,250.5" (3 decimal tak, Indian grouping) */
+export const formatQty = (value, locale) =>
+  new Intl.NumberFormat(locale === "hi" ? "hi-IN" : "en-IN", { maximumFractionDigits: 3 }).format(Number(value || 0));
+
 /**
  * Backend error -> form fields ke messages { field: "Hindi/English message" }
  *   error.errors = { name: "NAME_INVALID" }  (validation)

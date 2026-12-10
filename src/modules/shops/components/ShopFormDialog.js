@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Dialog, ErrorBanner, TextField } from "@/components/ui";
+import { Button, Dialog, ErrorBanner, FormSection as Section, TextField } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formErrors } from "@/lib/format";
 import { useSaveShop } from "../hooks/useShopQueries";
-import { INDIAN_STATES } from "../config/indianStates";
+import { StateField } from "./ShopScopeControls";
 
 const FIELDS = ["name", "ownerName", "slug", "phone", "email", "address", "city", "state", "pincode", "gstNumber"];
 const CODE_FIELDS = { GST_TAKEN: "gstNumber", SLUG_TAKEN: "slug" };
@@ -106,18 +106,7 @@ function ShopForm({ shop, canEditSlug, onClose, onSaved }) {
           <TextField {...field("address")} required maxLength={255} placeholder={t("shops.form.addressPlaceholder")} />
         </div>
         <TextField {...field("city")} required maxLength={100} placeholder={t("shops.form.cityPlaceholder")} />
-        <TextField
-          {...field("state")}
-          required
-          maxLength={100}
-          list="aq-indian-states"
-          placeholder={t("shops.form.statePlaceholder")}
-        />
-        <datalist id="aq-indian-states">
-          {INDIAN_STATES.map((s) => (
-            <option key={s} value={s} />
-          ))}
-        </datalist>
+        <StateField {...field("state")} required placeholder={t("shops.form.statePlaceholder")} />
         <TextField {...field("pincode")} required inputMode="numeric" placeholder="411037" className="font-mono" />
       </Section>
 
@@ -140,14 +129,5 @@ function ShopForm({ shop, canEditSlug, onClose, onSaved }) {
         </Button>
       </div>
     </form>
-  );
-}
-
-function Section({ title, children }) {
-  return (
-    <fieldset className="grid gap-4 sm:grid-cols-2">
-      <legend className="mb-3 text-xs font-bold uppercase tracking-wide text-secondary">{title}</legend>
-      {children}
-    </fieldset>
   );
 }

@@ -6,3 +6,4 @@ export { default as LogoUploader } from "./components/LogoUploader";
 export { shopsNavigation } from "./config/navigation";
 // Doosre modules ke liye (jaise category form mein shop chunna)
 export { useShops } from "./hooks/useShopQueries";
+export { ShopScopeFilter, ShopFilterSelect, OwnerSelect, StateField } from "./components/ShopScopeControls";

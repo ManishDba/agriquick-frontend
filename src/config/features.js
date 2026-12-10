@@ -14,7 +14,12 @@ export const features = {
   access: flag(process.env.NEXT_PUBLIC_FEATURE_ACCESS), // users, roles, permissions
   theme: flag(process.env.NEXT_PUBLIC_FEATURE_THEME), // admin ki theme (band: default theme)
   categories: flag(process.env.NEXT_PUBLIC_FEATURE_CATEGORIES), // nested categories
-  // products: flag(process.env.NEXT_PUBLIC_FEATURE_PRODUCTS),
+  brands: flag(process.env.NEXT_PUBLIC_FEATURE_BRANDS), // global + shop brands
+  suppliers: flag(process.env.NEXT_PUBLIC_FEATURE_SUPPLIERS), // shop ke suppliers + khata
+  products: flag(process.env.NEXT_PUBLIC_FEATURE_PRODUCTS), // global catalog + shop products
+  inventory: flag(process.env.NEXT_PUBLIC_FEATURE_INVENTORY), // shop-wise stock
+  purchases: flag(process.env.NEXT_PUBLIC_FEATURE_PURCHASES), // purchase orders + maal aana
+  cart: flag(process.env.NEXT_PUBLIC_FEATURE_CART), // customer ki cart + wishlist
   // orders: flag(process.env.NEXT_PUBLIC_FEATURE_ORDERS),
   // payments: flag(process.env.NEXT_PUBLIC_FEATURE_PAYMENTS),
 };

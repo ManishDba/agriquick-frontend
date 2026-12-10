@@ -2,7 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Badge, Button, ConfirmDialog, ErrorBanner, Icon, SkeletonRows, useNotify } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  DetailCard as Card,
+  DetailItem,
+  ErrorBanner,
+  Icon,
+  SkeletonRows,
+  useNotify,
+} from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { UserFormDialog } from "@/modules/access";
 import { isFeatureEnabled } from "@/config/features";
@@ -103,10 +113,10 @@ export default function ShopDetails({ shopId, showBack = false }) {
         <div className="space-y-6 lg:col-span-2">
           <Card title={t("shops.detail.contact")} icon="phone">
             <dl className="grid gap-3 sm:grid-cols-2">
-              <Item label={t("shops.detail.owner")} value={shop.ownerName} />
-              <Item label={t("shops.detail.mobile")} value={shop.phone} mono />
-              <Item label={t("shops.detail.email")} value={shop.email} />
-              <Item label={t("shops.detail.gst")} value={shop.gstNumber} mono />
+              <DetailItem label={t("shops.detail.owner")} value={shop.ownerName} emptyText={t("shops.detail.notSet")} />
+              <DetailItem label={t("shops.detail.mobile")} value={shop.phone} mono emptyText={t("shops.detail.notSet")} />
+              <DetailItem label={t("shops.detail.email")} value={shop.email} emptyText={t("shops.detail.notSet")} />
+              <DetailItem label={t("shops.detail.gst")} value={shop.gstNumber} mono emptyText={t("shops.detail.notSet")} />
             </dl>
           </Card>
 
@@ -133,8 +143,8 @@ export default function ShopDetails({ shopId, showBack = false }) {
           </Card>
           <Card title={t("shops.detail.shopUrl")} icon="store">
             <dl className="grid gap-3">
-              <Item label={t("shops.detail.shopUrl")} value={shop.slug} mono />
-              <Item label={t("shops.detail.created")} value={formatDate(shop.createdAt, locale)} />
+              <DetailItem label={t("shops.detail.shopUrl")} value={shop.slug} mono emptyText={t("shops.detail.notSet")} />
+              <DetailItem label={t("shops.detail.created")} value={formatDate(shop.createdAt, locale)} emptyText={t("shops.detail.notSet")} />
             </dl>
           </Card>
         </div>
@@ -226,32 +236,5 @@ function ShopTeam({ shop }) {
         />
       )}
     </Card>
-  );
-}
-
-function Card({ title, icon, action, children }) {
-  return (
-    <section className="rounded-card border border-border bg-surface p-5 shadow-card">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-heading text-base font-semibold">
-          <Icon name={icon} className="text-primary" />
-          {title}
-        </h2>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function Item({ label, value, mono = false }) {
-  const { t } = useI18n();
-  return (
-    <div className="rounded-theme bg-surface-muted px-3 py-2.5">
-      <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</dt>
-      <dd className={`mt-0.5 break-words text-sm font-medium ${mono ? "font-mono" : ""} ${value ? "" : "text-muted"}`}>
-        {value || t("shops.detail.notSet")}
-      </dd>
-    </div>
   );
 }

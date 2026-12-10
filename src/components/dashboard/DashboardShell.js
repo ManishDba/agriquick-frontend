@@ -22,7 +22,7 @@ export default function DashboardShell({ children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { t } = useI18n();
 
-  const extra = isAuthenticated ? getNavigation(can) : [];
+  const extra = isAuthenticated ? getNavigation(can, user?.role?.scope) : [];
   const items = extra.length
     ? [{ href: dashboardFor(user), labelKey: "common.home", icon: "home", exact: true }, ...extra]
     : [];

@@ -9,13 +9,12 @@ import {
   Icon,
   PageHeader,
   Pagination,
-  SegmentedControl,
   SkeletonRows,
   controlClass,
   useNotify,
 } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
-import { useShops } from "@/modules/shops";
+import { ShopScopeFilter } from "@/modules/shops";
 import { useI18n } from "@/i18n";
 import { useCategories, useDeleteCategory, useSetCategoryStatus } from "../hooks/useCategoryQueries";
 import CategoryFormDialog from "./CategoryFormDialog";
@@ -62,7 +61,6 @@ export default function CategoriesManager() {
     limit: PAGE_SIZE,
   };
   const categories = useCategories(params);
-  const shops = useShops({ status: "active", limit: 100 }, { enabled: isPlatform });
   const setCategoryStatus = useSetCategoryStatus();
   const deleteCategory = useDeleteCategory();
 
@@ -118,40 +116,22 @@ export default function CategoriesManager() {
               className={`${controlClass} border-border pl-10`}
             />
           </label>
-          <SegmentedControl
-            label={t("categories.colType")}
-            value={scope}
-            onChange={filter(setScope)}
-            options={[
-              { value: "all", label: t("categories.scopeAll") },
-              { value: "global", label: t("categories.scopeGlobal"), icon: "globe" },
-              { value: "shop", label: isPlatform ? t("categories.scopeShop") : t("categories.scopeMine"), icon: "store" },
-            ]}
+          <ShopScopeFilter
+            scope={scope}
+            onScopeChange={filter(setScope)}
+            shopId={shopId}
+            onShopChange={filter(setShopId)}
+            isPlatform={isPlatform}
           />
-          {isPlatform && scope === "shop" && (
-            <select
-              aria-label={t("categories.scopeShop")}
-              value={shopId}
-              onChange={(e) => filter(setShopId)(e.target.value)}
-              className={`${controlClass} border-border lg:w-48`}
-            >
-              <option value="">{t("categories.allShops")}</option>
-              {(shops.data?.shops || []).map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          )}
           <select
             aria-label={t("categories.colStatus")}
             value={status}
             onChange={(e) => filter(setStatus)(e.target.value)}
             className={`${controlClass} border-border lg:w-44`}
           >
-            <option value="">{t("categories.allStatuses")}</option>
-            <option value="active">{t("categories.status.active")}</option>
-            <option value="inactive">{t("categories.status.inactive")}</option>
+            <option value="">{t("common.allStatuses")}</option>
+            <option value="active">{t("common.active")}</option>
+            <option value="inactive">{t("common.inactive")}</option>
           </select>
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input
@@ -263,7 +243,7 @@ function CategoryRow({ category: c, onView, onEdit, onToggle, onDelete, toggling
       <div className="flex flex-wrap items-center gap-2 pl-[52px] md:pl-0">
         <TypeBadge category={c} />
         <StatusBadge status={c.status} />
-        {!c.canEdit && <span className="text-xs text-muted">{t("categories.readOnly")}</span>}
+        {!c.canEdit && <span className="text-xs text-muted">{t("common.readOnly")}</span>}
       </div>
 
       <div className="flex flex-wrap gap-1 pl-[52px] md:justify-end md:pl-0">

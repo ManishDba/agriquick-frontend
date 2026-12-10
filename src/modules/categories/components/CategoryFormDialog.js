@@ -1,18 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Button,
   Dialog,
   ErrorBanner,
-  Icon,
-  ImagePicker,
+  ImageField,
   SelectField,
   TextAreaField,
   TextField,
   useNotify,
 } from "@/components/ui";
-import { useShops } from "@/modules/shops";
+import { OwnerSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
 import { formErrors } from "@/lib/format";
 import {
@@ -80,7 +79,6 @@ function CategoryForm({ category, defaults, me, onClose, onSaved }) {
   const targetShopId = isEdit ? category.shopId : isPlatform ? (form.shopId ? Number(form.shopId) : null) : Number(me.shopId);
 
   const tree = useCategoryTree(isPlatform ? targetShopId : null);
-  const shops = useShops({ status: "active", limit: 100 }, { enabled: isPlatform && !isEdit });
   // Edit: taaza data (image turant badalti hai, list wala object purana ho sakta hai)
   const live = useCategory(category?.id ?? null).data || category;
   const save = useSaveCategory();
@@ -94,9 +92,6 @@ function CategoryForm({ category, defaults, me, onClose, onSaved }) {
     [tree.data, targetShopId, category, maxDepth]
   );
 
-  // Chuni image ka preview (browser memory; band hone par chhodo)
-  const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
-  useEffect(() => () => previewUrl && URL.revokeObjectURL(previewUrl), [previewUrl]);
 
   const set = (field) => (e) => {
     const value = e.target.value;
@@ -137,7 +132,6 @@ function CategoryForm({ category, defaults, me, onClose, onSaved }) {
     }
   };
 
-  const imageUrl = previewUrl || live?.imageUrl;
   const busy = save.isPending || upload.isPending;
 
   return (
@@ -167,60 +161,34 @@ function CategoryForm({ category, defaults, me, onClose, onSaved }) {
           />
         </div>
 
-        {/* Image */}
-        <div className="flex flex-col items-start gap-2">
-          <span className="text-xs font-semibold tracking-wide">{t("categories.form.image")}</span>
-          {imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- upload/preview image
-            <img src={imageUrl} alt="" className="h-28 w-28 rounded-card border border-border object-cover" />
-          ) : (
-            <span className="flex h-28 w-28 items-center justify-center rounded-card bg-surface-muted text-muted">
-              <Icon name="imagePlus" size={28} />
-            </span>
-          )}
-          <div className="flex flex-wrap gap-1">
-            <ImagePicker
-              disabled={busy || removeImage.isPending}
-              loading={isEdit && upload.isPending}
-              onSelect={(f) =>
-                isEdit
-                  ? upload.mutate({ id: category.id, file: f }, { onError: notify.error })
-                  : setFile(f)
-              }
-            >
-              {imageUrl ? t("categories.form.changeImage") : t("categories.form.chooseImage")}
-            </ImagePicker>
-            {isEdit && live.imageUrl && (
-              <Button
-                size="sm"
-                variant="ghost"
-                icon="trash"
-                loading={removeImage.isPending}
-                onClick={() => removeImage.mutate(category.id, { onError: notify.error })}
-              >
-                {t("categories.form.removeImage")}
-              </Button>
-            )}
-            {!isEdit && file && (
-              <Button size="sm" variant="ghost" icon="trash" onClick={() => setFile(null)}>
-                {t("categories.form.removeImage")}
-              </Button>
-            )}
-          </div>
-          <span className="max-w-40 text-xs text-muted">
-            {!isEdit && file ? t("categories.form.imageChosen") : t("categories.form.imageHint")}
-          </span>
-        </div>
-      </div>
+        <ImageField
+          labels={{
+            title: t("categories.form.image"),
+            hint: t("categories.form.imageHint"),
+            choose: t("categories.form.chooseImage"),
+            change: t("categories.form.changeImage"),
+            remove: t("categories.form.removeImage"),
+            pending: t("categories.form.imageChosen"),
+          }}
+          icon="folderTree"
+          imageUrl={live?.imageUrl}
+          isEdit={isEdit}
+          pendingFile={file}
+          onPendingChange={setFile}
+          onUpload={(f) => upload.mutate({ id: category.id, file: f }, { onError: notify.error })}
+          onRemove={() => removeImage.mutate(category.id, { onError: notify.error })}
+          uploading={upload.isPending}
+          removing={removeImage.isPending}
+          disabled={save.isPending}
+        />      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         {isPlatform && !isEdit ? (
-          <SelectField
+          <OwnerSelect
             label={t("categories.form.owner")}
+            globalLabel={t("categories.form.ownerGlobal")}
             value={form.shopId}
             onChange={set("shopId")}
-            placeholder={t("categories.form.ownerGlobal")}
-            options={(shops.data?.shops || []).map((s) => ({ value: String(s.id), label: s.name }))}
             error={fields.shopId}
           />
         ) : (
@@ -245,7 +213,7 @@ function CategoryForm({ category, defaults, me, onClose, onSaved }) {
             label={t("categories.form.status")}
             value={form.status}
             onChange={set("status")}
-            options={["active", "inactive"].map((s) => ({ value: s, label: t(`categories.status.${s}`) }))}
+            options={["active", "inactive"].map((s) => ({ value: s, label: t(`common.${s}`) }))}
           />
         )}
         <TextField

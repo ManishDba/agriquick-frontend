@@ -1,0 +1,115 @@
+"use client";
+
+import { Button, controlClass } from "@/components/ui";
+import { useI18n } from "@/i18n";
+import { LIMITS } from "../config/productOptions";
+
+// Naye row ki pehchaan (React key): saved rows "v<id>", naye "n<number>"
+let rowSeq = 0;
+export const emptyVariant = () => ({ key: `n${(rowSeq += 1)}`, packSize: "", name: "", sku: "", barcode: "", purchasePrice: "", sellingPrice: "", status: "active" });
+
+/** Saved variant -> form row */
+export const variantToRow = (v) => ({
+  key: `v${v.id}`,
+  id: v.id,
+  packSize: String(v.packSize),
+  name: v.customName || "",
+  sku: v.sku || "",
+  barcode: v.barcode || "",
+  purchasePrice: String(v.catalogPrice?.purchasePrice ?? v.purchasePrice ?? ""),
+  sellingPrice: String(v.catalogPrice?.sellingPrice ?? v.sellingPrice ?? ""),
+  status: v.status,
+});
+
+/**
+ * Pack sizes ki table: har row = ek variant (45 kg, 5 kg...).
+ *   errors: { "variants.1.sku": "message" } (backend ke path jaise)
+ * Badi screen par table, mobile par har row ek card.
+ */
+export default function VariantsEditor({ rows, onChange, unitLabel, errors }) {
+  const { t } = useI18n();
+  const update = (i, field, value) => onChange(rows.map((r, j) => (j === i ? { ...r, [field]: value } : r)));
+
+  const cell = (i, field, props = {}) => {
+    const error = errors[`variants.${i}.${field}`];
+    return (
+      <div className="min-w-0">
+        <input
+          aria-label={t(`products.form.${field === "name" ? "variantName" : field}`)}
+          aria-invalid={Boolean(error)}
+          value={rows[i][field]}
+          onChange={(e) => {
+            let v = e.target.value;
+            if (field === "sku") v = v.toUpperCase();
+            if (["packSize", "purchasePrice", "sellingPrice"].includes(field)) v = v.replace(/[^\d.,]/g, "");
+            update(i, field, v);
+          }}
+          className={`${controlClass} ${error ? "border-danger" : "border-border"} px-2.5 py-2`}
+          {...props}
+        />
+        {error && <p className="mt-1 text-[11px] leading-tight text-danger">{error}</p>}
+      </div>
+    );
+  };
+
+  const head = "text-[11px] font-semibold uppercase tracking-wide text-muted";
+  return (
+    <div className="space-y-3">
+      <p className="text-xs text-muted">{t("products.form.variantsHint")}</p>
+      {errors.variants && <p className="text-xs text-danger">{errors.variants}</p>}
+
+      <div className="hidden grid-cols-[100px_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_110px_110px_70px_36px] gap-2 px-1 lg:grid">
+        <span className={head}>
+          {t("products.form.packSize")} ({unitLabel})
+        </span>
+        <span className={head}>{t("products.form.variantName")}</span>
+        <span className={head}>{t("products.form.sku")}</span>
+        <span className={head}>{t("products.form.barcode")}</span>
+        <span className={head}>{t("products.form.purchasePrice")}</span>
+        <span className={head}>{t("products.form.sellingPrice")}</span>
+        <span className={head}>{t("products.form.active")}</span>
+        <span />
+      </div>
+
+      <ol className="space-y-3 lg:space-y-2">
+        {rows.map((r, i) => (
+          <li
+            key={r.key}
+            className="grid grid-cols-2 gap-2 rounded-theme border border-border p-3 lg:grid-cols-[100px_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_110px_110px_70px_36px] lg:items-start lg:border-0 lg:p-0"
+          >
+            {cell(i, "packSize", { inputMode: "decimal", placeholder: "45", className: undefined })}
+            {cell(i, "name", { maxLength: 60, placeholder: t("products.form.variantNamePlaceholder") })}
+            {cell(i, "sku", { maxLength: 50, placeholder: t("products.form.skuPlaceholder") })}
+            {cell(i, "barcode", { maxLength: 64, inputMode: "numeric", placeholder: "8901234560011" })}
+            {cell(i, "purchasePrice", { inputMode: "decimal", placeholder: "0.00" })}
+            {cell(i, "sellingPrice", { inputMode: "decimal", placeholder: "0.00" })}
+            <label className="flex items-center gap-2 py-2 text-xs font-semibold lg:justify-center">
+              <input
+                type="checkbox"
+                checked={r.status === "active"}
+                onChange={(e) => update(i, "status", e.target.checked ? "active" : "inactive")}
+                className="h-4 w-4 accent-primary"
+              />
+              <span className="lg:sr-only">{t("products.form.active")}</span>
+            </label>
+            <Button
+              size="icon"
+              variant="ghost"
+              icon="trash"
+              aria-label={t("products.form.removeVariant")}
+              disabled={rows.length === 1}
+              onClick={() => onChange(rows.filter((_, j) => j !== i))}
+              className="justify-self-end text-danger"
+            />
+          </li>
+        ))}
+      </ol>
+
+      {rows.length < LIMITS.variants && (
+        <Button size="sm" variant="secondary" icon="plus" onClick={() => onChange([...rows, emptyVariant()])}>
+          {t("products.form.addVariant")}
+        </Button>
+      )}
+    </div>
+  );
+}
