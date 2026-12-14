@@ -20,8 +20,12 @@ export const features = {
   inventory: flag(process.env.NEXT_PUBLIC_FEATURE_INVENTORY), // shop-wise stock
   purchases: flag(process.env.NEXT_PUBLIC_FEATURE_PURCHASES), // purchase orders + maal aana
   cart: flag(process.env.NEXT_PUBLIC_FEATURE_CART), // customer ki cart + wishlist
-  // orders: flag(process.env.NEXT_PUBLIC_FEATURE_ORDERS),
-  // payments: flag(process.env.NEXT_PUBLIC_FEATURE_PAYMENTS),
+  orders: flag(process.env.NEXT_PUBLIC_FEATURE_ORDERS), // cart se order, status, tracking
+  invoices: flag(process.env.NEXT_PUBLIC_FEATURE_INVOICES), // GST bill + PDF
+  payments: flag(process.env.NEXT_PUBLIC_FEATURE_PAYMENTS), // payments, refund, online gateway, receipt
+  khata: flag(process.env.NEXT_PUBLIC_FEATURE_KHATA), // customer khata / udhar
+  collections: flag(process.env.NEXT_PUBLIC_FEATURE_COLLECTIONS), // payment history + due reminders
+  delivery: flag(process.env.NEXT_PUBLIC_FEATURE_DELIVERY), // delivery partners + order assign
 };
 
 export const isFeatureEnabled = (name) => features[name] === true;

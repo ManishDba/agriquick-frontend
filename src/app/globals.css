@@ -25,6 +25,9 @@
   --aq-danger-container: #ffdad6;
   --aq-success: #176b3a;
   --aq-success-container: #c1ffd4;
+  /* Charts (dataviz validator se jaanche: light surface #ffffff) - udhar vs wasooli */
+  --aq-chart-udhar: #e76624;
+  --aq-chart-collected: #176b3a;
   --aq-sidebar: #176b3a;
   --aq-sidebar-foreground: #ffffff;
   --aq-sidebar-muted: #c1ffd4;
@@ -56,6 +59,9 @@
   --aq-danger-container: #5c0b0b;
   --aq-success: #6fd69a;
   --aq-success-container: #0f5129;
+  /* Charts (dark surface #161f19 par jaanche) */
+  --aq-chart-udhar: #e76624;
+  --aq-chart-collected: #43b572;
   --aq-sidebar: #102419;
   --aq-sidebar-foreground: #e1e9e2;
   --aq-sidebar-muted: #9fc9ad;

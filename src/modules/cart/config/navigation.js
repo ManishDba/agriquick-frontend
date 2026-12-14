@@ -6,4 +6,5 @@ export const cartNavigation = [
   { href: "/dashboard/wishlist", labelKey: "cart.nav.wishlist", icon: "heart", permission: "cart.manage", scopes: ["self"] },
 ];
 
-export const cartHref = { catalog: "/dashboard/catalog", cart: "/dashboard/cart", wishlist: "/dashboard/wishlist" };
+// checkout ka page orders module deta hai (cart -> order)
+export const cartHref = { catalog: "/dashboard/catalog", cart: "/dashboard/cart", wishlist: "/dashboard/wishlist", checkout: "/dashboard/checkout" };

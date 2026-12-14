@@ -5,8 +5,10 @@ const commonMessages = {
   en: {
     common: {
       loading: "Loading...",
+      clearSelection: "Remove {label}",
       checking: "Checking...",
       logout: "Log out",
+      accountMenu: "Account menu for {name}",
       language: "Language",
       theme: "Theme",
       themeLight: "Light",
@@ -52,8 +54,10 @@ const commonMessages = {
   hi: {
     common: {
       loading: "लोड हो रहा है...",
+      clearSelection: "{label} हटाएँ",
       checking: "जाँच हो रही है...",
       logout: "लॉग आउट",
+      accountMenu: "{name} का अकाउंट मेन्यू",
       language: "भाषा",
       theme: "थीम",
       themeLight: "लाइट",

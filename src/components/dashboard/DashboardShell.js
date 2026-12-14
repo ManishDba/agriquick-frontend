@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DashboardUserMenu, dashboardFor, useAuth } from "@/modules/auth";
@@ -9,6 +9,8 @@ import BrandLogo from "@/theme/components/BrandLogo";
 import { useTheme } from "@/theme/ThemeProvider";
 import Icon from "@/components/ui/Icon";
 import { useI18n } from "@/i18n";
+import { PageSlotsProvider } from "./PageSlots";
+import { NotificationBell } from "@/modules/notifications";
 
 /**
  * Dashboard ka dhancha: sidebar (badi screen) / drawer (mobile) + header.
@@ -21,6 +23,10 @@ export default function DashboardShell({ children }) {
   const { user, isAuthenticated, can } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const { t } = useI18n();
+  // Header ki jagahein: page ka heading + page ke buttons (PageHeader yahan portal karta hai)
+  const [titleEl, setTitleEl] = useState(null);
+  const [actionsEl, setActionsEl] = useState(null);
+  const slots = useMemo(() => ({ titleEl, actionsEl }), [titleEl, actionsEl]);
 
   const extra = isAuthenticated ? getNavigation(can, user?.role?.scope) : [];
   const items = extra.length
@@ -52,27 +58,34 @@ export default function DashboardShell({ children }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-20 border-b border-border bg-surface">
-          <div className="mx-auto flex max-w-(--aq-content-width) items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-2">
-              {hasNav && (
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen(true)}
-                  aria-label={t("common.openMenu")}
-                  aria-expanded={menuOpen}
-                  className="rounded-theme p-2 text-muted hover:bg-surface-muted hover:text-text lg:hidden"
-                >
-                  <Icon name="menu" size={20} />
-                </button>
-              )}
-              <Link href="/dashboard" aria-label="Dashboard" className={hasNav ? "lg:hidden" : ""}>
+          <div className="mx-auto flex max-w-(--aq-content-width) flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
+            {hasNav && (
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                aria-label={t("common.openMenu")}
+                aria-expanded={menuOpen}
+                className="shrink-0 rounded-theme p-2 text-muted hover:bg-surface-muted hover:text-text lg:hidden"
+              >
+                <Icon name="menu" size={20} />
+              </button>
+            )}
+            {!hasNav && (
+              <Link href="/dashboard" aria-label="Dashboard" className="shrink-0">
                 <BrandLogo size={32} />
               </Link>
-            </div>
+            )}
+            {/* Page ka heading + sub-heading (baayen) */}
+            <div ref={setTitleEl} className="min-w-0 flex-1" />
+            {/* Page ke buttons: badi screen par profile se pehle, mobile par neeche ki line mein */}
+            <div ref={setActionsEl} className="order-last flex basis-full flex-wrap items-center gap-2 empty:hidden sm:order-none sm:basis-auto" />
+            {isAuthenticated && <NotificationBell />}
             <DashboardUserMenu />
           </div>
         </header>
-        <main className="mx-auto w-full max-w-(--aq-content-width) flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-(--aq-content-width) flex-1 px-4 py-5 sm:px-6 sm:py-6">
+          <PageSlotsProvider value={slots}>{children}</PageSlotsProvider>
+        </main>
       </div>
     </div>
   );
@@ -112,10 +125,14 @@ function SidebarContent({ items, user, onNavigate }) {
           })}
         </nav>
       </div>
-      {user && (
-        <div className="rounded-theme bg-sidebar-active/40 p-3">
-          <p className="text-xs font-semibold text-sidebar-muted">{user.role.name}</p>
-          <p className="truncate text-sm">{user.name || user.email}</p>
+      {/* Design jaisa: neeche user ki shop (user ki jaankari header ke profile menu mein) */}
+      {user?.shop && (
+        <div className="flex items-center gap-2.5 rounded-theme bg-sidebar-active/40 p-3">
+          <Icon name="store" size={18} className="shrink-0" />
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-sidebar-muted">{t("common.shop")}</p>
+            <p className="truncate text-sm">{user.shop.name}</p>
+          </div>
         </div>
       )}
     </div>

@@ -1,0 +1,282 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Button, EmptyState, ErrorBanner, Icon, PageHeader, SegmentedControl, SkeletonRows, TextAreaField, Thumb, useNotify } from "@/components/ui";
+import { useCart, useShoppingShop, cartHref } from "@/modules/cart";
+import { useI18n } from "@/i18n";
+import { formErrors, formatMoney } from "@/lib/format";
+import { useCheckoutInfo, usePlaceOrder } from "../hooks/useOrderQueries";
+import { usePaymentConfig } from "@/modules/payments";
+import { isFeatureEnabled } from "@/config/features";
+import { orderHref } from "../config/navigation";
+import AddressFields, { toAddressForm } from "./AddressFields";
+
+// Cart / stock se judi galtiyan: form ke upar dikhao + cart dekhne ka link
+const CART_PROBLEMS = ["CART_EMPTY", "CART_NOT_READY", "STOCK_INSUFFICIENT", "OUT_OF_STOCK", "PRODUCT_UNAVAILABLE"];
+
+/** Ek checkout = ek requestId: dobara click / retry par backend wahi order lautata hai */
+const newRequestId = () =>
+  typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+
+export default function CheckoutPage() {
+  const { t } = useI18n();
+  const { shopId, shop, isPending, error, refetch } = useShoppingShop();
+  return (
+    <div className="space-y-6">
+      <Link href={cartHref.cart} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+        <Icon name="arrowLeft" size={16} />
+        {t("orders.checkout.backToCart")}
+      </Link>
+      <PageHeader title={t("orders.checkout.title")} description={shop ? t("orders.checkout.description", { shop: shop.name }) : null} />
+      {isPending ? (
+        <SkeletonRows rows={4} />
+      ) : error ? (
+        <ErrorBanner error={error} onRetry={() => refetch()} />
+      ) : !shopId ? (
+        <EmptyState icon="store" title={t("cart.shop.noneTitle")} />
+      ) : (
+        <CheckoutLoader key={shopId} shopId={shopId} />
+      )}
+    </div>
+  );
+}
+
+function CheckoutLoader({ shopId }) {
+  const { t } = useI18n();
+  const cart = useCart(shopId);
+  const info = useCheckoutInfo(shopId);
+  if (cart.isPending || info.isPending) return <SkeletonRows rows={6} />;
+  if (cart.error || info.error) {
+    return (
+      <ErrorBanner
+        error={cart.error || info.error}
+        onRetry={() => {
+          cart.refetch();
+          info.refetch();
+        }}
+      />
+    );
+  }
+  if (!cart.data.items.length) {
+    return (
+      <div className="rounded-card border border-border bg-surface">
+        <EmptyState
+          icon="cart"
+          title={t("cart.page.emptyTitle")}
+          message={t("orders.checkout.emptyCart")}
+          action={
+            <Link href={cartHref.catalog} className="inline-flex items-center gap-2 rounded-theme bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-secondary hover:text-secondary-foreground">
+              <Icon name="store" />
+              {t("cart.browse")}
+            </Link>
+          }
+        />
+      </div>
+    );
+  }
+  return <CheckoutForm shopId={shopId} cart={cart.data} info={info.data} />;
+}
+
+function CheckoutForm({ shopId, cart, info }) {
+  const { t, locale } = useI18n();
+  const router = useRouter();
+  const notify = useNotify();
+  const place = usePlaceOrder();
+  const [requestId] = useState(newRequestId);
+  const [fulfillment, setFulfillment] = useState("pickup");
+  const [delivery, setDelivery] = useState(() => toAddressForm(info.deliveryAddress));
+  const [billing, setBilling] = useState(() => toAddressForm(info.billingAddress));
+  const [sameAsDelivery, setSameAsDelivery] = useState(true);
+  const [note, setNote] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const paymentConfig = usePaymentConfig();
+  const onlineEnabled = isFeatureEnabled("payments") && Boolean(paymentConfig.data?.online.enabled);
+  const methods = onlineEnabled ? ["cod", "online"] : ["cod"];
+
+  const { fields, rest } = formErrors(place.error, t);
+  const cartProblem = CART_PROBLEMS.includes(place.error?.code) ? place.error : null;
+  const isDelivery = fulfillment === "delivery";
+  const charge = isDelivery ? info.deliveryCharge : 0;
+  const money = (v) => formatMoney(v, locale);
+  const pickup = info.pickupAddress;
+
+  const submit = (e) => {
+    e.preventDefault();
+    place.mutate(
+      {
+        shopId,
+        requestId,
+        fulfillment,
+        paymentMethod: onlineEnabled ? paymentMethod : "cod",
+        deliveryAddress: isDelivery ? delivery : undefined,
+        billingSameAsDelivery: isDelivery ? sameAsDelivery : undefined,
+        billingAddress: !isDelivery || !sameAsDelivery ? billing : undefined,
+        note,
+      },
+      {
+        onSuccess: (data) => {
+          notify.success(t("orders.checkout.placed", { number: data.order.orderNumber }));
+          // Online chuna: order page par payment apne aap khulta hai
+          router.replace(orderHref.details(data.order.id, { placed: true, pay: data.order.paymentMethod === "online" }));
+        },
+        onError: (err) => {
+          if (CART_PROBLEMS.includes(err.code)) notify.error(err);
+        },
+      }
+    );
+  };
+
+  return (
+    <form noValidate onSubmit={submit} className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+      <div className="space-y-6 lg:col-span-8">
+        {(cartProblem || rest) && (
+          <div className="space-y-2">
+            <ErrorBanner error={cartProblem || rest} />
+            {cartProblem && (
+              <Link href={cartHref.cart} className="text-sm font-semibold text-primary hover:underline">
+                {t("orders.checkout.reviewCart")}
+              </Link>
+            )}
+          </div>
+        )}
+
+        <Section title={t("orders.checkout.howTitle")} description={t("orders.checkout.howHint")}>
+          <SegmentedControl
+            label={t("orders.checkout.howTitle")}
+            value={fulfillment}
+            onChange={setFulfillment}
+            options={[
+              { value: "pickup", label: t("orders.fulfillment.pickup"), icon: "store" },
+              { value: "delivery", label: t("orders.fulfillment.delivery"), icon: "truck" },
+            ]}
+          />
+          {isDelivery ? (
+            <p className="mt-3 text-sm text-muted">
+              {charge > 0 ? t("orders.checkout.deliveryCharge", { amount: money(charge) }) : t("orders.checkout.deliveryFree")}
+            </p>
+          ) : (
+            <div className="mt-4 flex items-start gap-3 rounded-theme bg-surface-tint p-3 text-sm">
+              <Icon name="mapPin" className="mt-0.5 text-primary" />
+              <div>
+                <p className="font-semibold">{t("orders.checkout.pickupFrom", { shop: pickup.name })}</p>
+                <p className="text-muted">{[pickup.address, pickup.city, pickup.state, pickup.pincode].filter(Boolean).join(", ") || "-"}</p>
+                {pickup.phone && <p className="font-mono text-xs text-muted">{pickup.phone}</p>}
+              </div>
+            </div>
+          )}
+        </Section>
+
+        {isDelivery && (
+          <Section title={t("orders.checkout.deliveryTitle")} description={t("orders.checkout.deliveryHint")}>
+            <AddressFields value={delivery} onChange={setDelivery} errors={fields} prefix="deliveryAddress" />
+            <label className="mt-4 flex items-center gap-2 text-sm font-semibold">
+              <input type="checkbox" checked={sameAsDelivery} onChange={(e) => setSameAsDelivery(e.target.checked)} className="h-4 w-4 accent-primary" />
+              {t("orders.checkout.billingSame")}
+            </label>
+          </Section>
+        )}
+
+        {(!isDelivery || !sameAsDelivery) && (
+          <Section title={t("orders.checkout.billingTitle")} description={t("orders.checkout.billingHint")}>
+            <AddressFields value={billing} onChange={setBilling} errors={fields} prefix="billingAddress" />
+          </Section>
+        )}
+
+        <Section title={t("orders.checkout.paymentTitle")} description={t("orders.checkout.paymentHint")}>
+          <div role="radiogroup" aria-label={t("orders.checkout.paymentTitle")} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {methods.map((m) => {
+              const active = (onlineEnabled ? paymentMethod : "cod") === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setPaymentMethod(m)}
+                  className={`flex items-start gap-3 rounded-theme border-2 bg-surface p-4 text-left transition-colors ${active ? "border-primary" : "border-border hover:border-primary/50"}`}
+                >
+                  <Icon name={m === "online" ? "globe" : "wallet"} className="mt-0.5 text-primary" />
+                  <span>
+                    <span className="block font-semibold">{t(`orders.paymentMethod.${m}.${fulfillment}`)}</span>
+                    <span className="block text-sm text-muted">{t(`orders.paymentMethod.${m === "online" ? "onlineHint" : "codHint"}.${fulfillment}`)}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          {fields.paymentMethod && <p className="mt-2 text-xs text-danger">{fields.paymentMethod}</p>}
+        </Section>
+
+        <Section title={t("orders.checkout.noteTitle")}>
+          <TextAreaField label={t("orders.checkout.noteLabel")} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} error={fields.note} />
+        </Section>
+      </div>
+
+      <aside className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5 shadow-card lg:sticky lg:top-24 lg:col-span-4">
+        <h2 className="font-heading text-xl font-semibold">{t("cart.summary.title")}</h2>
+        <ul className="divide-y divide-border">
+          {cart.items.map((l) => (
+            <li key={l.id} className="flex items-center gap-3 py-2">
+              <Thumb url={l.image} icon="package" size={40} />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold">{l.productName}</p>
+                <p className="text-xs text-muted">
+                  {l.variantName} × {l.quantity}
+                </p>
+              </div>
+              <span className="font-mono text-sm tabular-nums">{money(l.lineTotal)}</span>
+            </li>
+          ))}
+        </ul>
+        <dl className="flex flex-col gap-2 border-t border-border pt-3 text-sm">
+          <div className="flex justify-between">
+            <dt className="text-muted">{t("cart.summary.subtotal")}</dt>
+            <dd className="font-mono tabular-nums">{money(cart.summary.subtotal)}</dd>
+          </div>
+          {cart.summary.gstExtra > 0 && (
+            <div className="flex justify-between">
+              <dt className="text-muted">{t("cart.summary.gstExtra")}</dt>
+              <dd className="font-mono tabular-nums">+ {money(cart.summary.gstExtra)}</dd>
+            </div>
+          )}
+          <div className="flex justify-between">
+            <dt className="text-muted">{t(isDelivery ? "orders.totals.deliveryCharge" : "orders.totals.pickupCharge")}</dt>
+            <dd className="font-mono tabular-nums">{charge > 0 ? money(charge) : t("orders.totals.free")}</dd>
+          </div>
+        </dl>
+        <div className="flex items-center justify-between border-t border-border pt-3">
+          <span className="font-semibold">{t("orders.totals.payable")}</span>
+          <span className="font-heading text-2xl font-bold tabular-nums">{money(cart.summary.total + charge)}</span>
+        </div>
+        {!cart.ready && (
+          <p role="status" className="flex items-start gap-2 rounded-theme bg-danger-container px-3 py-2 text-sm text-danger">
+            <Icon name="alert" className="mt-0.5" />
+            <span>
+              {t("cart.summary.fixIssues", { count: cart.summary.issues })}{" "}
+              <Link href={cartHref.cart} className="font-semibold underline">
+                {t("orders.checkout.reviewCart")}
+              </Link>
+            </span>
+          </p>
+        )}
+        <Button type="submit" loading={place.isPending} disabled={!cart.ready} className="w-full py-3">
+          {t("orders.checkout.place", { amount: money(cart.summary.total + charge) })}
+        </Button>
+        <p className="text-center text-xs text-muted">{t("cart.summary.note")}</p>
+      </aside>
+    </form>
+  );
+}
+
+/** Checkout ka ek hissa: card + heading + chhota parichay */
+function Section({ title, description, children }) {
+  return (
+    <section className="rounded-card border border-border bg-surface p-5 shadow-card">
+      <h2 className="font-heading text-lg font-semibold">{title}</h2>
+      {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}

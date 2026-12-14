@@ -17,7 +17,8 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiRequest(path, options = {}) {
+/** fetch + login cookie + shop header (JSON aur file dono ke liye) */
+async function send(path, options = {}) {
   // File upload (FormData): Content-Type browser khud lagata hai (boundary ke saath)
   const isForm = typeof FormData !== "undefined" && options.body instanceof FormData;
   const headers = {
@@ -37,18 +38,32 @@ export async function apiRequest(path, options = {}) {
     throw new ApiError("Cannot reach the server", { status: 0, code: "NETWORK_ERROR" });
   }
 
-  const data = await res.json().catch(() => ({}));
+  return res;
+}
 
-  if (!res.ok) {
-    throw new ApiError(data.message || `Request failed (${res.status})`, {
-      status: res.status,
-      code: data.code,
-      params: data.params,
-      errors: data.errors,
-      retryAfter: data.retryAfter || Number(res.headers.get("retry-after")) || null,
-    });
-  }
-  return data;
+/** Backend ki galti -> ApiError (code/params/errors ke saath) */
+async function toApiError(res) {
+  const data = await res.json().catch(() => ({}));
+  return new ApiError(data.message || `Request failed (${res.status})`, {
+    status: res.status,
+    code: data.code,
+    params: data.params,
+    errors: data.errors,
+    retryAfter: data.retryAfter || Number(res.headers.get("retry-after")) || null,
+  });
+}
+
+export async function apiRequest(path, options = {}) {
+  const res = await send(path, options);
+  if (!res.ok) throw await toApiError(res);
+  return res.json().catch(() => ({}));
+}
+
+/** File (jaise invoice PDF) -> Blob; galti JSON jaisi hi ApiError */
+export async function apiBlob(path) {
+  const res = await send(path);
+  if (!res.ok) throw await toApiError(res);
+  return res.blob();
 }
 
 export const api = {
@@ -57,6 +72,8 @@ export const api = {
   put: (path, body) => apiRequest(path, { method: "PUT", body: JSON.stringify(body) }),
   patch: (path, body) => apiRequest(path, { method: "PATCH", body: JSON.stringify(body) }),
   delete: (path) => apiRequest(path, { method: "DELETE" }),
+  /** File lena (PDF): Blob */
+  blob: (path) => apiBlob(path),
   /** File bhejna: api.upload("/shops/1/logo", { logo: file }) */
   upload: (path, files, method = "POST") => {
     const form = new FormData();

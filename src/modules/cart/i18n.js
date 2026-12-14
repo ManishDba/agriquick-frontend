@@ -79,7 +79,6 @@ const cartMessages = {
       continueShopping: "Continue shopping",
       browse: "Browse products",
       checkout: "Proceed to checkout",
-      checkoutReady: "Everything in your cart is available. Order placing will open in the next step.",
     },
     errors: {
       CART_QUANTITY_INVALID: "Enter a whole number of 1 or more",
@@ -172,7 +171,6 @@ const cartMessages = {
       continueShopping: "खरीदारी जारी रखें",
       browse: "उत्पाद देखें",
       checkout: "चेकआउट करें",
-      checkoutReady: "आपकी कार्ट का सारा सामान उपलब्ध है। ऑर्डर देना अगले चरण में खुलेगा।",
     },
     errors: {
       CART_QUANTITY_INVALID: "1 या ज़्यादा की पूरी संख्या डालें",

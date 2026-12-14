@@ -12,11 +12,18 @@ import products from "@/modules/products/i18n";
 import inventory from "@/modules/inventory/i18n";
 import purchases from "@/modules/purchases/i18n";
 import cart from "@/modules/cart/i18n";
+import orders from "@/modules/orders/i18n";
+import invoices from "@/modules/invoices/i18n";
+import payments from "@/modules/payments/i18n";
+import khata from "@/modules/khata/i18n";
+import collections from "@/modules/collections/i18n";
+import delivery from "@/modules/delivery/i18n";
+import notifications from "@/modules/notifications/i18n";
 
 // i18n registry: har module apni dictionary { en: {...}, hi: {...} } deta hai.
 // Naya module = yahan ek line. Saari dictionaries ek mein mil jaati hain;
 // "errors" har module se jud kar ek jagah aate hain (backend error codes).
-const sources = [common, auth, health, access, shops, theme, categories, brands, suppliers, products, inventory, purchases, cart];
+const sources = [common, auth, health, access, shops, theme, categories, brands, suppliers, products, inventory, purchases, cart, orders, invoices, payments, khata, collections, delivery, notifications];
 
 const deepMerge = (target, source) => {
   for (const [key, value] of Object.entries(source || {})) {

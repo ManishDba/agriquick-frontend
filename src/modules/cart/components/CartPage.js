@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorBanner, Icon, SkeletonRows, Thumb, useNotify } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formatMoney, formatQty } from "@/lib/format";
@@ -36,6 +37,7 @@ export default function CartPage() {
 function CartBody({ shopId }) {
   const { t, locale } = useI18n();
   const notify = useNotify();
+  const router = useRouter();
   const cart = useCart(shopId);
   const update = useUpdateCartItem();
   const remove = useRemoveCartItem();
@@ -81,7 +83,7 @@ function CartBody({ shopId }) {
     check.mutate(
       { shopId },
       {
-        onSuccess: () => notify.success(t("cart.checkoutReady")),
+        onSuccess: () => router.push(cartHref.checkout), // sab uplabdh: pate + payment (orders module)
         onError: (err) => notify.error(err),
       }
     );

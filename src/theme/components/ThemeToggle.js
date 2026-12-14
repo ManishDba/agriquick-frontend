@@ -11,8 +11,8 @@ const OPTIONS = [
 ];
 
 // onChange: optional (jaise logged-in user ki preference backend mein save karna)
-// compact: sirf icons
-export default function ThemeToggle({ onChange, compact = false, className = "" }) {
+// compact: sirf icons; alwaysLabel: naam har screen par (jaise profile menu mein)
+export default function ThemeToggle({ onChange, compact = false, alwaysLabel = false, className = "" }) {
   const { mode, setMode } = useTheme();
   const { t } = useI18n();
 
@@ -42,7 +42,7 @@ export default function ThemeToggle({ onChange, compact = false, className = "" 
             }`}
           >
             <Icon name={icon} size={16} />
-            {!compact && <span className="hidden md:inline">{label}</span>}
+            {!compact && <span className={alwaysLabel ? "" : "hidden md:inline"}>{label}</span>}
           </button>
         );
       })}

@@ -15,3 +15,4 @@ export { OwnerBadge, StatusBadge, Thumb } from "./RecordBadges";
 export { default as ImageField } from "./ImageField";
 export { default as FormSection } from "./FormSection";
 export { DetailCard, DetailItem } from "./DetailCard";
+export { default as SearchSelect } from "./SearchSelect";
