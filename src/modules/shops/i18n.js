@@ -4,7 +4,8 @@ const shopsMessages = {
   en: {
     shops: {
       nav: { shops: "Shops", myShop: "My shop" },
-      status: { active: "Active", inactive: "Inactive" },
+      status: { active: "Active", inactive: "Inactive", suspended: "Suspended" },
+      plan: { title: "Subscription plan", plan: "Plan", status: "Plan status", expires: "Valid till", until: "Valid till {date}", save: "Save plan", saved: "Plan updated", statuses: { trial: "Trial", active: "Active", past_due: "Payment due", cancelled: "Cancelled", expired: "Expired" } },
       list: {
         title: "Shops",
         description: "Every shop on AgriQuick. Each shop has its own team, products and orders.",
@@ -46,6 +47,12 @@ const shopsMessages = {
         admin: "Admin",
         addAdmin: "Add shop admin",
         customers: "{count} customers",
+        suspend: "Suspend",
+        suspendTitle: "Suspend {name}?",
+        suspendHint: "Staff cannot log in and customers cannot buy from this shop until you activate it again. The shop admin is told the reason.",
+        reasonLabel: "Reason (shop will see it)",
+        reason: "Reason: {reason}",
+        suspendedBanner: "This shop is suspended. Staff cannot log in and customers cannot buy.",
         statusChanged: "Shop status updated",
         confirmDeactivateTitle: "Deactivate this shop?",
         confirmDeactivate: "Staff of \"{name}\" will be signed out and cannot sign in until the shop is activated again. Customers are not affected.",
@@ -93,6 +100,8 @@ const shopsMessages = {
       },
     },
     errors: {
+      STATUS_REASON_REQUIRED: "Please write the reason",
+      STATUS_REASON_TOO_LONG: "Reason is too long",
       SHOP_NAME_REQUIRED: "Please enter the shop name",
       SHOP_NAME_INVALID: "Shop name should be 2 to 150 letters",
       OWNER_NAME_REQUIRED: "Please enter the owner's name",
@@ -122,7 +131,8 @@ const shopsMessages = {
   hi: {
     shops: {
       nav: { shops: "दुकानें", myShop: "मेरी दुकान" },
-      status: { active: "सक्रिय", inactive: "निष्क्रिय" },
+      status: { active: "सक्रिय", inactive: "निष्क्रिय", suspended: "निलंबित" },
+      plan: { title: "सब्सक्रिप्शन प्लान", plan: "प्लान", status: "प्लान की स्थिति", expires: "कब तक", until: "{date} तक", save: "प्लान सेव करें", saved: "प्लान बदला", statuses: { trial: "ट्रायल", active: "चालू", past_due: "भुगतान बाकी", cancelled: "रद्द", expired: "खत्म" } },
       list: {
         title: "दुकानें",
         description: "AgriQuick की सभी दुकानें। हर दुकान की अपनी टीम, उत्पाद और ऑर्डर होते हैं।",
@@ -164,6 +174,12 @@ const shopsMessages = {
         admin: "एडमिन",
         addAdmin: "दुकान एडमिन जोड़ें",
         customers: "{count} ग्राहक",
+        suspend: "निलंबित करें",
+        suspendTitle: "{name} को निलंबित करें?",
+        suspendHint: "जब तक आप फिर चालू न करें, स्टाफ़ लॉगिन नहीं कर सकता और ग्राहक इस दुकान से नहीं खरीद सकते। दुकान एडमिन को कारण बताया जाएगा।",
+        reasonLabel: "कारण (दुकान देखेगी)",
+        reason: "कारण: {reason}",
+        suspendedBanner: "यह दुकान निलंबित है। स्टाफ़ लॉगिन नहीं कर सकता और ग्राहक नहीं खरीद सकते।",
         statusChanged: "दुकान की स्थिति बदल दी गई",
         confirmDeactivateTitle: "इस दुकान को निष्क्रिय करें?",
         confirmDeactivate: "\"{name}\" के कर्मचारी साइन आउट हो जाएँगे और दुकान दोबारा सक्रिय होने तक साइन इन नहीं कर पाएँगे। ग्राहकों पर असर नहीं होगा।",
@@ -211,6 +227,8 @@ const shopsMessages = {
       },
     },
     errors: {
+      STATUS_REASON_REQUIRED: "कृपया कारण लिखें",
+      STATUS_REASON_TOO_LONG: "कारण बहुत लंबा है",
       SHOP_NAME_REQUIRED: "कृपया दुकान का नाम डालें",
       SHOP_NAME_INVALID: "दुकान का नाम 2 से 150 अक्षर का हो",
       OWNER_NAME_REQUIRED: "कृपया मालिक का नाम डालें",

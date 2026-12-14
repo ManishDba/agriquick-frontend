@@ -42,3 +42,10 @@ export const setLocationSharing = (enabled) => api.patch("/delivery/me/location-
 export const sendLocation = (point) => api.post("/delivery/me/location", point);
 export const setDropLocation = (orderId, point) => api.put(`/delivery/orders/${orderId}/drop-location`, point);
 export const removeDropLocation = (orderId) => api.delete(`/delivery/orders/${orderId}/drop-location`);
+
+// Delivery proof (multipart: fields + photos[] + signature)
+export const confirmDelivery = (assignmentId, { photos = [], signature = null, ...fields }) =>
+  api.upload(`/delivery/me/assignments/${assignmentId}/confirm`, { ...fields, photos, signature });
+export const getProof = (orderId) => api.get(`/delivery/orders/${orderId}/proof`);
+export const proofFile = (orderId, fileId) => api.blob(`/delivery/orders/${orderId}/proof/files/${fileId}`);
+export const regenerateOtp = (orderId) => api.post(`/delivery/orders/${orderId}/delivery-otp`, {});

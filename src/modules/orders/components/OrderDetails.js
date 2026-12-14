@@ -17,6 +17,7 @@ import { isFeatureEnabled } from "@/config/features";
 import { OrderInvoiceCard } from "@/modules/invoices";
 import { OrderPaymentsCard } from "@/modules/payments";
 import { OrderDeliveryCard } from "@/modules/delivery";
+import { reviewsHref } from "@/modules/reviews";
 
 /** /dashboard/orders/details?id=5[&placed=1] (useSearchParams -> page Suspense mein) */
 export default function OrderDetailsPage() {
@@ -163,6 +164,15 @@ function OrderDetails({ orderId, placed, autoPay }) {
         </div>
 
         <div className="space-y-6">
+          {isFeatureEnabled("reviews") && isCustomer && order.status === "DELIVERED" && (
+            <Link href={reviewsHref.mine} className="flex items-center gap-3 rounded-card border border-accent bg-accent/15 p-4 text-sm shadow-card hover:border-primary">
+              <Icon name="star" size={20} className="shrink-0 text-accent" />
+              <span>
+                <span className="block font-semibold">{t("reviews.orderPrompt.title")}</span>
+                <span className="text-muted">{t("reviews.orderPrompt.message")}</span>
+              </span>
+            </Link>
+          )}
           {isFeatureEnabled("delivery") && <OrderDeliveryCard order={order} />}
           {isFeatureEnabled("invoices") && <OrderInvoiceCard order={order} />}
 

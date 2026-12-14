@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import { Button, EmptyState, ErrorBanner, Icon, Pagination, SkeletonRows, controlClass } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { useCatalog } from "../hooks/useCartQueries";
+import { useRatingSummaries } from "@/modules/reviews/hooks/useReviews";
 import { CATALOG_SORTS } from "../config/cartOptions";
 import ShoppingFrame from "./ShoppingFrame";
 import ProductCard from "./ProductCard";
 import CartLink from "./CartLink";
+import { OffersStrip } from "@/modules/offers";
 
 const PAGE_SIZE = 12;
 
@@ -39,6 +41,7 @@ function CatalogGrid({ shopId }) {
 
   const catalog = useCatalog({ shopId, search, sort, inStock, page, limit: PAGE_SIZE });
   const products = catalog.data?.products || [];
+  const ratings = useRatingSummaries(products.map((p) => p.id)).data || {};
   const hasFilters = Boolean(search || inStock);
   const clear = () => {
     setSearchInput("");
@@ -49,6 +52,7 @@ function CatalogGrid({ shopId }) {
 
   return (
     <section className="space-y-4">
+      <OffersStrip shopId={shopId} />
       <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card md:flex-row md:items-center">
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">{t("common.search")}</span>
@@ -118,7 +122,7 @@ function CatalogGrid({ shopId }) {
             className={`grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 ${catalog.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}
           >
             {products.map((p) => (
-              <ProductCard key={p.id} product={p} shopId={shopId} />
+              <ProductCard key={p.id} product={p} shopId={shopId} rating={ratings[p.id]} />
             ))}
           </div>
           <div className="rounded-card border border-border bg-surface">

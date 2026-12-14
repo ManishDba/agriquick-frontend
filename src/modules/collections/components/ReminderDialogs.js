@@ -18,7 +18,7 @@ export function SendReminderDialog({ account, onClose }) {
   const { fields, rest } = formErrors(send.error, t);
 
   const channels = preview.data?.channels || [];
-  const why = (c) => (!c.enabled ? "disabled" : !c.available ? "notConfigured" : !c.recipient ? (c.channel === "email" ? "noEmail" : "noPhone") : c.sentToday ? "sentToday" : null);
+  const why = (c) => (!c.enabled ? "disabled" : !c.available ? "notConfigured" : !c.recipient ? (c.channel === "email" ? "noEmail" : "noPhone") : c.optedOut ? "optedOut" : c.sentToday ? "sentToday" : null);
   const usable = channels.filter((c) => !why(c)).map((c) => c.channel);
   const chosen = picked ?? usable;
   const toggle = (c) => setPicked((p) => ((p ?? usable).includes(c) ? (p ?? usable).filter((x) => x !== c) : [...(p ?? usable), c]));

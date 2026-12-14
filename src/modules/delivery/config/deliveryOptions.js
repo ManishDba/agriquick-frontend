@@ -24,3 +24,8 @@ export const DELIVERY_STATUS_TONE = { ASSIGNED: "warning", ACCEPTED: "info", PIC
 export const TRACK_STEPS = ["ACCEPTED", "PICKED_UP", "IN_TRANSIT", "ARRIVING", "DELIVERED"];
 // GPS ping kitni der mein (backend 10 sec se jaldi wale chhod deta hai)
 export const LOCATION_PING_MS = 15_000;
+
+// Delivery proof (backend delivery.options.js ke saath)
+export const RECEIVER_RELATIONS = ["SELF", "FAMILY", "NEIGHBOUR", "WORKER", "GUARD", "OTHER"];
+export const MAX_PROOF_PHOTOS = 3;
+export const ON_THE_WAY_STATUSES = ["PICKED_UP", "IN_TRANSIT", "ARRIVING"]; // proof / confirm sirf inme

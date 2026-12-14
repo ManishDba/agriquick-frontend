@@ -28,6 +28,7 @@
   /* Charts (dataviz validator se jaanche: light surface #ffffff) - udhar vs wasooli */
   --aq-chart-udhar: #e76624;
   --aq-chart-collected: #176b3a;
+  --aq-chart-primary: #176b3a; /* reports: ek series (validator: light #ffffff PASS) */
   --aq-sidebar: #176b3a;
   --aq-sidebar-foreground: #ffffff;
   --aq-sidebar-muted: #c1ffd4;
@@ -62,6 +63,7 @@
   /* Charts (dark surface #161f19 par jaanche) */
   --aq-chart-udhar: #e76624;
   --aq-chart-collected: #43b572;
+  --aq-chart-primary: #43b572; /* reports: ek series (validator: dark #161f19 PASS) */
   --aq-sidebar: #102419;
   --aq-sidebar-foreground: #e1e9e2;
   --aq-sidebar-muted: #9fc9ad;

@@ -1,14 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Badge, Button, Icon, useNotify } from "@/components/ui";
+import { RatingBadge } from "@/modules/reviews/components/Stars";
 import { useI18n } from "@/i18n";
 import { formatMoney, formatQty } from "@/lib/format";
 import { useAddToCart, useToggleWishlist } from "../hooks/useCartQueries";
+import { cartHref } from "../config/navigation";
 
 // Product card (catalog + wishlist): pack chuno, cart mein jodo, wishlist ka dil.
 // product = backend card { variants: [{ id, name, price, stock, state, maxQuantity, cartQuantity }], status, inWishlist }
-export default function ProductCard({ product, shopId }) {
+// rating = { average, count } (reviews module se; na ho to kuch nahi). Naam / tasveer -> product page.
+export default function ProductCard({ product, shopId, rating }) {
   const { t, locale } = useI18n();
   const notify = useNotify();
   const add = useAddToCart();
@@ -46,14 +50,16 @@ export default function ProductCard({ product, shopId }) {
     <article className="flex h-full flex-col justify-between gap-4 rounded-card border border-border bg-surface p-4 shadow-card transition-shadow hover:shadow-raised">
       <div className="flex flex-col gap-3">
         <div className="relative h-40 overflow-hidden rounded-theme bg-surface-muted">
-          {product.image ? (
-            // eslint-disable-next-line @next/next/no-img-element -- upload kiya hua image (storage URL)
-            <img src={product.image} alt={product.name} className={`h-full w-full object-cover ${product.status === "unavailable" ? "opacity-50 grayscale" : ""}`} />
-          ) : (
-            <span className="flex h-full items-center justify-center text-primary">
-              <Icon name="package" size={40} />
-            </span>
-          )}
+          <Link href={cartHref.product(product.id, shopId)} tabIndex={-1} aria-hidden className="block h-full">
+            {product.image ? (
+              // eslint-disable-next-line @next/next/no-img-element -- upload kiya hua image (storage URL)
+              <img src={product.image} alt="" className={`h-full w-full object-cover ${product.status === "unavailable" ? "opacity-50 grayscale" : ""}`} />
+            ) : (
+              <span className="flex h-full items-center justify-center text-primary">
+                <Icon name="package" size={40} />
+              </span>
+            )}
+          </Link>
           <button
             type="button"
             onClick={toggleWish}
@@ -72,7 +78,12 @@ export default function ProductCard({ product, shopId }) {
 
         <div className="flex flex-col gap-1">
           {meta && <p className="truncate text-xs font-semibold text-muted">{meta}</p>}
-          <h2 className="font-semibold leading-snug">{product.name}</h2>
+          <h2 className="font-semibold leading-snug">
+            <Link href={cartHref.product(product.id, shopId)} className="hover:text-primary hover:underline">
+              {product.name}
+            </Link>
+          </h2>
+          <RatingBadge summary={rating} />
           <p className="text-xs font-semibold">{stockLine}</p>
         </div>
 

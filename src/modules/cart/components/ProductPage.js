@@ -1,0 +1,214 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Badge, Button, EmptyState, ErrorBanner, Icon, SkeletonRows, useNotify } from "@/components/ui";
+import { isFeatureEnabled } from "@/config/features";
+import { ProductReviews } from "@/modules/reviews";
+import { RatingBadge } from "@/modules/reviews/components/Stars";
+import { useRatingSummaries } from "@/modules/reviews/hooks/useReviews";
+import { useI18n } from "@/i18n";
+import { formatMoney, formatQty } from "@/lib/format";
+import { useAddToCart, useCatalogProduct, useToggleWishlist } from "../hooks/useCartQueries";
+import { useShoppingShop } from "../hooks/useShoppingShop";
+import { cartHref } from "../config/navigation";
+import ShoppingFrame from "./ShoppingFrame";
+import CartLink from "./CartLink";
+import QuantityStepper from "./QuantityStepper";
+
+// Customer ka product page (/dashboard/catalog/product?id=&shop=): tasveerein, vivaran, rating, pack, maatra, cart,
+// wishlist; neeche ratings & reviews. ?shop= diya ho (jaise "Mere reviews" se) to wahi shop chuni jaati hai.
+export default function ProductPage() {
+  const { t } = useI18n();
+  const params = useSearchParams();
+  const id = Number(params.get("id")) || null;
+  const shopParam = params.get("shop");
+  const { shop, shops, setShopId } = useShoppingShop();
+
+  // Link mein doosri (chalu) shop -> wahi chuno (localStorage, React state nahi)
+  useEffect(() => {
+    if (shopParam && shop && String(shop.id) !== shopParam && shops?.some((s) => String(s.id) === shopParam)) setShopId(shopParam);
+  }, [shopParam, shop, shops, setShopId]);
+
+  return (
+    <ShoppingFrame title={t("cart.product.title")} description={t("cart.product.description")} actions={(shopId) => <CartLink shopId={shopId} />}>
+      {(shopId) => (id ? <ProductBody key={`${id}-${shopId}`} id={id} shopId={shopId} /> : <EmptyState icon="package" title={t("cart.product.notFound")} />)}
+    </ShoppingFrame>
+  );
+}
+
+function ProductBody({ id, shopId }) {
+  const { t, locale } = useI18n();
+  const notify = useNotify();
+  const query = useCatalogProduct(id, shopId);
+  const ratings = useRatingSummaries([id]).data || {};
+  const add = useAddToCart();
+  const wish = useToggleWishlist();
+  const product = query.data;
+  const [selectedId, setSelectedId] = useState(null);
+  const [qty, setQty] = useState(1);
+  const [imageIndex, setImageIndex] = useState(0);
+
+  if (query.isPending) return <SkeletonRows rows={6} />;
+  if (query.error)
+    return query.error.code === "PRODUCT_NOT_FOUND" ? (
+      <EmptyState
+        icon="package"
+        title={t("cart.product.notFound")}
+        message={t("cart.product.notFoundMessage")}
+        action={
+          <Link href={cartHref.catalog} className="font-semibold text-primary hover:underline">
+            {t("cart.product.back")}
+          </Link>
+        }
+      />
+    ) : (
+      <ErrorBanner error={query.error} onRetry={() => query.refetch()} />
+    );
+
+  const firstOk = product.variants.find((v) => v.state === "ok") || product.variants[0];
+  const variant = product.variants.find((v) => v.id === selectedId) || firstOk;
+  const maxQty = variant ? Math.max(1, variant.maxQuantity - variant.cartQuantity) : 1;
+  const quantity = Math.min(qty, maxQty);
+  const canAdd = variant && variant.state === "ok" && variant.cartQuantity < variant.maxQuantity;
+  const images = product.images.length ? product.images : product.image ? [product.image] : [];
+  const meta = [product.brand?.name, product.category?.name].filter(Boolean);
+  const rating = ratings[id];
+
+  const addToCart = () =>
+    add.mutate(
+      { shopId, variantId: variant.id, quantity },
+      { onSuccess: () => notify.success(t("cart.added", { name: `${product.name} (${variant.name})` })), onError: (err) => notify.error(err) }
+    );
+  const toggleWish = () =>
+    wish.mutate(
+      { shopId, productId: product.id, add: !product.inWishlist },
+      { onSuccess: () => notify.success(t(product.inWishlist ? "cart.wishlist.removed" : "cart.wishlist.added")), onError: (err) => notify.error(err) }
+    );
+
+  let stockLine;
+  if (!variant || product.status === "unavailable") stockLine = <span className="text-muted">{t("cart.state.unavailable")}</span>;
+  else if (variant.state === "out_of_stock") stockLine = <span className="text-danger">{t("cart.state.out_of_stock")}</span>;
+  else stockLine = <span className="text-success">{variant.stock > 0 ? t("cart.state.inStockCount", { count: formatQty(variant.stock, locale) }) : t("cart.state.ok")}</span>;
+
+  return (
+    <div className="space-y-6">
+      <Link href={cartHref.catalog} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+        <Icon name="arrowLeft" size={16} />
+        {t("cart.product.back")}
+      </Link>
+
+      <article className="grid gap-6 rounded-card border border-border bg-surface p-4 shadow-card sm:p-6 lg:grid-cols-2">
+        {/* Tasveerein */}
+        <div className="space-y-3">
+          <div className="flex aspect-square items-center justify-center overflow-hidden rounded-theme bg-surface-muted">
+            {images.length ? (
+              // eslint-disable-next-line @next/next/no-img-element -- upload kiya hua image (storage URL)
+              <img src={images[Math.min(imageIndex, images.length - 1)]} alt={product.name} className="h-full w-full object-contain" />
+            ) : (
+              <Icon name="package" size={72} className="text-primary" />
+            )}
+          </div>
+          {images.length > 1 && (
+            <ul className="flex gap-2 overflow-x-auto pb-1">
+              {images.map((src, i) => (
+                <li key={src}>
+                  <button
+                    type="button"
+                    onClick={() => setImageIndex(i)}
+                    aria-label={t("cart.product.image", { n: i + 1 })}
+                    aria-current={i === imageIndex ? "true" : undefined}
+                    className={`block h-16 w-16 overflow-hidden rounded-theme border-2 ${i === imageIndex ? "border-primary" : "border-border"}`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- upload kiya hua image */}
+                    <img src={src} alt="" className="h-full w-full object-cover" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* Jaankari + khareedna */}
+        <div className="flex flex-col gap-4">
+          {meta.length > 0 && (
+            <p className="flex flex-wrap gap-2">
+              {meta.map((m) => (
+                <Badge key={m} tone="info">
+                  {m}
+                </Badge>
+              ))}
+            </p>
+          )}
+          <h2 className="font-heading text-2xl font-bold leading-tight sm:text-3xl">{product.name}</h2>
+          {isFeatureEnabled("reviews") &&
+            (rating ? (
+              <a href="#reviews-title" className="self-start hover:underline">
+                <RatingBadge summary={rating} />
+              </a>
+            ) : (
+              <p className="text-xs text-muted">{t("cart.product.noRatings")}</p>
+            ))}
+          {product.description && <p className="whitespace-pre-line text-sm leading-relaxed text-muted">{product.description}</p>}
+
+          {variant ? (
+            <div>
+              <p className="font-mono text-3xl font-bold tabular-nums">{formatMoney(variant.price, locale)}</p>
+              <p className="text-xs text-muted">{product.taxInclusive ? t("cart.gstIncludedShort") : t("cart.gstExtraShort", { rate: product.gstRate })}</p>
+              <p className="mt-1 text-sm font-semibold">{stockLine}</p>
+            </div>
+          ) : (
+            <Badge>{t("cart.state.unavailable")}</Badge>
+          )}
+
+          {product.variants.length > 0 && (
+            <div>
+              <p className="mb-2 text-sm font-semibold">{t("cart.product.selectPack")}</p>
+              <div role="radiogroup" aria-label={t("cart.packSize")} className="flex flex-wrap gap-2">
+                {product.variants.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={v.id === variant?.id}
+                    onClick={() => {
+                      setSelectedId(v.id);
+                      setQty(1);
+                    }}
+                    className={`min-h-11 rounded-theme border px-4 py-2 text-sm font-semibold transition-colors ${
+                      v.id === variant?.id ? "border-2 border-primary bg-surface-tint" : "border-border bg-surface hover:border-primary"
+                    } ${v.state !== "ok" ? "text-muted line-through" : ""}`}
+                  >
+                    {v.name}
+                    <span className="block text-xs font-normal text-muted">{formatMoney(v.price, locale)}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+            {canAdd && <QuantityStepper value={quantity} max={maxQty} onChange={setQty} label={t("cart.product.quantity")} />}
+            <Button icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="flex-1 sm:flex-none">
+              {t("cart.add")}
+            </Button>
+            <Button variant="secondary" icon="heart" onClick={toggleWish} loading={wish.isPending} aria-pressed={product.inWishlist} className={product.inWishlist ? "text-danger [&_svg]:fill-current" : ""}>
+              {t(product.inWishlist ? "cart.wishlist.remove" : "cart.wishlist.add")}
+            </Button>
+          </div>
+          {variant?.cartQuantity > 0 && (
+            <p className="text-xs font-semibold text-primary">
+              {t("cart.inCart", { count: variant.cartQuantity })} ·{" "}
+              <Link href={cartHref.cart} className="underline">
+                {t("cart.product.goToCart")}
+              </Link>
+            </p>
+          )}
+        </div>
+      </article>
+
+      {isFeatureEnabled("reviews") && <ProductReviews productId={product.id} />}
+    </div>
+  );
+}

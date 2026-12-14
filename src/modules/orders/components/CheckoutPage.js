@@ -170,6 +170,7 @@ function CheckoutForm({ shopId, cart, info }) {
 
         {isDelivery && (
           <Section title={t("orders.checkout.deliveryTitle")} description={t("orders.checkout.deliveryHint")}>
+            <SavedAddressPicker addresses={info.addresses || []} onPick={(a) => setDelivery(toAddressForm(a))} />
             <AddressFields value={delivery} onChange={setDelivery} errors={fields} prefix="deliveryAddress" />
             <label className="mt-4 flex items-center gap-2 text-sm font-semibold">
               <input type="checkbox" checked={sameAsDelivery} onChange={(e) => setSameAsDelivery(e.target.checked)} className="h-4 w-4 accent-primary" />
@@ -180,6 +181,7 @@ function CheckoutForm({ shopId, cart, info }) {
 
         {(!isDelivery || !sameAsDelivery) && (
           <Section title={t("orders.checkout.billingTitle")} description={t("orders.checkout.billingHint")}>
+            <SavedAddressPicker addresses={info.addresses || []} onPick={(a) => setBilling(toAddressForm(a))} />
             <AddressFields value={billing} onChange={setBilling} errors={fields} prefix="billingAddress" />
           </Section>
         )}
@@ -278,5 +280,29 @@ function Section({ title, description, children }) {
       {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
       <div className="mt-4">{children}</div>
     </section>
+  );
+}
+
+/** Address book se ek chunte hi form bhar jaata hai (badal bhi sakte hain) */
+function SavedAddressPicker({ addresses, onPick }) {
+  const { t } = useI18n();
+  if (!addresses.length) return null;
+  return (
+    <div className="mb-4">
+      <p className="mb-1.5 text-xs font-semibold text-muted">{t("orders.addressBook.pick")}</p>
+      <div className="flex flex-wrap gap-2">
+        {addresses.map((a) => (
+          <button key={a.id} type="button" onClick={() => onPick(a)} className="rounded-theme border border-border bg-surface px-3 py-2 text-left text-xs hover:border-primary">
+            <span className="block font-semibold">
+              {a.label || a.name}
+              {a.isDefault && <span className="ml-1 text-primary">· {t("orders.addressBook.default")}</span>}
+            </span>
+            <span className="block max-w-56 truncate text-muted">
+              {a.address}, {a.city} {a.pincode}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

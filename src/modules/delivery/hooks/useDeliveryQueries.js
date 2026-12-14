@@ -66,3 +66,10 @@ export const useTracking = (orderId) =>
 export const useDeliveryStep = () => useDeliveryMutation(({ assignmentId, ...data }) => service.updateDeliveryStatus(assignmentId, data), { touchesOrders: true });
 export const useLocationSharing = () => useDeliveryMutation((enabled) => service.setLocationSharing(enabled));
 export const useDropLocation = () => useDeliveryMutation(({ orderId, point }) => (point ? service.setDropLocation(orderId, point) : service.removeDropLocation(orderId)));
+
+// ---------- delivery proof ----------
+/** Proof (shop: poora, customer: confirmation). Proof na ho (404) to dobara koshish nahi. */
+export const useProof = (orderId, { enabled = true } = {}) =>
+  useQuery({ queryKey: ["delivery", "proof", orderId], queryFn: () => service.getProof(orderId), select: (d) => d.proof, enabled: enabled && orderId != null, retry: false });
+export const useConfirmDelivery = () => useDeliveryMutation(({ assignmentId, ...data }) => service.confirmDelivery(assignmentId, data), { touchesOrders: true });
+export const useRegenerateOtp = () => useDeliveryMutation((orderId) => service.regenerateOtp(orderId));

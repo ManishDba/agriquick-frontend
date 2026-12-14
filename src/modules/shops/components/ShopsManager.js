@@ -23,7 +23,7 @@ import ShopDetails from "./ShopDetails";
 import ShopFormDialog from "./ShopFormDialog";
 
 const PAGE_SIZE = 20;
-const STATUS_TONE = { active: "success", inactive: "neutral" };
+const STATUS_TONE = { active: "success", inactive: "neutral", suspended: "danger" };
 export const shopDetailsHref = (id) => `/dashboard/shops/details?id=${id}`;
 
 // /dashboard/shops: platform admin -> saari shops ki list; shop admin -> seedha apni shop
@@ -106,6 +106,7 @@ function ShopsList() {
             <option value="">{t("shops.list.allStatuses")}</option>
             <option value="active">{t("shops.status.active")}</option>
             <option value="inactive">{t("shops.status.inactive")}</option>
+            <option value="suspended">{t("shops.status.suspended")}</option>
           </select>
         </div>
 

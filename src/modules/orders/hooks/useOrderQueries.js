@@ -53,3 +53,18 @@ const useOrderMutation = (mutationFn) => {
 export const useChangeOrderStatus = () => useOrderMutation(ordersService.changeStatus);
 export const useCancelOrder = () => useOrderMutation(ordersService.cancelOrder);
 export const useSetOrderDiscount = () => useOrderMutation(ordersService.setDiscount);
+
+// ---------- address book ----------
+export const useAddresses = ({ enabled = true } = {}) => useQuery({ queryKey: ["orders", "addresses"], queryFn: ordersService.listAddresses, select: (d) => d.addresses, enabled });
+const useAddressChange = (fn) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["orders", "addresses"] });
+      queryClient.invalidateQueries({ queryKey: ["orders", "checkout"] });
+    },
+  });
+};
+export const useSaveAddress = () => useAddressChange(ordersService.saveAddress);
+export const useDeleteAddress = () => useAddressChange(ordersService.deleteAddress);

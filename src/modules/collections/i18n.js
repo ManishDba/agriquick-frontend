@@ -55,6 +55,7 @@ const collectionsMessages = {
           noPhone: "No mobile number on this khata",
           noEmail: "No email (khata is not linked to an app customer)",
           sentToday: "Already sent today",
+          optedOut: "Customer turned off this channel for khata reminders",
         },
       },
       settings: {
@@ -110,6 +111,7 @@ const collectionsMessages = {
       CHANNEL_INVALID: "Please choose WhatsApp, SMS or email",
       CHANNEL_UNAVAILABLE: "This channel is turned off or not set up",
       REMINDER_NO_PHONE: "This khata has no mobile number",
+      REMINDER_OPTED_OUT: "The customer has turned off {channel} for khata reminders",
       REMINDER_NO_EMAIL: "This customer has no email",
       REMINDER_ALREADY_SENT: "A reminder was already sent today by these channels",
       WITHIN_DAYS_INVALID: "Choose 0 to 90 days",
@@ -175,6 +177,7 @@ const collectionsMessages = {
           noPhone: "इस खाते में मोबाइल नंबर नहीं",
           noEmail: "ईमेल नहीं (खाता ऐप ग्राहक से जुड़ा नहीं)",
           sentToday: "आज भेजी जा चुकी है",
+          optedOut: "ग्राहक ने खाते की याद के लिए यह रास्ता बंद किया है",
         },
       },
       settings: {
@@ -230,6 +233,7 @@ const collectionsMessages = {
       CHANNEL_INVALID: "कृपया WhatsApp, SMS या ईमेल चुनें",
       CHANNEL_UNAVAILABLE: "यह रास्ता बंद है या सेट नहीं है",
       REMINDER_NO_PHONE: "इस खाते में मोबाइल नंबर नहीं है",
+      REMINDER_OPTED_OUT: "ग्राहक ने खाते की याद के लिए {channel} बंद किया है",
       REMINDER_NO_EMAIL: "इस ग्राहक का ईमेल नहीं है",
       REMINDER_ALREADY_SENT: "इन रास्तों से आज याद भेजी जा चुकी है",
       WITHIN_DAYS_INVALID: "0 से 90 दिन चुनें",

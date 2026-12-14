@@ -77,6 +77,13 @@ export default function AuthProvider({ children }) {
     [state.status]
   );
 
+  // Naam / mobile: galti (jaise PHONE_TAKEN) bulane wale tak jaati hai (form mein dikhe)
+  const saveProfile = useCallback(async (profile) => {
+    const { user } = await authService.updateProfile(profile);
+    setState((s) => ({ ...s, user }));
+    return user;
+  }, []);
+
   const value = useMemo(() => {
     const permissions = state.user?.permissions || [];
     return {
@@ -89,8 +96,9 @@ export default function AuthProvider({ children }) {
       signOut,
       saveThemePreference: (themePreference) => savePreferences({ themePreference }),
       saveLanguage: (language) => savePreferences({ language }),
+      saveProfile,
     };
-  }, [state, signIn, signOut, savePreferences]);
+  }, [state, signIn, signOut, savePreferences, saveProfile]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

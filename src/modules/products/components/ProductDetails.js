@@ -21,6 +21,8 @@ import { useI18n } from "@/i18n";
 import { formatMoney } from "@/lib/format";
 import { useProduct, useSetProductStatus } from "../hooks/useProductQueries";
 import { productHref } from "../config/navigation";
+import { isFeatureEnabled } from "@/config/features";
+import { ProductRatingCard } from "@/modules/reviews";
 import ShopPriceDialog from "./ShopPriceDialog";
 
 /** /dashboard/products/details?id=5 (useSearchParams -> page Suspense mein) */
@@ -135,6 +137,7 @@ function ProductDetails({ productId }) {
             </dl>
             {p.description && <p className="mt-4 whitespace-pre-line text-sm text-muted">{p.description}</p>}
           </DetailCard>
+          {isFeatureEnabled("reviews") && <ProductRatingCard productId={p.id} />}
         </div>
       </div>
 

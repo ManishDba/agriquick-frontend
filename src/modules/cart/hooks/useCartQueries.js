@@ -20,6 +20,10 @@ export const useShoppingShops = () =>
 export const useCatalog = (params, { enabled = true } = {}) =>
   useQuery({ queryKey: cartKeys.catalog(params), queryFn: () => cartService.listCatalog(params), placeholderData: keepPreviousData, enabled });
 
+/** Product page: { product: card + description + images } */
+export const useCatalogProduct = (id, shopId) =>
+  useQuery({ queryKey: ["cart", "catalog", "product", id, shopId], queryFn: () => cartService.getCatalogProduct({ id, shopId }), select: (d) => d.product, enabled: id != null && shopId != null });
+
 export const useCart = (shopId) =>
   useQuery({ queryKey: cartKeys.items(shopId), queryFn: () => cartService.getCart(shopId), select: (d) => d.cart, enabled: shopId != null });
 

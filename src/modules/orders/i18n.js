@@ -59,6 +59,7 @@ const ordersMessages = {
         state: "State",
         pincode: "Pincode",
       },
+      addressBook: { title: "Saved addresses", add: "Add address", addTitle: "New address", editTitle: "Edit address", edit: "Edit", delete: "Delete", deleteTitle: "Delete this address?", deleteMessage: "It will be removed from your saved addresses.", deleted: "Address deleted", saved: "Address saved", save: "Save address", label: "Label", labelHint: "e.g. Home, Farm, Shop", default: "Default", makeDefault: "Make default", empty: "No saved addresses yet. Add one to fill checkout faster.", pick: "Use a saved address" },
       checkout: {
         backToCart: "Back to cart",
         title: "Checkout",
@@ -209,6 +210,7 @@ const ordersMessages = {
         state: "राज्य",
         pincode: "पिनकोड",
       },
+      addressBook: { title: "सेव किए पते", add: "पता जोड़ें", addTitle: "नया पता", editTitle: "पता बदलें", edit: "बदलें", delete: "हटाएँ", deleteTitle: "यह पता हटाएँ?", deleteMessage: "यह आपके सेव किए पतों से हट जाएगा।", deleted: "पता हटाया", saved: "पता सेव हुआ", save: "पता सेव करें", label: "नाम", labelHint: "जैसे घर, खेत, दुकान", default: "मुख्य", makeDefault: "मुख्य पता बनाएँ", empty: "अभी कोई पता सेव नहीं। चेकआउट जल्दी भरने के लिए पता जोड़ें।", pick: "सेव किया पता लें" },
       checkout: {
         backToCart: "कार्ट पर वापस",
         title: "चेकआउट",

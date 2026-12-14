@@ -16,4 +16,5 @@ export const deliveryHref = {
   // Tracking: customer / shop (order ki), partner (chal rahi delivery)
   track: (orderId) => `/dashboard/orders/track?id=${orderId}`,
   active: (orderId) => `/dashboard/deliveries/active?order=${orderId}`,
+  confirm: (orderId) => `/dashboard/deliveries/confirm?order=${orderId}`,
 };

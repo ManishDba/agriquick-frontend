@@ -13,6 +13,7 @@ const query = (params = {}) => {
 
 export const listShops = () => api.get("/cart/shops");
 export const listCatalog = (params) => api.get(`/cart/catalog${query(params)}`);
+export const getCatalogProduct = ({ id, shopId }) => api.get(`/cart/catalog/${id}${query({ shopId })}`);
 
 export const getCart = (shopId) => api.get(`/cart${query({ shopId })}`);
 export const addItem = ({ shopId, variantId, quantity }) => api.post("/cart/items", { shopId, variantId, quantity });

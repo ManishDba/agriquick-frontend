@@ -8,22 +8,27 @@ import {
   ConfirmDialog,
   DetailCard as Card,
   DetailItem,
+  Dialog,
   ErrorBanner,
   Icon,
+  SelectField,
   SkeletonRows,
+  TextAreaField,
+  TextField,
   useNotify,
 } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { UserFormDialog } from "@/modules/access";
 import { isFeatureEnabled } from "@/config/features";
 import { useI18n } from "@/i18n";
-import { formatDate } from "@/lib/format";
+import { formatDate, formErrors } from "@/lib/format";
+import { useSetPlan } from "@/modules/admin/api";
 import { useSetShopStatus, useShop } from "../hooks/useShopQueries";
 import ShopAvatar from "./ShopAvatar";
 import ShopFormDialog from "./ShopFormDialog";
 import LogoUploader from "./LogoUploader";
 
-const STATUS_TONE = { active: "success", inactive: "neutral", blocked: "danger" };
+const STATUS_TONE = { active: "success", inactive: "neutral", suspended: "danger", blocked: "danger" };
 
 /**
  * Ek shop ki poori jaankari: contact, pata, GST, logo, team.
@@ -38,6 +43,7 @@ export default function ShopDetails({ shopId, showBack = false }) {
   const setStatus = useSetShopStatus();
   const [editing, setEditing] = useState(false);
   const [confirmOff, setConfirmOff] = useState(false);
+  const [suspending, setSuspending] = useState(false);
 
   if (isPending) {
     return (
@@ -90,6 +96,11 @@ export default function ShopDetails({ shopId, showBack = false }) {
               {t("shops.detail.edit")}
             </Button>
           )}
+          {canToggle && shop.status !== "suspended" && (
+            <Button variant="dangerOutline" icon="ban" onClick={() => setSuspending(true)}>
+              {t("shops.detail.suspend")}
+            </Button>
+          )}
           {canToggle &&
             (active ? (
               <Button variant="dangerOutline" icon="power" onClick={() => setConfirmOff(true)}>
@@ -104,8 +115,9 @@ export default function ShopDetails({ shopId, showBack = false }) {
       </header>
 
       {!active && (
-        <p role="status" className="rounded-theme bg-accent/25 px-4 py-2.5 text-sm font-medium">
-          {t("shops.detail.inactiveBanner")}
+        <p role="status" className={`rounded-theme px-4 py-2.5 text-sm font-medium ${shop.status === "suspended" ? "bg-danger-container text-danger" : "bg-accent/25"}`}>
+          {t(shop.status === "suspended" ? "shops.detail.suspendedBanner" : "shops.detail.inactiveBanner")}
+          {shop.statusReason && <span className="block font-normal">{t("shops.detail.reason", { reason: shop.statusReason })}</span>}
         </p>
       )}
 
@@ -138,6 +150,7 @@ export default function ShopDetails({ shopId, showBack = false }) {
         </div>
 
         <div className="space-y-6">
+          {canToggle && <PlanCard key={`${shop.plan}-${shop.planStatus}-${shop.planExpiresAt}`} shop={shop} />}
           <Card title={t("shops.logo.title")} icon="imagePlus">
             <LogoUploader shop={shop} canEdit={canEdit} />
           </Card>
@@ -160,6 +173,16 @@ export default function ShopDetails({ shopId, showBack = false }) {
           notify.success(message);
         }}
       />
+
+      {suspending && (
+        <SuspendDialog
+          shop={shop}
+          onClose={() => setSuspending(false)}
+          onConfirm={(reason) => setStatus.mutateAsync({ id: shop.id, status: "suspended", reason }).then(() => { setSuspending(false); notify.success(t("shops.detail.statusChanged")); })}
+          busy={setStatus.isPending}
+          error={setStatus.error}
+        />
+      )}
 
       <ConfirmDialog
         open={confirmOff}
@@ -235,6 +258,57 @@ function ShopTeam({ shop }) {
           }}
         />
       )}
+    </Card>
+  );
+}
+
+/** Suspend: wajah zaroori (shop ke admins ko email / suchna mein jaati hai) */
+function SuspendDialog({ shop, onClose, onConfirm, busy, error }) {
+  const { t } = useI18n();
+  const notify = useNotify();
+  const [reason, setReason] = useState("");
+  const err = formErrors(error, t).fields;
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={t("shops.detail.suspendTitle", { name: shop.name })}
+      description={t("shops.detail.suspendHint")}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button variant="danger" icon="ban" loading={busy} disabled={!reason.trim()} onClick={() => onConfirm(reason.trim()).catch((e) => !e.errors && notify.error(e))}>
+            {t("shops.detail.suspend")}
+          </Button>
+        </>
+      }
+    >
+      <TextAreaField label={t("shops.detail.reasonLabel")} required rows={3} maxLength={300} value={reason} error={err.reason} onChange={(e) => setReason(e.target.value)} />
+    </Dialog>
+  );
+}
+
+/** Subscription plan (future-ready, sirf super admin): plan, haalat, kab tak */
+function PlanCard({ shop }) {
+  const { t, locale } = useI18n();
+  const notify = useNotify();
+  const setPlan = useSetPlan();
+  const [v, setV] = useState({ plan: shop.plan || "free", planStatus: shop.planStatus || "active", planExpiresAt: shop.planExpiresAt ? String(shop.planExpiresAt).slice(0, 10) : "" });
+  const dirty = v.plan !== (shop.plan || "free") || v.planStatus !== (shop.planStatus || "active") || v.planExpiresAt !== (shop.planExpiresAt ? String(shop.planExpiresAt).slice(0, 10) : "");
+  const save = () => setPlan.mutate({ shopId: shop.id, ...v, planExpiresAt: v.planExpiresAt || null }, { onSuccess: () => notify.success(t("shops.plan.saved")), onError: (e) => notify.error(e) });
+  return (
+    <Card title={t("shops.plan.title")} icon="rupee">
+      <div className="space-y-3">
+        <SelectField label={t("shops.plan.plan")} value={v.plan} onChange={(e) => setV((x) => ({ ...x, plan: e.target.value }))} options={["free", "basic", "pro"].map((p) => ({ value: p, label: t(`admin.plans.name.${p}`) }))} />
+        <SelectField label={t("shops.plan.status")} value={v.planStatus} onChange={(e) => setV((x) => ({ ...x, planStatus: e.target.value }))} options={["trial", "active", "past_due", "cancelled", "expired"].map((p) => ({ value: p, label: t(`shops.plan.statuses.${p}`) }))} />
+        <TextField label={t("shops.plan.expires")} type="date" value={v.planExpiresAt} onChange={(e) => setV((x) => ({ ...x, planExpiresAt: e.target.value }))} />
+        {shop.planExpiresAt && <p className="text-xs text-muted">{t("shops.plan.until", { date: formatDate(shop.planExpiresAt, locale) })}</p>}
+        <Button size="sm" icon="badgeCheck" disabled={!dirty} loading={setPlan.isPending} onClick={save}>
+          {t("shops.plan.save")}
+        </Button>
+      </div>
     </Card>
   );
 }

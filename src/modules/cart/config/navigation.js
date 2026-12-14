@@ -7,4 +7,11 @@ export const cartNavigation = [
 ];
 
 // checkout ka page orders module deta hai (cart -> order)
-export const cartHref = { catalog: "/dashboard/catalog", cart: "/dashboard/cart", wishlist: "/dashboard/wishlist", checkout: "/dashboard/checkout" };
+export const cartHref = {
+  catalog: "/dashboard/catalog",
+  cart: "/dashboard/cart",
+  wishlist: "/dashboard/wishlist",
+  checkout: "/dashboard/checkout",
+  // Product page (vivaran + reviews); shop di ho to usi shop ka
+  product: (id, shopId) => `/dashboard/catalog/product?id=${id}${shopId ? `&shop=${shopId}` : ""}`,
+};

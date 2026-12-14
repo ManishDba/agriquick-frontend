@@ -44,7 +44,7 @@ const useShopMutation = (mutationFn) => {
 export const useSaveShop = () =>
   useShopMutation(({ id, data }) => (id ? shopsService.updateShop(id, data) : shopsService.createShop(data)));
 
-export const useSetShopStatus = () => useShopMutation(({ id, status }) => shopsService.setShopStatus(id, status));
+export const useSetShopStatus = () => useShopMutation(({ id, status, reason }) => shopsService.setShopStatus(id, status, reason));
 
 export const useUploadShopLogo = () => useShopMutation(({ id, file }) => shopsService.uploadShopLogo(id, file));
 

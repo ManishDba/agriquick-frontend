@@ -74,10 +74,18 @@ export const api = {
   delete: (path) => apiRequest(path, { method: "DELETE" }),
   /** File lena (PDF): Blob */
   blob: (path) => apiBlob(path),
-  /** File bhejna: api.upload("/shops/1/logo", { logo: file }) */
-  upload: (path, files, method = "POST") => {
+  /**
+   * File bhejna (multipart): api.upload("/shops/1/logo", { logo: file })
+   * Ek field mein kai files (array) aur text fields bhi: { photos: [f1, f2], note: "..." }. null / undefined chhod do.
+   */
+  upload: (path, parts, method = "POST") => {
     const form = new FormData();
-    for (const [field, file] of Object.entries(files)) form.append(field, file);
+    for (const [field, value] of Object.entries(parts)) {
+      for (const item of Array.isArray(value) ? value : [value]) {
+        if (item === undefined || item === null) continue;
+        form.append(field, item instanceof Blob ? item : String(item));
+      }
+    }
     return apiRequest(path, { method, body: form });
   },
 };

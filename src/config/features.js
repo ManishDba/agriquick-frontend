@@ -26,8 +26,24 @@ export const features = {
   khata: flag(process.env.NEXT_PUBLIC_FEATURE_KHATA), // customer khata / udhar
   collections: flag(process.env.NEXT_PUBLIC_FEATURE_COLLECTIONS), // payment history + due reminders
   delivery: flag(process.env.NEXT_PUBLIC_FEATURE_DELIVERY), // delivery partners + order assign
+  notifications: true, // suchnayein (bell, center, pasand) hamesha chalu
+  reviews: flag(process.env.NEXT_PUBLIC_FEATURE_REVIEWS), // customer reviews + ratings
+  reports: flag(process.env.NEXT_PUBLIC_FEATURE_REPORTS), // reports & analytics + kharche
+  dashboard: flag(process.env.NEXT_PUBLIC_FEATURE_DASHBOARD), // role-wise dashboard widgets
+  audit: flag(process.env.NEXT_PUBLIC_FEATURE_AUDIT), // activity / audit logs
+  offers: flag(process.env.NEXT_PUBLIC_FEATURE_OFFERS), // offers / promotions
+  complaints: flag(process.env.NEXT_PUBLIC_FEATURE_COMPLAINTS), // customer complaints / support
+  platform: true, // super admin panel
 };
 
-export const isFeatureEnabled = (name) => features[name] === true;
+// Server (super admin ka runtime switch): /api/modules mein jo nahi, wo band (env chalu ho tab bhi).
+// "auth" frontend ka naam hai (backend: authentication) - hamesha chalu.
+let serverOff = new Set();
+export const applyServerModules = (enabledOnServer) => {
+  const on = new Set(enabledOnServer || []);
+  serverOff = new Set(Object.keys(features).filter((k) => k !== "auth" && k !== "health" && !on.has(k)));
+};
+
+export const isFeatureEnabled = (name) => features[name] === true && !serverOff.has(name);
 
 export { flag };

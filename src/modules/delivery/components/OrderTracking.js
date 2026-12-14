@@ -9,6 +9,7 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { useDropLocation, useTracking } from "../hooks/useDeliveryQueries";
 import { currentPosition } from "../utils/geo";
 import { DeliveryStatusBadge, PartnerSummary, TrackingMapCard, TrackingSteps, TrackingTimeline, failureText } from "./TrackingParts";
+import { DeliveryOtpCard, DeliveryProofCard } from "./ProofParts";
 
 const ORDER_DETAILS = (id) => `/dashboard/orders/details?id=${id}`;
 
@@ -142,6 +143,7 @@ export default function OrderTrackingPage() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
+            {tr.otp && <DeliveryOtpCard orderId={order.id} otp={tr.otp} />}
             <section className="space-y-4 rounded-card border border-border bg-surface p-5 shadow-card">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold">{t("delivery.track.progress")}</h2>
@@ -150,6 +152,7 @@ export default function OrderTrackingPage() {
               <StatusBanner tracking={tr} />
               {delivery?.status !== "FAILED" && order.status !== "CANCELLED" && <TrackingSteps delivery={delivery} orderStatus={order.status} />}
             </section>
+            {tr.proofAvailable && <DeliveryProofCard orderId={order.id} />}
             <TrackingMapCard tracking={tr} />
           </div>
 

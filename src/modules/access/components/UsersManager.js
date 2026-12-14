@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Badge,
   Button,
@@ -30,10 +31,11 @@ export default function UsersManager() {
   const { user: me, can } = useAuth();
   const canManage = can("user.manage");
   const isPlatform = me.role.scope === "platform";
+  const roleFromUrl = useSearchParams().get("role") || ""; // jaise Admin panel > Shop admins
 
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useState(() => ({ ...EMPTY_FILTERS, roleKey: roleFromUrl }));
   const [page, setPage] = useState(1);
   const [form, setForm] = useState(null); // null | { user?: {...} }
   const [viewId, setViewId] = useState(null);

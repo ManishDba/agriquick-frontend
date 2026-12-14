@@ -8,3 +8,5 @@ export { default as AssignmentBoard } from "./components/AssignmentBoard";
 export { deliveryNavigation, deliveryHref } from "./config/navigation";
 export { default as OrderTrackingPage } from "./components/OrderTracking";
 export { default as ActiveDeliveryPage } from "./components/ActiveDelivery";
+export { default as ConfirmDeliveryPage } from "./components/ConfirmDelivery";
+export { DeliveryProofCard } from "./components/ProofParts";

@@ -9,6 +9,7 @@ import { AuthProvider } from "@/modules/auth";
 import { AppToaster } from "@/components/ui/Toast";
 import { ThemeSync } from "@/modules/theme";
 import { makeQueryClient } from "@/lib/queryClient";
+import ServerModules from "@/components/ServerModules";
 
 // Poore app ke providers (client side). Theme aur bhasha pehle, kyunki
 // auth login user ki saved theme/bhasha lagata hai.
@@ -23,7 +24,7 @@ export default function Providers({ children }) {
         <I18nProvider>
           <AuthProvider>
             <ThemeSync />
-            {children}
+            <ServerModules>{children}</ServerModules>
           </AuthProvider>
           <AppToaster />
         </I18nProvider>

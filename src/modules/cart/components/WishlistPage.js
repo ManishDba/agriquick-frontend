@@ -4,6 +4,7 @@ import Link from "next/link";
 import { EmptyState, ErrorBanner, Icon, SkeletonRows } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { useWishlist } from "../hooks/useCartQueries";
+import { useRatingSummaries } from "@/modules/reviews/hooks/useReviews";
 import { cartHref } from "../config/navigation";
 import ShoppingFrame from "./ShoppingFrame";
 import ProductCard from "./ProductCard";
@@ -22,6 +23,7 @@ export default function WishlistPage() {
 function WishlistGrid({ shopId }) {
   const { t } = useI18n();
   const wishlist = useWishlist(shopId);
+  const ratings = useRatingSummaries((wishlist.data || []).map((p) => p.id)).data || {};
 
   if (wishlist.isPending) {
     return (
@@ -51,7 +53,7 @@ function WishlistGrid({ shopId }) {
   return (
     <div aria-busy={wishlist.isFetching} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {wishlist.data.map((p) => (
-        <ProductCard key={p.id} product={p} shopId={shopId} />
+        <ProductCard key={p.id} product={p} shopId={shopId} rating={ratings[p.id]} />
       ))}
     </div>
   );

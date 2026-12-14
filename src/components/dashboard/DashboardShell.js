@@ -95,7 +95,7 @@ function SidebarContent({ items, user, onNavigate }) {
   const { t } = useI18n();
   const { theme } = useTheme(); // sidebar gehra (brand) ya safed (light)
   const pathname = usePathname();
-  const isActive = (item) => (item.exact ? pathname === item.href : pathname.startsWith(item.href));
+  const isActive = (item) => (item.exact ? pathname === item.href : pathname.startsWith(item.href)) || Boolean(item.activePaths?.some((p) => pathname === p || pathname.startsWith(`${p}/`)));
 
   return (
     <div className="flex w-full flex-col justify-between gap-6 overflow-y-auto p-4">

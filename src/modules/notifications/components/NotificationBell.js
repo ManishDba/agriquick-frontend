@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Icon } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { useMarkAllRead, useMarkRead, useNotificationList, useUnreadCount } from "../hooks/useNotifications";
+import { notificationsHref } from "../config/navigation";
+import { notificationText } from "../utils/text";
 
 /**
  * Header ki bell: na padhi suchnaon ki ginti; click par aakhri 10. Suchna par click -> padhi + uske page par.
- * Text type + data se user ki bhasha mein (notifications.types.*), na mile to backend ka English title.
+ * Text backend ke template se dono bhashaon mein (content), purani suchna ke liye anuvaad (utils/text).
+ * Neeche: sab suchnayein (notification center) + settings.
  */
 export default function NotificationBell() {
   const { t, locale } = useI18n();
@@ -45,23 +49,7 @@ export default function NotificationBell() {
     };
   }, [open]);
 
-  // Jaani hui wajah (reassigned...) anuvaad se, partner ki likhi wajah waise hi
-  const reasonText = (reason) => {
-    if (!reason) return "";
-    const key = `notifications.reason.${reason}`;
-    const value = t(key);
-    return value === key ? reason : value;
-  };
-  // Pehle haalat-wise (jaise delivery.status -> ARRIVING), phir type ka aam text, phir backend ka English
-  const text = (n, part) => {
-    const params = { ...n.data, reason: reasonText(n.data?.reason) };
-    const keys = [n.data?.status ? `notifications.types.${n.type}.${n.data.status}.${part}` : null, `notifications.types.${n.type}.${part}`].filter(Boolean);
-    for (const key of keys) {
-      const value = t(key, params);
-      if (value !== key && typeof value === "string") return value;
-    }
-    return part === "title" ? n.title : n.body;
-  };
+  const text = (n, part) => notificationText(n, part, { t, locale });
   const openItem = (n) => {
     if (!n.readAt) markRead.mutate(n.id);
     setOpen(false);
@@ -115,6 +103,20 @@ export default function NotificationBell() {
               ))}
             </ul>
           )}
+          <div className="flex items-center justify-between gap-2 border-t border-border px-4 py-2.5">
+            <Link href={notificationsHref.center} onClick={() => setOpen(false)} className="text-sm font-semibold text-primary hover:underline">
+              {t("notifications.viewAll")}
+            </Link>
+            <Link
+              href={notificationsHref.settings}
+              onClick={() => setOpen(false)}
+              aria-label={t("notifications.settings.title")}
+              title={t("notifications.settings.title")}
+              className="rounded-theme p-1.5 text-muted transition-colors hover:bg-surface-muted hover:text-text"
+            >
+              <Icon name="settings" size={16} />
+            </Link>
+          </div>
         </div>
       )}
     </div>

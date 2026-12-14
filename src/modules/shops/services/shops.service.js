@@ -15,6 +15,7 @@ export const listShops = (params) => api.get(`/shops${query(params)}`);
 export const getShop = (id) => api.get(`/shops/${id}`);
 export const createShop = (data) => api.post("/shops", data);
 export const updateShop = (id, data) => api.patch(`/shops/${id}`, data);
-export const setShopStatus = (id, status) => api.patch(`/shops/${id}/status`, { status });
+/** status: active | inactive | suspended (suspend par reason zaroori) */
+export const setShopStatus = (id, status, reason) => api.patch(`/shops/${id}/status`, { status, ...(reason ? { reason } : {}) });
 export const uploadShopLogo = (id, file) => api.upload(`/shops/${id}/logo`, { logo: file });
 export const removeShopLogo = (id) => api.delete(`/shops/${id}/logo`);

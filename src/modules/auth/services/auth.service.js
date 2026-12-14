@@ -22,3 +22,5 @@ export const devLogin = (email) => api.post("/auth/dev/login", { email });
 
 // { themePreference } aur/ya { language }
 export const updatePreferences = (preferences) => api.patch("/auth/me/preferences", preferences);
+// { name?, phone? }
+export const updateProfile = (profile) => api.patch("/auth/me/profile", profile);
