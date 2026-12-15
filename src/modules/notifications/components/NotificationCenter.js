@@ -9,7 +9,7 @@ import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { useMarkAllRead, useMarkRead, useMarkUnread, useNotificationHistory } from "../hooks/useNotifications";
 import { CATEGORIES, CATEGORY_ICON } from "../config/notificationOptions";
-import { notificationsHref } from "../config/navigation";
+import { notificationsHref, NOTIFICATION_SETTINGS_HIDDEN_ROLES } from "../config/navigation";
 import { notificationText } from "../utils/text";
 
 const PAGE_SIZE = 20;
@@ -19,7 +19,7 @@ const SCOPE_CATEGORIES = { self: CATEGORIES, shop: CATEGORIES.filter((c) => c !=
 // Notification center: saari app suchnayein (itihaas), sab / na padhi, shreni filter, padha / na padha, sab padha.
 export default function NotificationCenter() {
   const { t, locale } = useI18n();
-  const { user } = useAuth();
+  const { user, hasRole } = useAuth();
   const router = useRouter();
   const notify = useNotify();
   const [status, setStatus] = useState("");
@@ -60,10 +60,15 @@ export default function NotificationCenter() {
                 {t("notifications.markAll")}
               </Button>
             )}
-            <Link href={notificationsHref.settings} className="inline-flex items-center gap-1.5 rounded-theme border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold hover:border-primary hover:text-primary">
-              <Icon name="settings" size={14} />
-              {t("notifications.settings.title")}
-            </Link>
+            {!hasRole(...NOTIFICATION_SETTINGS_HIDDEN_ROLES) && (
+              <Link
+                href={notificationsHref.settings}
+                className="inline-flex items-center gap-1.5 rounded-theme border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold hover:border-primary hover:text-primary"
+              >
+                <Icon name="settings" size={14} />
+                {t("notifications.settings.title")}
+              </Link>
+            )}
           </>
         }
       />
@@ -111,11 +116,7 @@ export default function NotificationCenter() {
         {history.isPending ? (
           <SkeletonRows />
         ) : list.length === 0 && !history.error ? (
-          <EmptyState
-            icon="bell"
-            title={t("notifications.center.emptyTitle")}
-            message={status || category ? t("notifications.center.emptyFiltered") : t("notifications.empty")}
-          />
+          <EmptyState icon="bell" title={t("notifications.center.emptyTitle")} message={status || category ? t("notifications.center.emptyFiltered") : t("notifications.empty")} />
         ) : (
           <ul aria-busy={history.isFetching} className={`divide-y divide-border ${history.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}>
             {list.map((n) => {
@@ -123,7 +124,10 @@ export default function NotificationCenter() {
               const body = notificationText(n, "body", { t, locale });
               return (
                 <li key={n.id} className={`flex items-start gap-3 px-3 py-3 sm:px-4 ${n.readAt ? "" : "bg-surface-tint/50"}`}>
-                  <span aria-hidden className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${n.readAt ? "bg-surface-muted text-muted" : "bg-primary text-primary-foreground"}`}>
+                  <span
+                    aria-hidden
+                    className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${n.readAt ? "bg-surface-muted text-muted" : "bg-primary text-primary-foreground"}`}
+                  >
                     <Icon name={CATEGORY_ICON[n.category] || "bell"} size={18} />
                   </span>
                   <button type="button" onClick={() => open(n)} className="min-w-0 flex-1 text-left">

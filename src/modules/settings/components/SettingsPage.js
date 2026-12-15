@@ -14,7 +14,7 @@ export default function SettingsPage() {
   const { t } = useI18n();
   const { user, can, saveLanguage } = useAuth();
   const scope = user?.role?.scope;
-  const groups = settingsGroups.map((g) => ({ ...g, items: g.items.filter((i) => canSee(i, can, scope)) })).filter((g) => g.items.length || g.key === "account");
+  const groups = settingsGroups.map((g) => ({ ...g, items: g.items.filter((i) => canSee(i, can, scope, user?.role?.key)) })).filter((g) => g.items.length || g.key === "account");
 
   return (
     <div className="space-y-8">

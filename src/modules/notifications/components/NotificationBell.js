@@ -8,7 +8,8 @@ import { Icon } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { useMarkAllRead, useMarkRead, useNotificationList, useUnreadCount } from "../hooks/useNotifications";
-import { notificationsHref } from "../config/navigation";
+import { notificationsHref, NOTIFICATION_SETTINGS_HIDDEN_ROLES } from "../config/navigation";
+import { useAuth } from "@/modules/auth";
 import { notificationText } from "../utils/text";
 
 /**
@@ -18,6 +19,7 @@ import { notificationText } from "../utils/text";
  */
 export default function NotificationBell() {
   const { t, locale } = useI18n();
+  const { hasRole } = useAuth();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -74,7 +76,11 @@ export default function NotificationBell() {
         )}
       </button>
       {open && (
-        <div role="dialog" aria-label={t("notifications.title")} className="absolute right-0 top-full z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-border bg-surface shadow-raised">
+        <div
+          role="dialog"
+          aria-label={t("notifications.title")}
+          className="absolute right-0 top-full z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-border bg-surface shadow-raised"
+        >
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <p className="font-semibold">{t("notifications.title")}</p>
             {unread > 0 && (
@@ -91,7 +97,11 @@ export default function NotificationBell() {
             <ul className="max-h-96 divide-y divide-border overflow-y-auto">
               {list.data.notifications.map((n) => (
                 <li key={n.id}>
-                  <button type="button" onClick={() => openItem(n)} className={`flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-muted ${n.readAt ? "" : "bg-surface-tint/60"}`}>
+                  <button
+                    type="button"
+                    onClick={() => openItem(n)}
+                    className={`flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-muted ${n.readAt ? "" : "bg-surface-tint/60"}`}
+                  >
                     <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.readAt ? "bg-transparent" : "bg-primary"}`} />
                     <span className="min-w-0">
                       <span className="block text-sm font-semibold">{text(n, "title")}</span>
@@ -107,15 +117,17 @@ export default function NotificationBell() {
             <Link href={notificationsHref.center} onClick={() => setOpen(false)} className="text-sm font-semibold text-primary hover:underline">
               {t("notifications.viewAll")}
             </Link>
-            <Link
-              href={notificationsHref.settings}
-              onClick={() => setOpen(false)}
-              aria-label={t("notifications.settings.title")}
-              title={t("notifications.settings.title")}
-              className="rounded-theme p-1.5 text-muted transition-colors hover:bg-surface-muted hover:text-text"
-            >
-              <Icon name="settings" size={16} />
-            </Link>
+            {!hasRole(...NOTIFICATION_SETTINGS_HIDDEN_ROLES) && (
+              <Link
+                href={notificationsHref.settings}
+                onClick={() => setOpen(false)}
+                aria-label={t("notifications.settings.title")}
+                title={t("notifications.settings.title")}
+                className="rounded-theme p-1.5 text-muted transition-colors hover:bg-surface-muted hover:text-text"
+              >
+                <Icon name="settings" size={16} />
+              </Link>
+            )}
           </div>
         </div>
       )}

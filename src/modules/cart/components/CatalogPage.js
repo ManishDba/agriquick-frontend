@@ -1,135 +1,195 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button, EmptyState, ErrorBanner, Icon, Pagination, SkeletonRows, controlClass } from "@/components/ui";
 import { useI18n } from "@/i18n";
-import { useCatalog } from "../hooks/useCartQueries";
+import { useCatalog, useStorefront } from "../hooks/useCartQueries";
 import { useRatingSummaries } from "@/modules/reviews/hooks/useReviews";
 import { CATALOG_SORTS } from "../config/cartOptions";
 import ShoppingFrame from "./ShoppingFrame";
 import ProductCard from "./ProductCard";
-import CartLink from "./CartLink";
 import { OffersStrip } from "@/modules/offers";
 
 const PAGE_SIZE = 12;
 
-// Customer: chuni hui shop ka maal (daam, stock, pack), khoj + sorting + sirf stock wale.
+// Customer catalog (ui/agriquick_product_catalog): baayen Filters (category, brand, stock), daayen title + ginti + sort
+// + products. Khoj header se (?q=); home ki category tile se ?category=. Filters URL mein (share / back chalta hai).
 export default function CatalogPage() {
+  return <ShoppingFrame header={false}>{(shopId) => <CatalogBody key={shopId} shopId={shopId} />}</ShoppingFrame>;
+}
+
+const listParam = (v) => (v ? v.split(",").filter(Boolean) : []);
+
+function CatalogBody({ shopId }) {
   const { t } = useI18n();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const search = params.get("q") || "";
+  const categories = listParam(params.get("category"));
+  const brands = listParam(params.get("brand"));
+  const inStock = params.get("stock") === "1";
+  const sort = CATALOG_SORTS.includes(params.get("sort")) ? params.get("sort") : "popular";
+  const page = Math.max(1, Number(params.get("page")) || 1);
+
+  /** URL badlo (filter badle to page 1) */
+  const setParams = (changes) => {
+    const next = new URLSearchParams(params.toString());
+    for (const [k, v] of Object.entries({ page: "", ...changes })) {
+      if (v === "" || v == null || (Array.isArray(v) && !v.length)) next.delete(k);
+      else next.set(k, Array.isArray(v) ? v.join(",") : String(v));
+    }
+    const qs = next.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
+  const toggle = (key, list, id) => setParams({ [key]: list.includes(id) ? list.filter((x) => x !== id) : [...list, id] });
+
+  const store = useStorefront(shopId);
+  const catalog = useCatalog({ shopId, search, categoryId: categories.join(","), brandId: brands.join(","), sort, inStock, page, limit: PAGE_SIZE });
+  const products = catalog.data?.products || [];
+  const total = catalog.data?.pagination?.total ?? 0;
+  const ratings = useRatingSummaries(products.map((p) => p.id)).data || {};
+  const hasFilters = Boolean(search || categories.length || brands.length || inStock);
+  const reset = () => router.replace(pathname, { scroll: false });
+
+  const filters = (
+    <Filters
+      categories={store.data?.categories || []}
+      brands={store.data?.brands || []}
+      selectedCategories={categories}
+      selectedBrands={brands}
+      inStock={inStock}
+      onCategory={(id) => toggle("category", categories, id)}
+      onBrand={(id) => toggle("brand", brands, id)}
+      onStock={(v) => setParams({ stock: v ? "1" : "" })}
+      onReset={reset}
+      canReset={hasFilters}
+    />
+  );
+
   return (
-    <ShoppingFrame title={t("cart.catalog.title")} description={t("cart.catalog.description")} actions={(shopId) => <CartLink shopId={shopId} />}>
-      {(shopId) => <CatalogGrid key={shopId} shopId={shopId} />}
-    </ShoppingFrame>
+    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+      <aside className="hidden lg:col-span-3 lg:block">{filters}</aside>
+
+      <section className="space-y-6 lg:col-span-9" aria-labelledby="catalog-title">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 id="catalog-title" className="font-heading text-3xl font-bold tracking-tight lg:text-4xl">
+              {search ? t("cart.catalog.resultsFor", { q: search }) : t("cart.catalog.allTitle")}
+            </h1>
+            <p className="mt-1 text-sm text-muted">{catalog.isPending ? " " : t("cart.catalog.showing", { count: total })}</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" size="sm" icon="menu" className="lg:hidden" onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen}>
+              {t("cart.catalog.filters")}
+            </Button>
+            <label className="flex items-center gap-2 text-sm">
+              <span className="sr-only whitespace-nowrap sm:not-sr-only sm:text-muted">{t("cart.catalog.sortLabel")}</span>
+              <select value={sort} onChange={(e) => setParams({ sort: e.target.value === "popular" ? "" : e.target.value })} className={`${controlClass} border-border w-44`}>
+                {CATALOG_SORTS.map((s) => (
+                  <option key={s} value={s}>
+                    {t(`cart.catalog.sort.${s}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+
+        {filtersOpen && <div className="lg:hidden">{filters}</div>}
+        <OffersStrip shopId={shopId} />
+        {catalog.error && <ErrorBanner error={catalog.error} onRetry={() => catalog.refetch()} />}
+
+        {catalog.isPending ? (
+          <div className="rounded-card border border-border bg-surface">
+            <SkeletonRows rows={6} />
+          </div>
+        ) : products.length === 0 && !catalog.error ? (
+          <div className="rounded-card border border-border bg-surface">
+            <EmptyState
+              icon="package"
+              title={t("cart.catalog.emptyTitle")}
+              message={hasFilters ? t("cart.catalog.emptyFiltered") : t("cart.catalog.emptyMessage")}
+              action={
+                hasFilters && (
+                  <Button size="sm" variant="secondary" onClick={reset}>
+                    {t("cart.catalog.clearFilters")}
+                  </Button>
+                )
+              }
+            />
+          </div>
+        ) : (
+          <>
+            <div aria-busy={catalog.isFetching} className={`grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 ${catalog.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}>
+              {products.map((p) => (
+                <ProductCard key={p.id} product={p} shopId={shopId} rating={ratings[p.id]} />
+              ))}
+            </div>
+            {(catalog.data?.pagination?.pages || 1) > 1 && (
+              <div className="rounded-card border border-border bg-surface">
+                <Pagination pagination={catalog.data?.pagination} onPageChange={(p) => setParams({ page: p > 1 ? p : "" })} disabled={catalog.isPlaceholderData} />
+              </div>
+            )}
+          </>
+        )}
+      </section>
+    </div>
   );
 }
 
-function CatalogGrid({ shopId }) {
+/** Filters panel (Stitch: Category, Brand ke checkbox; Reset all) */
+function Filters({ categories, brands, selectedCategories, selectedBrands, inStock, onCategory, onBrand, onStock, onReset, canReset }) {
   const { t } = useI18n();
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
-  const [sort, setSort] = useState("name_asc");
-  const [inStock, setInStock] = useState(false);
-  const [page, setPage] = useState(1);
-
-  useEffect(() => {
-    const id = setTimeout(() => {
-      setSearch(searchInput.trim());
-      setPage(1);
-    }, 350);
-    return () => clearTimeout(id);
-  }, [searchInput]);
-
-  const catalog = useCatalog({ shopId, search, sort, inStock, page, limit: PAGE_SIZE });
-  const products = catalog.data?.products || [];
-  const ratings = useRatingSummaries(products.map((p) => p.id)).data || {};
-  const hasFilters = Boolean(search || inStock);
-  const clear = () => {
-    setSearchInput("");
-    setSearch("");
-    setInStock(false);
-    setPage(1);
-  };
-
+  const box = (checked) => `flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${checked ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface"}`;
+  const Option = ({ id, label, count, checked, onChange, indent }) => (
+    <li>
+      <label className={`flex cursor-pointer items-center gap-2.5 rounded-theme px-1 py-1 text-sm hover:text-primary ${indent ? "pl-6" : ""}`}>
+        <input type="checkbox" className="sr-only" checked={checked} onChange={() => onChange(String(id))} />
+        <span aria-hidden className={box(checked)}>
+          {checked && <Icon name="badgeCheck" size={12} />}
+        </span>
+        <span className="flex-1">{label}</span>
+        <span className="text-xs tabular-nums text-muted">{count}</span>
+      </label>
+    </li>
+  );
   return (
-    <section className="space-y-4">
-      <OffersStrip shopId={shopId} />
-      <div className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card md:flex-row md:items-center">
-        <label className="relative min-w-0 flex-1">
-          <span className="sr-only">{t("common.search")}</span>
-          <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input
-            type="search"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder={t("cart.catalog.searchPlaceholder")}
-            className={`${controlClass} border-border pl-10`}
-          />
-        </label>
-        <select
-          aria-label={t("cart.catalog.sortLabel")}
-          value={sort}
-          onChange={(e) => {
-            setSort(e.target.value);
-            setPage(1);
-          }}
-          className={`${controlClass} border-border md:w-52`}
-        >
-          {CATALOG_SORTS.map((s) => (
-            <option key={s} value={s}>
-              {t(`cart.catalog.sort.${s}`)}
-            </option>
-          ))}
-        </select>
-        <label className="flex items-center gap-2 text-sm font-semibold">
-          <input
-            type="checkbox"
-            checked={inStock}
-            onChange={(e) => {
-              setInStock(e.target.checked);
-              setPage(1);
-            }}
-            className="h-4 w-4 accent-primary"
-          />
-          {t("cart.catalog.inStockOnly")}
-        </label>
+    <div className="space-y-5 rounded-card border border-border bg-surface p-5 shadow-card">
+      <div className="flex items-center justify-between">
+        <h2 className="font-heading text-lg font-semibold">{t("cart.catalog.filters")}</h2>
+        {canReset && (
+          <button type="button" onClick={onReset} className="text-sm font-semibold text-primary hover:underline">
+            {t("cart.catalog.resetAll")}
+          </button>
+        )}
       </div>
-
-      {catalog.error && <ErrorBanner error={catalog.error} onRetry={() => catalog.refetch()} />}
-
-      {catalog.isPending ? (
-        <div className="rounded-card border border-border bg-surface">
-          <SkeletonRows rows={6} />
-        </div>
-      ) : products.length === 0 && !catalog.error ? (
-        <div className="rounded-card border border-border bg-surface">
-          <EmptyState
-            icon="package"
-            title={t("cart.catalog.emptyTitle")}
-            message={hasFilters ? t("cart.catalog.emptyFiltered") : t("cart.catalog.emptyMessage")}
-            action={
-              hasFilters && (
-                <Button size="sm" variant="secondary" onClick={clear}>
-                  {t("cart.catalog.clearFilters")}
-                </Button>
-              )
-            }
-          />
-        </div>
-      ) : (
-        <>
-          <div
-            aria-busy={catalog.isFetching}
-            className={`grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 ${catalog.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}
-          >
-            {products.map((p) => (
-              <ProductCard key={p.id} product={p} shopId={shopId} rating={ratings[p.id]} />
+      {categories.length > 0 && (
+        <fieldset className="space-y-2">
+          <legend className="mb-2 font-semibold">{t("cart.catalog.categoryLabel")}</legend>
+          <ul className="space-y-0.5">
+            {categories.map((c) => (
+              <Option key={c.id} id={c.id} label={c.name} count={c.productCount} indent={Boolean(c.parentId)} checked={selectedCategories.includes(String(c.id))} onChange={onCategory} />
             ))}
-          </div>
-          <div className="rounded-card border border-border bg-surface">
-            <Pagination pagination={catalog.data?.pagination} onPageChange={setPage} disabled={catalog.isPlaceholderData} />
-          </div>
-        </>
+          </ul>
+        </fieldset>
       )}
-    </section>
+      {brands.length > 0 && (
+        <fieldset className="space-y-2 border-t border-border pt-4">
+          <legend className="mb-2 pt-4 font-semibold">{t("cart.catalog.brandLabel")}</legend>
+          <ul className="space-y-0.5">
+            {brands.map((b) => (
+              <Option key={b.id} id={b.id} label={b.name} count={b.productCount} checked={selectedBrands.includes(String(b.id))} onChange={onBrand} />
+            ))}
+          </ul>
+        </fieldset>
+      )}
+      <label className="flex items-center gap-2 border-t border-border pt-4 text-sm font-semibold">
+        <input type="checkbox" checked={inStock} onChange={(e) => onStock(e.target.checked)} className="h-4 w-4 accent-[var(--aq-primary)]" />
+        {t("cart.catalog.inStockOnly")}
+      </label>
+    </div>
   );
 }

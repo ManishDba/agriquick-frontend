@@ -30,7 +30,7 @@ export default function ProductCard({ product, shopId, rating }) {
       {
         onSuccess: () => notify.success(t("cart.added", { name: `${product.name} (${variant.name})` })),
         onError: (err) => notify.error(err),
-      }
+      },
     );
   const toggleWish = () =>
     wish.mutate(
@@ -38,7 +38,7 @@ export default function ProductCard({ product, shopId, rating }) {
       {
         onSuccess: () => notify.success(t(product.inWishlist ? "cart.wishlist.removed" : "cart.wishlist.added")),
         onError: (err) => notify.error(err),
-      }
+      },
     );
 
   let stockLine;
@@ -71,9 +71,7 @@ export default function ProductCard({ product, shopId, rating }) {
           >
             <Heart filled={product.inWishlist} />
           </button>
-          {variant && (
-            <span className="absolute right-2 top-2 rounded-full border border-border bg-surface/95 px-2.5 py-0.5 text-xs font-semibold">{variant.name}</span>
-          )}
+          {variant && <span className="absolute right-2 top-2 rounded-full border border-border bg-surface/95 px-2.5 py-0.5 text-xs font-semibold">{variant.name}</span>}
         </div>
 
         <div className="flex flex-col gap-1">
@@ -112,9 +110,7 @@ export default function ProductCard({ product, shopId, rating }) {
           {variant ? (
             <>
               <p className="font-mono text-lg font-semibold tabular-nums">{formatMoney(variant.price, locale)}</p>
-              <p className="text-xs text-muted">
-                {product.taxInclusive ? t("cart.gstIncludedShort") : t("cart.gstExtraShort", { rate: product.gstRate })}
-              </p>
+              <p className="text-xs text-muted">{product.taxInclusive ? t("cart.gstIncludedShort") : t("cart.gstExtraShort", { rate: product.gstRate })}</p>
             </>
           ) : (
             <Badge>{t("cart.state.unavailable")}</Badge>

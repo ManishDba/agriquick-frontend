@@ -25,3 +25,10 @@ export const validateCart = ({ shopId }) => api.post("/cart/validate", { shopId 
 export const getWishlist = (shopId) => api.get(`/cart/wishlist${query({ shopId })}`);
 export const addToWishlist = ({ shopId, productId }) => api.put(`/cart/wishlist/${productId}`, { shopId });
 export const removeFromWishlist = ({ shopId, productId }) => api.delete(`/cart/wishlist/${productId}${query({ shopId })}`);
+
+// Guest (bina login): browser cart ka hisaab; login ke baad account mein jodna
+export const previewGuestCart = ({ shopId, items }) => api.post("/cart/guest/preview", { shopId, items });
+export const mergeGuestCart = ({ shopId, items }) => api.post("/cart/merge", { shopId, items });
+
+// Home page (public): shop ki jaankari + categories + do product sections
+export const getStorefront = (shopId) => api.get(`/cart/storefront${query({ shopId })}`);

@@ -21,3 +21,7 @@ const useLayoutChange = (mutationFn) => {
 };
 export const useSaveLayout = () => useLayoutChange(service.saveLayout);
 export const useResetLayout = () => useLayoutChange(service.resetLayout);
+
+/** Shop admin ki setup guide (har step ho gaya ya nahi). Kaam karke lautne par taaza */
+export const useSetupGuide = ({ enabled = true } = {}) =>
+  useQuery({ queryKey: ["dashboard", "setup"], queryFn: service.getSetupGuide, select: (d) => d.guide, staleTime: 15_000, refetchOnWindowFocus: true, enabled });

@@ -11,3 +11,6 @@ export const notificationsHref = {
   outbox: "/dashboard/notifications/outbox",
   templates: "/dashboard/notifications/templates",
 };
+
+/** Kin roles ko notification settings nahi chahiye (delivery partner: sirf kaam ki suchna, chunne ko kuch nahi) */
+export const NOTIFICATION_SETTINGS_HIDDEN_ROLES = ["DELIVERY_PARTNER"];

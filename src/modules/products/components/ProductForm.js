@@ -65,7 +65,7 @@ function ProductForm({ product }) {
     brandId: String(product?.brand?.id ?? ""),
     supplierId: String(product?.supplier?.id ?? ""),
     unit: product?.unit || "kg",
-    gstRate: String(product?.gstRate ?? 0),
+    gstRate: product && product.gstRate === null ? "" : String(product?.gstRate ?? 0), // "" = tay nahi
     taxInclusive: product?.taxInclusive ?? true,
   });
   const [rows, setRows] = useState(() => (product ? product.variants.map(variantToRow) : [emptyVariant()]));
@@ -95,7 +95,7 @@ function ProductForm({ product }) {
       brandId: form.brandId ? Number(form.brandId) : null,
       supplierId: targetShopId && form.supplierId ? Number(form.supplierId) : null,
       unit: form.unit,
-      gstRate: Number(form.gstRate),
+      gstRate: form.gstRate === "" ? null : Number(form.gstRate),
       taxInclusive: form.taxInclusive,
       variants: rows.map(({ key, id, ...r }) => ({ ...(id ? { id } : {}), ...r })),
     };
@@ -215,7 +215,7 @@ function ProductForm({ product }) {
             label={t("products.form.gst")}
             value={form.gstRate}
             onChange={set("gstRate")}
-            options={GST_RATES.map((r) => ({ value: String(r), label: `${r}%` }))}
+            options={[...(form.gstRate === "" ? [{ value: "", label: t("products.gstNotSet") }] : []), ...GST_RATES.map((r) => ({ value: String(r), label: `${r}%` }))]}
             error={fields.gstRate}
           />
           <label className="flex items-center gap-2 text-sm font-semibold sm:col-span-2">

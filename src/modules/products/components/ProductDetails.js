@@ -95,7 +95,7 @@ function ProductDetails({ productId }) {
         <section className="space-y-3">
           {image ? (
             // eslint-disable-next-line @next/next/no-img-element -- upload kiya hua image (storage URL)
-            <img src={image.url} alt={p.name} className="aspect-square w-full rounded-card border border-border bg-surface object-contain" />
+            <img src={image.url} alt={image.altText || p.name} className="aspect-square w-full rounded-card border border-border bg-surface object-contain" />
           ) : (
             <div className="flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-card bg-surface-muted text-muted">
               <Icon name="package" size={48} />
@@ -129,14 +129,20 @@ function ProductDetails({ productId }) {
               <DetailItem label={t("products.detail.supplier")} value={p.supplier?.name} emptyText={t("products.detail.none")} />
               <DetailItem
                 label={t("products.detail.gst")}
-                value={t("products.detail.gstValue", {
-                  rate: p.gstRate,
-                  mode: p.taxInclusive ? t("products.detail.inclusive") : t("products.detail.exclusive"),
-                })}
+                value={
+                  p.gstRate === null
+                    ? t("products.gstNotSetLong")
+                    : t("products.detail.gstValue", {
+                        rate: p.gstRate,
+                        mode: p.taxInclusive ? t("products.detail.inclusive") : t("products.detail.exclusive"),
+                      })
+                }
               />
+              {p.manufacturer && <DetailItem label={t("products.detail.manufacturer")} value={p.manufacturer} />}
             </dl>
             {p.description && <p className="mt-4 whitespace-pre-line text-sm text-muted">{p.description}</p>}
           </DetailCard>
+          <ProductFacts product={p} />
           {isFeatureEnabled("reviews") && <ProductRatingCard productId={p.id} />}
         </div>
       </div>
@@ -166,7 +172,7 @@ function ProductDetails({ productId }) {
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">{formatMoney(v.purchasePrice, locale)}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-semibold tabular-nums">
-                    {formatMoney(v.sellingPrice, locale)}
+                    {v.sellingPrice === null ? <span className="font-sans text-xs font-normal text-muted">{t("products.priceNotSet")}</span> : formatMoney(v.sellingPrice, locale)}
                     {v.hasShopPrice && v.sellingPrice !== v.catalogPrice.sellingPrice && (
                       <span className="block text-[11px] font-normal text-muted">
                         {t("products.detail.catalogPrice", { price: formatMoney(v.catalogPrice.sellingPrice, locale) })}
@@ -201,5 +207,44 @@ function ProductDetails({ productId }) {
 
       <ShopPriceDialog product={p} variant={priceFor} onClose={() => setPriceFor(null)} />
     </div>
+  );
+}
+
+/** Asli catalog ki jaankari: specs, source, tasveer ka license (sab manufacturer page se; khaali ho to kuch nahi) */
+export function ProductFacts({ product: p, showManufacturer = false }) {
+  const { t } = useI18n();
+  const img = p.images?.[0];
+  if (!p.specifications?.length && !p.sourceUrl && !img?.license) return null;
+  const rows = [...(showManufacturer && p.manufacturer ? [{ label: t("products.detail.manufacturer"), value: p.manufacturer }] : []), ...(p.specifications || [])];
+  return (
+    <DetailCard title={t("products.detail.specs")} icon="fileText">
+      {rows.length > 0 && (
+        <dl className="divide-y divide-border text-sm">
+          {rows.map((s, i) => (
+            <div key={`${s.label}-${i}`} className="grid gap-1 py-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-4">
+              <dt className="text-muted">{s.label}</dt>
+              <dd className="font-medium">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div className="mt-3 space-y-1 text-xs text-muted">
+        {p.sourceUrl && (
+          <p>
+            {t("products.detail.source")}{" "}
+            <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-all font-semibold text-primary hover:underline">
+              {p.sourceUrl.replace(/^https?:\/\//, "").slice(0, 70)}
+            </a>
+          </p>
+        )}
+        <p>{t("products.detail.labelNote")}</p>
+        {img?.license && (
+          <p>
+            {t("products.detail.imageLicense", { license: img.license })}
+            {img.attribution ? ` · ${img.attribution}` : ""}
+          </p>
+        )}
+      </div>
+    </DetailCard>
   );
 }

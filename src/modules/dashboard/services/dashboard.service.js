@@ -10,3 +10,5 @@ const qs = (params = {}) => {
 export const getDashboard = (params) => api.get(`/dashboard${qs(params)}`);
 export const saveLayout = (widgets) => api.put("/dashboard/layout", { widgets });
 export const resetLayout = () => api.delete("/dashboard/layout");
+/** Shop admin: "shuru kaise karein" steps (ho gaya / baaki) */
+export const getSetupGuide = () => api.get("/dashboard/setup");

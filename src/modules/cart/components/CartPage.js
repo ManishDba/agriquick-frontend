@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorBanner, Icon, SkeletonRows, Thumb, useNotify } from "@/components/ui";
 import { useI18n } from "@/i18n";
+import { useAuth } from "@/modules/auth";
 import { formatMoney, formatQty } from "@/lib/format";
-import { useCart, useClearCart, useRemoveCartItem, useUpdateCartItem, useValidateCart } from "../hooks/useCartQueries";
+import { useCart, useClearCart, useRemoveCartItem, useUpdateCartItem, useValidateCart, loginHref } from "../hooks/useCartQueries";
 import { ISSUE_TONE } from "../config/cartOptions";
 import { cartHref } from "../config/navigation";
 import ShoppingFrame from "./ShoppingFrame";
@@ -38,6 +39,7 @@ function CartBody({ shopId }) {
   const { t, locale } = useI18n();
   const notify = useNotify();
   const router = useRouter();
+  const isGuest = useAuth().status === "unauthenticated";
   const cart = useCart(shopId);
   const update = useUpdateCartItem();
   const remove = useRemoveCartItem();
@@ -63,7 +65,10 @@ function CartBody({ shopId }) {
           title={t("cart.page.emptyTitle")}
           message={t("cart.page.emptyMessage")}
           action={
-            <Link href={cartHref.catalog} className="inline-flex items-center gap-2 rounded-theme bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-secondary hover:text-secondary-foreground">
+            <Link
+              href={cartHref.catalog}
+              className="inline-flex items-center gap-2 rounded-theme bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-secondary hover:text-secondary-foreground"
+            >
               <Icon name="store" />
               {t("cart.browse")}
             </Link>
@@ -74,18 +79,15 @@ function CartBody({ shopId }) {
   }
 
   const setQty = (line, quantity) => update.mutate({ id: line.id, quantity, shopId }, { onError: (err) => notify.error(err) });
-  const removeLine = (line) =>
-    remove.mutate(
-      { id: line.id, shopId },
-      { onSuccess: () => notify.success(t("cart.removed", { name: line.productName || "" })), onError: (err) => notify.error(err) }
-    );
+  const removeLine = (line) => remove.mutate({ id: line.id, shopId }, { onSuccess: () => notify.success(t("cart.removed", { name: line.productName || "" })), onError: (err) => notify.error(err) });
   const checkout = () =>
     check.mutate(
       { shopId },
       {
-        onSuccess: () => router.push(cartHref.checkout), // sab uplabdh: pate + payment (orders module)
+        // Guest: pehle login (OTP) -> cart account mein judti hai -> checkout (pata + details)
+        onSuccess: () => router.push(isGuest ? loginHref(cartHref.checkout) : cartHref.checkout), // sab uplabdh: pate + payment (orders module)
         onError: (err) => notify.error(err),
-      }
+      },
     );
   const busyLine = (line) => (update.isPending && update.variables?.id === line.id) || (remove.isPending && remove.variables?.id === line.id);
 
@@ -121,7 +123,7 @@ function CartBody({ shopId }) {
           </p>
         )}
         <Button onClick={checkout} loading={check.isPending} disabled={!ready} className="w-full py-3">
-          {t("cart.checkout")}
+          {isGuest ? t("cart.guest.checkout") : t("cart.checkout")}
           <Icon name="chevronRight" />
         </Button>
         <p className="text-center text-xs text-muted">{t("cart.summary.note")}</p>
@@ -173,9 +175,7 @@ function CartLine({ line, locale, busy, onQty, onRemove }) {
               {!line.taxInclusive && line.gstRate > 0 && ` · ${t("cart.gstExtraShort", { rate: line.gstRate })}`}
             </p>
           )}
-          {line.priceChanged && (
-            <p className="text-xs text-muted">{t("cart.priceChanged", { price: formatMoney(line.addedPrice, locale) })}</p>
-          )}
+          {line.priceChanged && <p className="text-xs text-muted">{t("cart.priceChanged", { price: formatMoney(line.addedPrice, locale) })}</p>}
           {line.issue && (
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={ISSUE_TONE[line.issue]}>
@@ -196,18 +196,18 @@ function CartLine({ line, locale, busy, onQty, onRemove }) {
         {blocked ? (
           <span className="text-sm text-muted">{t("cart.qtyShort", { count: line.quantity })}</span>
         ) : (
-          <QuantityStepper
-            value={line.quantity}
-            max={Math.max(line.quantity, line.maxQuantity)}
-            onChange={onQty}
-            busy={busy}
-            label={t("cart.quantityFor", { name: line.productName })}
-          />
+          <QuantityStepper value={line.quantity} max={Math.max(line.quantity, line.maxQuantity)} onChange={onQty} busy={busy} label={t("cart.quantityFor", { name: line.productName })} />
         )}
-        <span className={`w-28 text-right font-mono font-semibold tabular-nums ${blocked ? "text-muted line-through" : ""}`}>
-          {formatMoney(line.lineTotal, locale)}
-        </span>
-        <Button variant="ghost" size="icon" icon="trash" onClick={onRemove} disabled={busy} aria-label={t("cart.removeItem", { name: line.productName || "" })} className="text-danger hover:text-danger" />
+        <span className={`w-28 text-right font-mono font-semibold tabular-nums ${blocked ? "text-muted line-through" : ""}`}>{formatMoney(line.lineTotal, locale)}</span>
+        <Button
+          variant="ghost"
+          size="icon"
+          icon="trash"
+          onClick={onRemove}
+          disabled={busy}
+          aria-label={t("cart.removeItem", { name: line.productName || "" })}
+          className="text-danger hover:text-danger"
+        />
       </div>
     </article>
   );

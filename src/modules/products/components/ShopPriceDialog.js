@@ -61,17 +61,18 @@ function PriceForm({ product, variant, onClose }) {
         label={t("products.shopPrice.sellingPrice")}
         inputMode="decimal"
         autoFocus
-        placeholder={String(variant.catalogPrice.sellingPrice)}
+        placeholder={variant.catalogPrice.sellingPrice === null ? "" : String(variant.catalogPrice.sellingPrice)}
+        required={variant.catalogPrice.sellingPrice === null}
         value={form.sellingPrice}
         onChange={set("sellingPrice")}
-        hint={t("products.shopPrice.catalog", { price: formatMoney(variant.catalogPrice.sellingPrice, locale) })}
+        hint={variant.catalogPrice.sellingPrice === null ? t("products.shopPrice.noCatalogPrice") : t("products.shopPrice.catalog", { price: formatMoney(variant.catalogPrice.sellingPrice, locale) })}
         error={fields.sellingPrice}
         className="font-mono"
       />
       <TextField
         label={t("products.shopPrice.purchasePrice")}
         inputMode="decimal"
-        placeholder={String(variant.catalogPrice.purchasePrice)}
+        placeholder={variant.catalogPrice.purchasePrice === null ? "" : String(variant.catalogPrice.purchasePrice)}
         value={form.purchasePrice}
         onChange={set("purchasePrice")}
         hint={t("products.shopPrice.catalog", { price: formatMoney(variant.catalogPrice.purchasePrice, locale) })}

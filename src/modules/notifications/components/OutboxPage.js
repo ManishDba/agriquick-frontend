@@ -73,11 +73,30 @@ export default function OutboxPage() {
       <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
         <div className="flex flex-col gap-3 border-b border-border bg-surface-muted/60 p-4 lg:flex-row lg:flex-wrap lg:items-end">
           {isPlatform && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
-          {select("channel", t("notifications.outbox.allChannels"), EXTERNAL.map((c) => ({ value: c, label: t(`notifications.channel.${c}`) })))}
-          {select("category", t("notifications.center.allCategories"), CATEGORIES.map((c) => ({ value: c, label: t(`notifications.category.${c}`) })))}
-          {select("status", t("notifications.outbox.allStatuses"), DELIVERY_STATUSES.map((s) => ({ value: s, label: t(`notifications.outbox.status.${s}`) })))}
+          {select(
+            "channel",
+            t("notifications.outbox.allChannels"),
+            EXTERNAL.map((c) => ({ value: c, label: t(`notifications.channel.${c}`) })),
+          )}
+          {select(
+            "category",
+            t("notifications.center.allCategories"),
+            CATEGORIES.map((c) => ({ value: c, label: t(`notifications.category.${c}`) })),
+          )}
+          {select(
+            "status",
+            t("notifications.outbox.allStatuses"),
+            DELIVERY_STATUSES.map((s) => ({ value: s, label: t(`notifications.outbox.status.${s}`) })),
+          )}
           {hasFilters && (
-            <Button size="sm" variant="ghost" onClick={() => { setFilters(EMPTY); setPage(1); }}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setFilters(EMPTY);
+                setPage(1);
+              }}
+            >
               {t("notifications.outbox.clear")}
             </Button>
           )}

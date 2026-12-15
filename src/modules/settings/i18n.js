@@ -12,7 +12,7 @@ const settingsMessages = {
         shop: { title: "Shop", hint: "Shop details, address and logo" },
         appearance: { title: "Appearance", hint: "Colours, logo and banners" },
         notifications: { title: "Notifications", hint: "Message text and the log of sent messages" },
-        security: { title: "Security", hint: "Who did what and when" },
+        security: { title: "Security", hint: "Login OTP and who did what, when" },
       },
       desc: {
         profile: "Name, mobile, language and saved addresses",
@@ -26,6 +26,7 @@ const settingsMessages = {
         notifications_templates: "Text of every notification for each way and language",
         notifications_outbox: "Emails, SMS and WhatsApp sent, and resend failed ones",
         audit: "Logins, changes, orders, payments and stock - with old and new values",
+        admin_otp: "Login OTP channels, providers and credentials (global and per shop)",
       },
     },
   },
@@ -41,7 +42,7 @@ const settingsMessages = {
         shop: { title: "दुकान", hint: "दुकान की जानकारी, पता और लोगो" },
         appearance: { title: "रंग-रूप", hint: "रंग, लोगो और बैनर" },
         notifications: { title: "सूचनाएँ", hint: "संदेश का टेक्स्ट और भेजे गए संदेशों का इतिहास" },
-        security: { title: "सुरक्षा", hint: "किसने, कब, क्या किया" },
+        security: { title: "सुरक्षा", hint: "लॉगिन OTP और किसने, कब, क्या किया" },
       },
       desc: {
         profile: "नाम, मोबाइल, भाषा और सेव किए पते",
@@ -55,6 +56,7 @@ const settingsMessages = {
         notifications_templates: "हर सूचना का टेक्स्ट, हर रास्ते और भाषा के लिए",
         notifications_outbox: "भेजे गए ईमेल, SMS और WhatsApp, और न गए फिर भेजें",
         audit: "लॉगिन, बदलाव, ऑर्डर, भुगतान और स्टॉक - पुराने और नए मान के साथ",
+        admin_otp: "लॉगिन OTP के तरीके, प्रोवाइडर और क्रेडेंशियल (सबके लिए और हर दुकान के लिए)",
       },
     },
   },

@@ -7,9 +7,10 @@ import ShopSwitcher from "./ShopSwitcher";
 
 /**
  * Catalog / cart / wishlist ka dhancha: header + shop chunna + shop ki haalat (load, galti, koi shop nahi).
- * children(shopId) tabhi jab shop pakki ho.
+ * children(shopId) tabhi jab shop pakki ho. header=false: page apna heading khud banata hai (catalog).
+ * Shop chunna sirf jab ek se zyada shops hon (ek hi dukaan ho to dhyan na bhatke).
  */
-export default function ShoppingFrame({ title, description, actions, children }) {
+export default function ShoppingFrame({ title, description, actions, header = true, children }) {
   const { t } = useI18n();
   const { shopId, shop, shops, setShopId, isPending, error, refetch } = useShoppingShop();
 
@@ -20,14 +21,14 @@ export default function ShoppingFrame({ title, description, actions, children })
   else
     body = (
       <>
-        <ShopSwitcher shop={shop} shops={shops} onChange={setShopId} />
+        {shops.length > 1 && <ShopSwitcher shop={shop} shops={shops} onChange={setShopId} />}
         {children(shopId)}
       </>
     );
 
   return (
     <div className="space-y-6">
-      <PageHeader title={title} description={description} actions={shopId ? actions?.(shopId) : null} />
+      {header && <PageHeader title={title} description={description} actions={shopId ? actions?.(shopId) : null} />}
       {body}
     </div>
   );

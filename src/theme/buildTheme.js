@@ -82,7 +82,7 @@ export const buildTheme = (overrides = {}) => {
       body: fontVar(overrides.typography?.body),
     },
     layout,
-    defaultMode: overrides.defaultMode || "system",
+    defaultMode: overrides.defaultMode || "light", // Stitch design system light hai; user chahe to dark chune
     banners: overrides.banners || [],
   };
 };

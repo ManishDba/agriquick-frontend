@@ -7,7 +7,8 @@ import { Button, EmptyState, ErrorBanner, Icon, PageHeader, SegmentedControl, Sk
 import { useCart, useShoppingShop, cartHref } from "@/modules/cart";
 import { useI18n } from "@/i18n";
 import { formErrors, formatMoney } from "@/lib/format";
-import { useCheckoutInfo, usePlaceOrder } from "../hooks/useOrderQueries";
+import { useCheckoutInfo, usePlaceOrder, useSaveAddress } from "../hooks/useOrderQueries";
+import { useAuth } from "@/modules/auth";
 import { usePaymentConfig } from "@/modules/payments";
 import { isFeatureEnabled } from "@/config/features";
 import { orderHref } from "../config/navigation";
@@ -17,8 +18,7 @@ import AddressFields, { toAddressForm } from "./AddressFields";
 const CART_PROBLEMS = ["CART_EMPTY", "CART_NOT_READY", "STOCK_INSUFFICIENT", "OUT_OF_STOCK", "PRODUCT_UNAVAILABLE"];
 
 /** Ek checkout = ek requestId: dobara click / retry par backend wahi order lautata hai */
-const newRequestId = () =>
-  typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+const newRequestId = () => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`);
 
 export default function CheckoutPage() {
   const { t } = useI18n();
@@ -67,7 +67,10 @@ function CheckoutLoader({ shopId }) {
           title={t("cart.page.emptyTitle")}
           message={t("orders.checkout.emptyCart")}
           action={
-            <Link href={cartHref.catalog} className="inline-flex items-center gap-2 rounded-theme bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-secondary hover:text-secondary-foreground">
+            <Link
+              href={cartHref.catalog}
+              className="inline-flex items-center gap-2 rounded-theme bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-secondary hover:text-secondary-foreground"
+            >
               <Icon name="store" />
               {t("cart.browse")}
             </Link>
@@ -91,9 +94,12 @@ function CheckoutForm({ shopId, cart, info }) {
   const [sameAsDelivery, setSameAsDelivery] = useState(true);
   const [note, setNote] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cod");
-  const paymentConfig = usePaymentConfig();
+  // Shop ke chalu tareeke (Super Admin > shop > Payment methods): COD / online, aur shop ka UPI
+  const paymentConfig = usePaymentConfig(shopId);
   const onlineEnabled = isFeatureEnabled("payments") && Boolean(paymentConfig.data?.online.enabled);
-  const methods = onlineEnabled ? ["cod", "online"] : ["cod"];
+  const codEnabled = paymentConfig.data?.cod !== false;
+  const methods = [...(codEnabled ? ["cod"] : []), ...(onlineEnabled ? ["online"] : [])];
+  const chosenMethod = methods.includes(paymentMethod) ? paymentMethod : methods[0] || "cod";
 
   const { fields, rest } = formErrors(place.error, t);
   const cartProblem = CART_PROBLEMS.includes(place.error?.code) ? place.error : null;
@@ -102,6 +108,16 @@ function CheckoutForm({ shopId, cart, info }) {
   const money = (v) => formatMoney(v, locale);
   const pickup = info.pickupAddress;
 
+  const { user, saveProfile } = useAuth();
+  const saveAddress = useSaveAddress();
+  /** Pehla order: profile mein naam / mobile na ho to checkout wala bhar do; koi saved pata na ho to ye pata default */
+  const rememberDetails = () => {
+    const source = isDelivery ? delivery : billing;
+    const changes = { ...(!user?.name && source.name ? { name: source.name } : {}), ...(!user?.phone && source.phone ? { phone: source.phone } : {}) };
+    if (Object.keys(changes).length) saveProfile(changes).catch(() => {}); // mobile kisi aur ka ho to chhod do
+    if (isDelivery && !info.addresses?.length) saveAddress.mutate({ ...delivery, label: t("orders.addressBook.firstLabel"), isDefault: true });
+  };
+
   const submit = (e) => {
     e.preventDefault();
     place.mutate(
@@ -109,7 +125,7 @@ function CheckoutForm({ shopId, cart, info }) {
         shopId,
         requestId,
         fulfillment,
-        paymentMethod: onlineEnabled ? paymentMethod : "cod",
+        paymentMethod: chosenMethod,
         deliveryAddress: isDelivery ? delivery : undefined,
         billingSameAsDelivery: isDelivery ? sameAsDelivery : undefined,
         billingAddress: !isDelivery || !sameAsDelivery ? billing : undefined,
@@ -118,13 +134,14 @@ function CheckoutForm({ shopId, cart, info }) {
       {
         onSuccess: (data) => {
           notify.success(t("orders.checkout.placed", { number: data.order.orderNumber }));
+          rememberDetails();
           // Online chuna: order page par payment apne aap khulta hai
           router.replace(orderHref.details(data.order.id, { placed: true, pay: data.order.paymentMethod === "online" }));
         },
         onError: (err) => {
           if (CART_PROBLEMS.includes(err.code)) notify.error(err);
         },
-      }
+      },
     );
   };
 
@@ -153,9 +170,7 @@ function CheckoutForm({ shopId, cart, info }) {
             ]}
           />
           {isDelivery ? (
-            <p className="mt-3 text-sm text-muted">
-              {charge > 0 ? t("orders.checkout.deliveryCharge", { amount: money(charge) }) : t("orders.checkout.deliveryFree")}
-            </p>
+            <p className="mt-3 text-sm text-muted">{charge > 0 ? t("orders.checkout.deliveryCharge", { amount: money(charge) }) : t("orders.checkout.deliveryFree")}</p>
           ) : (
             <div className="mt-4 flex items-start gap-3 rounded-theme bg-surface-tint p-3 text-sm">
               <Icon name="mapPin" className="mt-0.5 text-primary" />
@@ -189,7 +204,7 @@ function CheckoutForm({ shopId, cart, info }) {
         <Section title={t("orders.checkout.paymentTitle")} description={t("orders.checkout.paymentHint")}>
           <div role="radiogroup" aria-label={t("orders.checkout.paymentTitle")} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {methods.map((m) => {
-              const active = (onlineEnabled ? paymentMethod : "cod") === m;
+              const active = chosenMethod === m;
               return (
                 <button
                   key={m}
@@ -209,6 +224,13 @@ function CheckoutForm({ shopId, cart, info }) {
             })}
           </div>
           {fields.paymentMethod && <p className="mt-2 text-xs text-danger">{fields.paymentMethod}</p>}
+          {paymentConfig.data?.upi && (
+            <p className="mt-3 flex flex-wrap items-center gap-2 rounded-theme bg-surface-tint px-3 py-2 text-sm">
+              <Icon name="wallet" size={16} className="text-primary" />
+              {t("orders.checkout.shopUpi")} <strong className="font-mono">{paymentConfig.data.upi.id}</strong>
+              {paymentConfig.data.upi.name && <span className="text-muted">({paymentConfig.data.upi.name})</span>}
+            </p>
+          )}
         </Section>
 
         <Section title={t("orders.checkout.noteTitle")}>

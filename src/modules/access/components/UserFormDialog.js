@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button, Dialog, ErrorBanner, SelectField, TextField } from "@/components/ui";
 import { useI18n } from "@/i18n";
-import { useSaveUser, useUserFormOptions } from "../hooks/useAccessQueries";
+import { useSaveUser, useUserFormOptions, useUsers } from "../hooks/useAccessQueries";
 import { formErrors } from "../utils";
 
 // Business errors jo kisi ek field se jude hain
@@ -165,6 +165,23 @@ function UserForm({ user, defaults, me, onClose, onSaved }) {
 
       {isSelf && <p className="rounded-theme bg-surface-muted px-3 py-2 text-xs text-muted">{t("access.users.form.selfNote")}</p>}
 
+      {/* Email ka account pehle se (jaise customer bankar login kar chuka): wahi account is role / shop mein do */}
+      {!isEdit && error?.code === "EMAIL_TAKEN" && (
+        <ExistingAccount
+          email={form.email.trim().toLowerCase()}
+          me={me}
+          roleName={selectedRole?.name}
+          shopName={shops.find((x) => String(x.id) === form.shopId)?.name}
+          saving={saving}
+          onAssign={(existing) =>
+            save.mutate(
+              { id: existing.id, data: { roleKey: form.roleKey, shopId: form.shopId ? Number(form.shopId) : null } },
+              { onSuccess: (result) => onSaved(result.user, t("access.users.form.existingDone")) }
+            )
+          }
+        />
+      )}
+
       <div className="flex flex-col-reverse gap-2 border-t border-border pt-4 sm:flex-row sm:justify-end">
         <Button variant="secondary" onClick={onClose} disabled={saving}>
           {t("common.cancel")}
@@ -204,5 +221,29 @@ function ShopField({ role, isPlatform, isSelf, shops, value, onChange, error }) 
       options={shops.map((s) => ({ value: String(s.id), label: s.name }))}
       error={error}
     />
+  );
+}
+
+/** EMAIL_TAKEN par: maujooda account dikhao (apne dekhne ke daayre mein) + use is role / shop mein dene ka button */
+function ExistingAccount({ email, me, roleName, shopName, saving, onAssign }) {
+  const { t } = useI18n();
+  const users = useUsers({ search: email, page: 1, limit: 5 });
+  const existing = users.data?.users?.find((u) => (u.email || "").toLowerCase() === email);
+  if (users.isPending || !existing) return null;
+  const isMe = existing.id === me.id;
+  return (
+    <div role="status" className="space-y-2 rounded-theme border border-border bg-surface-muted px-3 py-3 text-sm">
+      <p className="font-semibold">{t("access.users.form.existingTitle")}</p>
+      <p className="text-muted">
+        {t("access.users.form.existingInfo", { name: existing.name || existing.email, role: existing.role?.name || "-", shop: existing.shop?.name || "-" })}
+      </p>
+      {isMe ? (
+        <p className="text-xs text-muted">{t("access.users.form.selfNote")}</p>
+      ) : (
+        <Button size="sm" icon="userPlus" loading={saving} disabled={!roleName} onClick={() => onAssign(existing)}>
+          {shopName ? t("access.users.form.existingAssign", { role: roleName || "", shop: shopName }) : t("access.users.form.existingAssignNoShop", { role: roleName || "" })}
+        </Button>
+      )}
+    </div>
   );
 }

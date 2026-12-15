@@ -1,31 +1,29 @@
 "use client";
 
-import Link from "next/link";
-import { HealthStatus } from "@/modules/health";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth, dashboardFor, Spinner } from "@/modules/auth";
+import { StoreHome } from "@/modules/storefront";
 import { isFeatureEnabled } from "@/config/features";
-import { useI18n, LanguageToggle } from "@/i18n";
-import BrandLogo from "@/theme/components/BrandLogo";
-import { ThemeBanners } from "@/modules/theme";
+import { useI18n } from "@/i18n";
 
-// app/ folder sirf pages/routing ke liye. Asli kaam modules mein hota hai.
-// (Storefront home page apne module mein baad mein banega.)
+// App ka home: dukaan (ui/agriquick_customer_home) - guest aur customer dono. Staff login ho to apna dashboard.
 export default function Home() {
+  const router = useRouter();
+  const { status, user, can } = useAuth();
   const { t } = useI18n();
+  const shopper = status === "unauthenticated" || (status === "authenticated" && can("cart.manage"));
+  const showStore = shopper && isFeatureEnabled("cart");
 
+  useEffect(() => {
+    if (status === "loading" || showStore) return;
+    router.replace(status === "authenticated" ? dashboardFor(user) : "/login");
+  }, [status, user, showStore, router]);
+
+  if (showStore) return <StoreHome />;
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-6 py-16">
-      <div className="flex items-center justify-between">
-        <BrandLogo size={40} />
-        <LanguageToggle />
-      </div>
-      <ThemeBanners />
-      <Link
-        href="/login"
-        className="w-fit rounded-theme bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-secondary hover:text-secondary-foreground"
-      >
-        {t("health.login")}
-      </Link>
-      {isFeatureEnabled("health") && <HealthStatus />}
+    <main className="flex flex-1 items-center justify-center py-24">
+      <Spinner label={t("common.loading")} />
     </main>
   );
 }

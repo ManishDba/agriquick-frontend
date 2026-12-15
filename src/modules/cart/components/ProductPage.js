@@ -6,15 +6,16 @@ import { useSearchParams } from "next/navigation";
 import { Badge, Button, EmptyState, ErrorBanner, Icon, SkeletonRows, useNotify } from "@/components/ui";
 import { isFeatureEnabled } from "@/config/features";
 import { ProductReviews } from "@/modules/reviews";
+import { ProductFacts } from "@/modules/products";
 import { RatingBadge } from "@/modules/reviews/components/Stars";
 import { useRatingSummaries } from "@/modules/reviews/hooks/useReviews";
 import { useI18n } from "@/i18n";
 import { formatMoney, formatQty } from "@/lib/format";
-import { useAddToCart, useCatalogProduct, useToggleWishlist } from "../hooks/useCartQueries";
+import { useAddToCart, useCatalog, useCatalogProduct, useToggleWishlist } from "../hooks/useCartQueries";
 import { useShoppingShop } from "../hooks/useShoppingShop";
 import { cartHref } from "../config/navigation";
 import ShoppingFrame from "./ShoppingFrame";
-import CartLink from "./CartLink";
+import ProductCard from "./ProductCard";
 import QuantityStepper from "./QuantityStepper";
 
 // Customer ka product page (/dashboard/catalog/product?id=&shop=): tasveerein, vivaran, rating, pack, maatra, cart,
@@ -32,7 +33,7 @@ export default function ProductPage() {
   }, [shopParam, shop, shops, setShopId]);
 
   return (
-    <ShoppingFrame title={t("cart.product.title")} description={t("cart.product.description")} actions={(shopId) => <CartLink shopId={shopId} />}>
+    <ShoppingFrame header={false}>
       {(shopId) => (id ? <ProductBody key={`${id}-${shopId}`} id={id} shopId={shopId} /> : <EmptyState icon="package" title={t("cart.product.notFound")} />)}
     </ShoppingFrame>
   );
@@ -77,14 +78,11 @@ function ProductBody({ id, shopId }) {
   const rating = ratings[id];
 
   const addToCart = () =>
-    add.mutate(
-      { shopId, variantId: variant.id, quantity },
-      { onSuccess: () => notify.success(t("cart.added", { name: `${product.name} (${variant.name})` })), onError: (err) => notify.error(err) }
-    );
+    add.mutate({ shopId, variantId: variant.id, quantity }, { onSuccess: () => notify.success(t("cart.added", { name: `${product.name} (${variant.name})` })), onError: (err) => notify.error(err) });
   const toggleWish = () =>
     wish.mutate(
       { shopId, productId: product.id, add: !product.inWishlist },
-      { onSuccess: () => notify.success(t(product.inWishlist ? "cart.wishlist.removed" : "cart.wishlist.added")), onError: (err) => notify.error(err) }
+      { onSuccess: () => notify.success(t(product.inWishlist ? "cart.wishlist.removed" : "cart.wishlist.added")), onError: (err) => notify.error(err) },
     );
 
   let stockLine;
@@ -105,7 +103,11 @@ function ProductBody({ id, shopId }) {
           <div className="flex aspect-square items-center justify-center overflow-hidden rounded-theme bg-surface-muted">
             {images.length ? (
               // eslint-disable-next-line @next/next/no-img-element -- upload kiya hua image (storage URL)
-              <img src={images[Math.min(imageIndex, images.length - 1)]} alt={product.name} className="h-full w-full object-contain" />
+              <img
+                src={images[Math.min(imageIndex, images.length - 1)]}
+                alt={product.imageDetails?.[Math.min(imageIndex, images.length - 1)]?.altText || product.name}
+                className="h-full w-full object-contain"
+              />
             ) : (
               <Icon name="package" size={72} className="text-primary" />
             )}
@@ -151,12 +153,11 @@ function ProductBody({ id, shopId }) {
               <p className="text-xs text-muted">{t("cart.product.noRatings")}</p>
             ))}
           {product.description && <p className="whitespace-pre-line text-sm leading-relaxed text-muted">{product.description}</p>}
-
           {variant ? (
-            <div>
-              <p className="font-mono text-3xl font-bold tabular-nums">{formatMoney(variant.price, locale)}</p>
-              <p className="text-xs text-muted">{product.taxInclusive ? t("cart.gstIncludedShort") : t("cart.gstExtraShort", { rate: product.gstRate })}</p>
-              <p className="mt-1 text-sm font-semibold">{stockLine}</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-y border-border py-4">
+              <p className="font-mono text-4xl font-bold tabular-nums">{formatMoney(variant.price, locale)}</p>
+              <span className="rounded-full bg-success-container px-3 py-1 text-xs font-semibold">{stockLine}</span>
+              <p className="basis-full text-xs text-muted">{product.taxInclusive ? t("cart.gstIncludedShort") : t("cart.gstExtraShort", { rate: product.gstRate })}</p>
             </div>
           ) : (
             <Badge>{t("cart.state.unavailable")}</Badge>
@@ -190,10 +191,17 @@ function ProductBody({ id, shopId }) {
 
           <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
             {canAdd && <QuantityStepper value={quantity} max={maxQty} onChange={setQty} label={t("cart.product.quantity")} />}
-            <Button icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="flex-1 sm:flex-none">
-              {t("cart.add")}
+            <Button icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="min-w-48 flex-1 py-3">
+              {t("cart.product.addToCart")}
             </Button>
-            <Button variant="secondary" icon="heart" onClick={toggleWish} loading={wish.isPending} aria-pressed={product.inWishlist} className={product.inWishlist ? "text-danger [&_svg]:fill-current" : ""}>
+            <Button
+              variant="secondary"
+              icon="heart"
+              onClick={toggleWish}
+              loading={wish.isPending}
+              aria-pressed={product.inWishlist}
+              className={product.inWishlist ? "text-danger [&_svg]:fill-current" : ""}
+            >
               {t(product.inWishlist ? "cart.wishlist.remove" : "cart.wishlist.add")}
             </Button>
           </div>
@@ -205,10 +213,32 @@ function ProductBody({ id, shopId }) {
               </Link>
             </p>
           )}
+          <ProductFacts product={{ ...product, images: product.imageDetails || [] }} showManufacturer />
         </div>
       </article>
 
+      <RelatedProducts product={product} shopId={shopId} />
       {isFeatureEnabled("reviews") && <ProductReviews productId={product.id} />}
     </div>
+  );
+}
+
+/** Usi shreni ke aur bikne wale products (Stitch: "Related crop protection & nutrients") */
+function RelatedProducts({ product, shopId }) {
+  const { t } = useI18n();
+  const related = useCatalog({ shopId, categoryId: product.category?.id ? String(product.category.id) : "", sort: "popular", page: 1, limit: 5 }, { enabled: Boolean(product.category?.id) });
+  const items = (related.data?.products || []).filter((p) => p.id !== product.id).slice(0, 4);
+  if (!items.length) return null;
+  return (
+    <section aria-labelledby="related-title" className="space-y-4">
+      <h2 id="related-title" className="font-heading text-2xl font-semibold">
+        {t("cart.product.related")}
+      </h2>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {items.map((p) => (
+          <ProductCard key={p.id} product={p} shopId={shopId} />
+        ))}
+      </div>
+    </section>
   );
 }

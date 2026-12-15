@@ -3,6 +3,7 @@ export const adminHref = {
   panel: "/dashboard/admin/panel",
   platform: "/dashboard/admin/platform",
   announcements: "/dashboard/admin/announcements",
+  otp: "/dashboard/admin/otp",
 };
 
 export const PANEL_GROUPS = [
@@ -48,6 +49,7 @@ export const PANEL_GROUPS = [
       { href: "/dashboard/admin/platform", key: "platform", icon: "settings" },
       { href: "/dashboard/admin/platform?tab=modules", key: "modules", icon: "power" },
       { href: "/dashboard/admin/platform?tab=plans", key: "plans", icon: "rupee" },
+      { href: "/dashboard/admin/otp", key: "otp", icon: "key" },
       { href: "/dashboard/settings/theme", key: "theme", icon: "palette", feature: "theme" },
       { href: "/dashboard/roles", key: "roles", icon: "shield", feature: "access" },
       { href: "/dashboard/permissions", key: "permissions", icon: "key", feature: "access" },
@@ -57,4 +59,4 @@ export const PANEL_GROUPS = [
 ];
 
 // Sidebar: super admin ko ek "Admin panel"
-export const adminNavigation = [{ href: adminHref.panel, labelKey: "admin.nav", icon: "shield", scopes: ["platform"], permission: "shop.manage", activePaths: ["/dashboard/admin/platform", "/dashboard/admin/announcements", "/dashboard/offers", "/dashboard/complaints"] }];
+export const adminNavigation = [{ href: adminHref.panel, labelKey: "admin.nav", icon: "shield", scopes: ["platform"], permission: "shop.manage", activePaths: ["/dashboard/admin/platform", "/dashboard/admin/announcements", "/dashboard/admin/otp", "/dashboard/offers", "/dashboard/complaints"] }];

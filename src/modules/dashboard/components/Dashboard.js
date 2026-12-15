@@ -10,6 +10,7 @@ import { isFeatureEnabled } from "@/config/features";
 import { useI18n } from "@/i18n";
 import { useDashboard, useResetLayout, useSaveLayout } from "../hooks/useDashboard";
 import { RENDERERS } from "./widgets";
+import SetupGuide from "./SetupGuide";
 
 // Role ka dashboard: widgets (backend config + user ki banawat), tareekh filter (jin widgets par lagta hai),
 // super admin ke liye shop filter, "Customize": dikhe / chhupe, kram, size. Ek hi API call (banawat + data).
@@ -20,7 +21,17 @@ export default function Dashboard() {
   const { user } = useAuth();
   const isCustomer = user?.role?.scope === "self";
   if (!isFeatureEnabled("dashboard")) return null; // FEATURE_DASHBOARD band: sirf account summary
-  return isCustomer && isFeatureEnabled("cart") ? <CustomerDashboard /> : <DashboardBody />;
+  if (isCustomer && isFeatureEnabled("cart")) return <CustomerDashboard />;
+  // Shop staff: sabse upar "shuru kaise karein" steps
+  if (user?.role?.scope === "shop") {
+    return (
+      <div className="space-y-5">
+        <SetupGuide />
+        <DashboardBody />
+      </div>
+    );
+  }
+  return <DashboardBody />;
 }
 
 /** Customer: wishlist kis shop ki - wahi jo khareedte waqt chuni (cart module) */

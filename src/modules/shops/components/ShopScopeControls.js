@@ -32,7 +32,8 @@ export function ShopFilterSelect({ value, onChange, enabled = true }) {
  * Global/shop records ka list filter: Sab / Global / Shop (+ platform admin ke liye shop chunna)
  *   scope: "all" | "global" | "shop";  shopId: "" | "5"
  */
-export function ShopScopeFilter({ scope, onScopeChange, shopId, onShopChange, isPlatform }) {
+/** extraOptions: list ke kuch screens ke apne (jaise products: "meri shop mein") */
+export function ShopScopeFilter({ scope, onScopeChange, shopId, onShopChange, isPlatform, extraOptions = [] }) {
   const { t } = useI18n();
   return (
     <>
@@ -44,6 +45,7 @@ export function ShopScopeFilter({ scope, onScopeChange, shopId, onShopChange, is
           { value: "all", label: t("common.scopeAll") },
           { value: "global", label: t("common.global"), icon: "globe" },
           { value: "shop", label: isPlatform ? t("common.shop") : t("common.scopeMine"), icon: "store" },
+          ...extraOptions,
         ]}
       />
       {isPlatform && scope === "shop" && <ShopFilterSelect value={shopId} onChange={onShopChange} />}

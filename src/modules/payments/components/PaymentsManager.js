@@ -70,9 +70,24 @@ export default function PaymentsManager() {
       {s && (
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Stat icon="globe" label={t("payments.summary.online")} value={money(s.byMethod.ONLINE + s.byMethod.UPI + s.byMethod.CARD + s.byMethod.BANK_TRANSFER)} />
-          <Stat icon="wallet" label={t("payments.summary.cash")} value={money(s.byMethod.CASH)} sub={s.byMethod.UDHAAR > 0 ? t("payments.summary.udhaar", { amount: money(s.byMethod.UDHAAR) }) : null} />
-          <Stat icon="receipt" label={t(isCustomer ? "payments.summary.dueMine" : "payments.summary.due")} value={money(s.outstanding.amount)} sub={t("payments.summary.dueOrders", { count: s.outstanding.count })} />
-          <Stat icon="alert" label={t("payments.summary.failedRefunded")} value={money(s.refunded.amount)} sub={t("payments.summary.failedCount", { failed: s.failed.count, refunded: s.refunded.count })} />
+          <Stat
+            icon="wallet"
+            label={t("payments.summary.cash")}
+            value={money(s.byMethod.CASH)}
+            sub={s.byMethod.UDHAAR > 0 ? t("payments.summary.udhaar", { amount: money(s.byMethod.UDHAAR) }) : null}
+          />
+          <Stat
+            icon="receipt"
+            label={t(isCustomer ? "payments.summary.dueMine" : "payments.summary.due")}
+            value={money(s.outstanding.amount)}
+            sub={t("payments.summary.dueOrders", { count: s.outstanding.count })}
+          />
+          <Stat
+            icon="alert"
+            label={t("payments.summary.failedRefunded")}
+            value={money(s.refunded.amount)}
+            sub={t("payments.summary.failedCount", { failed: s.failed.count, refunded: s.refunded.count })}
+          />
         </dl>
       )}
 
@@ -81,18 +96,24 @@ export default function PaymentsManager() {
           <label className="relative min-w-0 flex-1 lg:min-w-56">
             <span className="sr-only">{t("common.search")}</span>
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={t("payments.searchPlaceholder")}
-              className={`${controlClass} border-border pl-10`}
-            />
+            <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("payments.searchPlaceholder")} className={`${controlClass} border-border pl-10`} />
           </label>
           {isPlatform && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
-          {select("type", t("payments.allTypes"), RECORD_TYPES.map((v) => ({ value: v, label: t(`payments.type.${v}`) })))}
-          {select("method", t("payments.allMethods"), PAYMENT_METHODS.map((v) => ({ value: v, label: t(`payments.method.${v}`) })))}
-          {select("status", t("payments.allStatuses"), RECORD_STATUSES.map((v) => ({ value: v, label: t(`payments.status.payment.${v}`) })))}
+          {select(
+            "type",
+            t("payments.allTypes"),
+            RECORD_TYPES.map((v) => ({ value: v, label: t(`payments.type.${v}`) })),
+          )}
+          {select(
+            "method",
+            t("payments.allMethods"),
+            PAYMENT_METHODS.map((v) => ({ value: v, label: t(`payments.method.${v}`) })),
+          )}
+          {select(
+            "status",
+            t("payments.allStatuses"),
+            RECORD_STATUSES.map((v) => ({ value: v, label: t(`payments.status.payment.${v}`) })),
+          )}
           <label className="flex flex-col gap-1 text-xs font-semibold">
             {t("orders.from")}
             <input type="date" max={today} value={filters.from} onChange={(e) => setFilter("from")(e.target.value)} className={`${controlClass} border-border`} />

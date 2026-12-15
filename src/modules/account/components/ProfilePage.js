@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Badge, Button, ConfirmDialog, Dialog, ErrorBanner, Icon, PageHeader, SkeletonRows, TextField, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
+import { NOTIFICATION_SETTINGS_HIDDEN_ROLES } from "@/modules/notifications";
 import { LanguageToggle, useI18n } from "@/i18n";
 import { isFeatureEnabled } from "@/config/features";
 import { formErrors } from "@/lib/format";
@@ -13,7 +14,7 @@ import { useAddresses, useDeleteAddress, useSaveAddress } from "@/modules/orders
 // Mera profile (har role): naam, mobile, bhasha. Customer: saved pate (checkout par chunne ke liye) + jaldi ke links.
 export default function ProfilePage() {
   const { t } = useI18n();
-  const { user, can, saveLanguage } = useAuth();
+  const { user, can, saveLanguage, hasRole } = useAuth();
   const isCustomer = user.role.scope === "self";
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -29,7 +30,7 @@ export default function ProfilePage() {
       {isCustomer && can("order.create") && isFeatureEnabled("orders") && <AddressBook />}
       <section className="grid gap-3 sm:grid-cols-3">
         {[
-          { href: "/dashboard/notifications/settings", icon: "bell", key: "notifications", show: isFeatureEnabled("notifications") },
+          { href: "/dashboard/notifications/settings", icon: "bell", key: "notifications", show: isFeatureEnabled("notifications") && !hasRole(...NOTIFICATION_SETTINGS_HIDDEN_ROLES) },
           { href: "/dashboard/reviews/mine", icon: "star", key: "reviews", show: isCustomer && isFeatureEnabled("reviews") },
           { href: "/dashboard/complaints", icon: "alert", key: "help", show: isCustomer && isFeatureEnabled("complaints") },
         ]
@@ -70,9 +71,22 @@ function ProfileForm() {
   };
   return (
     <form onSubmit={submit} className="grid gap-4 rounded-card border border-border bg-surface p-4 shadow-card sm:grid-cols-2 sm:p-5" noValidate>
-      {rest && <div className="sm:col-span-2"><ErrorBanner error={rest} /></div>}
+      {rest && (
+        <div className="sm:col-span-2">
+          <ErrorBanner error={rest} />
+        </div>
+      )}
       <TextField label={t("account.name")} required value={v.name} maxLength={150} error={fields.name} autoComplete="name" onChange={(e) => setV((x) => ({ ...x, name: e.target.value }))} />
-      <TextField label={t("account.phone")} type="tel" inputMode="tel" value={v.phone} maxLength={20} error={fields.phone} autoComplete="tel" onChange={(e) => setV((x) => ({ ...x, phone: e.target.value }))} />
+      <TextField
+        label={t("account.phone")}
+        type="tel"
+        inputMode="tel"
+        value={v.phone}
+        maxLength={20}
+        error={fields.phone}
+        autoComplete="tel"
+        onChange={(e) => setV((x) => ({ ...x, phone: e.target.value }))}
+      />
       <TextField label={t("account.email")} value={user.email || ""} disabled hint={t("account.emailHint")} />
       <div className="flex items-end">
         <Badge tone="info">{user.role.name}</Badge>
@@ -128,7 +142,12 @@ function AddressBook() {
                   {t("orders.addressBook.edit")}
                 </Button>
                 {!a.isDefault && (
-                  <Button size="sm" variant="ghost" loading={setDefault.isPending && setDefault.variables?.id === a.id} onClick={() => setDefault.mutate({ id: a.id, isDefault: true }, { onError: (e) => notify.error(e) })}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    loading={setDefault.isPending && setDefault.variables?.id === a.id}
+                    onClick={() => setDefault.mutate({ id: a.id, isDefault: true }, { onError: (e) => notify.error(e) })}
+                  >
                     {t("orders.addressBook.makeDefault")}
                   </Button>
                 )}
@@ -142,7 +161,15 @@ function AddressBook() {
       <ConfirmDialog
         open={Boolean(removing)}
         onClose={() => setRemoving(null)}
-        onConfirm={() => del.mutate(removing.id, { onSuccess: () => { setRemoving(null); notify.success(t("orders.addressBook.deleted")); }, onError: (e) => notify.error(e) })}
+        onConfirm={() =>
+          del.mutate(removing.id, {
+            onSuccess: () => {
+              setRemoving(null);
+              notify.success(t("orders.addressBook.deleted"));
+            },
+            onError: (e) => notify.error(e),
+          })
+        }
         danger
         title={t("orders.addressBook.deleteTitle")}
         message={t("orders.addressBook.deleteMessage")}
@@ -164,7 +191,16 @@ function AddressDialog({ address, onClose }) {
   const errors = Object.fromEntries(Object.entries(raw.fields).map(([k, v]) => [`addr.${k}`, v]));
   const submit = (e) => {
     e.preventDefault();
-    save.mutate({ ...(address ? { id: address.id } : {}), ...form, label: label.trim() || null, isDefault }, { onSuccess: () => { notify.success(t("orders.addressBook.saved")); onClose(); }, onError: (err) => !err.errors && notify.error(err) });
+    save.mutate(
+      { ...(address ? { id: address.id } : {}), ...form, label: label.trim() || null, isDefault },
+      {
+        onSuccess: () => {
+          notify.success(t("orders.addressBook.saved"));
+          onClose();
+        },
+        onError: (err) => !err.errors && notify.error(err),
+      },
+    );
   };
   return (
     <Dialog

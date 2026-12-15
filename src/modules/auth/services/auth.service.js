@@ -18,7 +18,7 @@ export const logout = () => api.post("/auth/logout");
 
 // SIRF development: demo accounts (backend mein DEV_LOGIN band ho to 404)
 export const getDevAccounts = () => api.get("/auth/dev/accounts");
-export const devLogin = (email) => api.post("/auth/dev/login", { email });
+export const devLogin = (userId) => api.post("/auth/dev/login", { userId });
 
 // { themePreference } aur/ya { language }
 export const updatePreferences = (preferences) => api.patch("/auth/me/preferences", preferences);

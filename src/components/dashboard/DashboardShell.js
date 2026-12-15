@@ -1,10 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DashboardUserMenu, dashboardFor, useAuth } from "@/modules/auth";
-import { getNavigation } from "@/config/navigation";
+import { backTarget, getNavigation } from "@/config/navigation";
+import { isFeatureEnabled } from "@/config/features";
+import { GuestCartSync } from "@/modules/cart";
+import { StoreShell } from "@/modules/storefront";
 import BrandLogo from "@/theme/components/BrandLogo";
 import { useTheme } from "@/theme/ThemeProvider";
 import Icon from "@/components/ui/Icon";
@@ -20,7 +23,19 @@ import { NotificationBell } from "@/modules/notifications";
  * login/permission ki jaanch har page khud karta hai.
  */
 export default function DashboardShell({ children }) {
-  const { user, isAuthenticated, can } = useAuth();
+  const { user, isAuthenticated, can, status } = useAuth();
+  // Grahak (customer) aur guest: dukaan jaisa dhancha (ui/agriquick_customer_* jaisa) - sidebar sirf staff ke liye
+  const shopper = isFeatureEnabled("cart") && (status === "unauthenticated" || (isAuthenticated && user?.role?.scope === "self"));
+  if (shopper) return <StoreShell>{children}</StoreShell>;
+  return (
+    <StaffShell user={user} isAuthenticated={isAuthenticated} can={can}>
+      {children}
+    </StaffShell>
+  );
+}
+
+/** Staff (super admin, shop admin, partner): sidebar + header */
+function StaffShell({ user, isAuthenticated, can, children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { t } = useI18n();
   // Header ki jagahein: page ka heading + page ke buttons (PageHeader yahan portal karta hai)
@@ -28,14 +43,16 @@ export default function DashboardShell({ children }) {
   const [actionsEl, setActionsEl] = useState(null);
   const slots = useMemo(() => ({ titleEl, actionsEl }), [titleEl, actionsEl]);
 
-  const extra = isAuthenticated ? getNavigation(can, user?.role?.scope) : [];
-  const items = extra.length
-    ? [{ href: dashboardFor(user), labelKey: "common.home", icon: "home", exact: true }, ...extra]
-    : [];
+  const extra = isAuthenticated ? getNavigation(can, user?.role?.scope, user?.role?.key) : [];
+  const items = extra.length ? [{ href: dashboardFor(user), labelKey: "common.home", icon: "home", exact: true }, ...extra] : [];
   const hasNav = items.length > 0;
+  const pathname = usePathname();
+  const back = hasNav ? backTarget(pathname, items, user?.role?.scope) : null;
 
   return (
     <div className="flex min-h-dvh flex-1">
+      {/* Login hote hi guest (browser) cart account mein */}
+      {isFeatureEnabled("cart") && <GuestCartSync />}
       {hasNav && (
         <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 bg-sidebar text-sidebar-foreground lg:flex">
           <SidebarContent items={items} user={user} />
@@ -44,12 +61,7 @@ export default function DashboardShell({ children }) {
 
       {hasNav && menuOpen && (
         <div className="fixed inset-0 z-30 lg:hidden" onKeyDown={(e) => e.key === "Escape" && setMenuOpen(false)}>
-          <button
-            type="button"
-            aria-label={t("common.close")}
-            onClick={() => setMenuOpen(false)}
-            className="absolute inset-0 bg-black/50"
-          />
+          <button type="button" aria-label={t("common.close")} onClick={() => setMenuOpen(false)} className="absolute inset-0 bg-black/50" />
           <aside className="relative flex h-full w-72 max-w-[85vw] bg-sidebar text-sidebar-foreground shadow-raised">
             <SidebarContent items={items} user={user} onNavigate={() => setMenuOpen(false)} />
           </aside>
@@ -71,8 +83,20 @@ export default function DashboardShell({ children }) {
               </button>
             )}
             {!hasNav && (
-              <Link href="/dashboard" aria-label="Dashboard" className="shrink-0">
+              // Guest / customer: logo -> dukaan ("/" role ke hisaab se bhejta hai; guest ko login nahi)
+              <Link href="/" aria-label="Home" className="shrink-0">
                 <BrandLogo size={32} />
+              </Link>
+            )}
+            {/* Andar ke page se main page par lautna (Settings, list...) */}
+            {back && (
+              <Link
+                href={back.href}
+                aria-label={t("common.backTo", { page: t(back.labelKey) })}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-theme border border-border px-2.5 py-1.5 text-sm font-semibold text-muted transition-colors hover:border-primary hover:text-primary"
+              >
+                <Icon name="arrowLeft" size={16} />
+                <span className="hidden max-w-40 truncate sm:inline">{t(back.labelKey)}</span>
               </Link>
             )}
             {/* Page ka heading + sub-heading (baayen) */}
@@ -95,6 +119,9 @@ function SidebarContent({ items, user, onNavigate }) {
   const { t } = useI18n();
   const { theme } = useTheme(); // sidebar gehra (brand) ya safed (light)
   const pathname = usePathname();
+  const stepped = user?.role?.scope === "shop";
+  const groups = [...new Set(items.map((i) => i.group).filter((g) => g && g !== "admin"))];
+  const stepNumber = (group) => groups.indexOf(group) + 1;
   const isActive = (item) => (item.exact ? pathname === item.href : pathname.startsWith(item.href)) || Boolean(item.activePaths?.some((p) => pathname === p || pathname.startsWith(`${p}/`)));
 
   return (
@@ -104,23 +131,32 @@ function SidebarContent({ items, user, onNavigate }) {
           <BrandLogo size={36} inverse={theme.layout.sidebar === "brand"} />
         </Link>
         <nav aria-label={t("common.mainNav")} className="flex flex-col gap-1">
-          {items.map((item) => {
+          {items.map((item, i) => {
             const active = isActive(item);
+            // Shop admin: kaam ke kram mein numbered heading (1 Catalog, 2 Stock, 3 Bikri...)
+            const showHeading = stepped && item.group && item.group !== items[i - 1]?.group && item.group !== "admin";
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onNavigate}
-                aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-theme px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
-                  active
-                    ? "bg-sidebar-active text-sidebar-active-foreground"
-                    : "text-sidebar-muted hover:bg-sidebar-active hover:text-sidebar-active-foreground"
-                }`}
-              >
-                <Icon name={item.icon} size={20} />
-                {t(item.labelKeyByScope?.[user?.role?.scope] || item.labelKey)}
-              </Link>
+              <Fragment key={item.href}>
+                {showHeading && (
+                  <p className="mt-3 flex items-center gap-2 px-3 pb-1 text-[11px] font-semibold uppercase tracking-wide text-sidebar-muted">
+                    <span aria-hidden className="flex h-5 w-5 items-center justify-center rounded-full bg-sidebar-active text-[11px] text-sidebar-active-foreground">
+                      {stepNumber(item.group)}
+                    </span>
+                    {t(`common.navGroup.${item.group}`)}
+                  </p>
+                )}
+                <Link
+                  href={item.href}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-3 rounded-theme px-3 py-2.5 text-sm font-semibold transition-colors duration-150 ${
+                    active ? "bg-sidebar-active text-sidebar-active-foreground" : "text-sidebar-muted hover:bg-sidebar-active hover:text-sidebar-active-foreground"
+                  }`}
+                >
+                  <Icon name={item.icon} size={20} />
+                  {t(item.labelKeyByScope?.[user?.role?.scope] || item.labelKey)}
+                </Link>
+              </Fragment>
             );
           })}
         </nav>

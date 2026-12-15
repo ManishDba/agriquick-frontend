@@ -38,7 +38,7 @@ export function useOnlineCheckout({ shopName, onSuccess, onFailure }) {
       refresh();
       onFailure?.(error);
     },
-    [refresh, onFailure]
+    [refresh, onFailure],
   );
 
   const start = useCallback(
@@ -85,7 +85,7 @@ export function useOnlineCheckout({ shopName, onSuccess, onFailure }) {
         setBusy(false);
       }
     },
-    [shopName, refresh, onSuccess, onFailure, fail]
+    [shopName, refresh, onSuccess, onFailure, fail],
   );
 
   /** Mock dialog ka jawab (sirf dev) */
@@ -105,7 +105,7 @@ export function useOnlineCheckout({ shopName, onSuccess, onFailure }) {
         setBusy(false);
       }
     },
-    [mock, refresh, onSuccess, onFailure]
+    [mock, refresh, onSuccess, onFailure],
   );
 
   const closeMock = useCallback(() => {

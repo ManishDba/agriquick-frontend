@@ -11,10 +11,10 @@ export default function BrandLogo({ size = 36, showName = true, inverse = false,
   const { name, logoUrl } = theme.brand;
 
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
+    <span className={`inline-flex min-w-0 max-w-full items-center gap-2 ${className}`}>
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={logoUrl} alt={name} width={size} height={size} className="rounded-theme object-contain" />
+        <img src={logoUrl} alt={name} width={size} height={size} className="shrink-0 rounded-theme object-contain" />
       ) : (
         <span
           aria-hidden
@@ -26,7 +26,8 @@ export default function BrandLogo({ size = 36, showName = true, inverse = false,
           <Icon name="tractor" size={Math.round(size * 0.58)} />
         </span>
       )}
-      {showName && <span className="font-heading text-lg font-bold tracking-tight">{name}</span>}
+      {/* Lamba naam (jaise dukaan ka poora naam) chhoti screen par "..." - page chauda na ho */}
+      {showName && <span className="min-w-0 truncate font-heading text-lg font-bold tracking-tight">{name}</span>}
     </span>
   );
 }

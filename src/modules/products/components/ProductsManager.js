@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  Badge,
   Button,
   EmptyState,
   ErrorBanner,
@@ -126,6 +127,7 @@ export default function ProductsManager() {
             shopId={filters.shopId}
             onShopChange={setFilter("shopId")}
             isPlatform={isPlatform}
+            extraOptions={isPlatform ? [] : [{ value: "mine", label: t("products.inMyShop"), icon: "badgeCheck" }]}
           />
           {select("categoryId", t("products.allCategories"), options.categories.map(({ value, label }) => ({ value, label })))}
           {select("brandId", t("products.allBrands"), options.brands)}
@@ -191,6 +193,9 @@ export default function ProductsManager() {
                 <div className="flex flex-wrap items-center gap-2 pl-[60px] md:pl-0">
                   <OwnerBadge record={p} />
                   <StatusBadge status={p.status} />
+                  {p.isGlobal && p.inShop === true && <Badge tone="success">{t("products.inShop")}</Badge>}
+                  {p.isGlobal && p.inShop === false && <Badge tone="neutral">{t("products.notInShop")}</Badge>}
+                  {p.gstRate === null && <Badge tone="warning">{t("products.gstNotSet")}</Badge>}
                 </div>
                 <div className="pl-[60px] font-mono text-sm font-semibold tabular-nums md:w-48 md:pl-0 md:text-right">
                   {p.priceRange

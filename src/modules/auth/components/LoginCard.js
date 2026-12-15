@@ -11,6 +11,8 @@ import Spinner from "./Spinner";
 // Ek card: email -> "Send OTP" -> usi card mein OTP field -> "Verify OTP & Sign In"
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// Mobile: 10 ank ya +desh code ke saath (backend pakka roop banata hai)
+const PHONE_RE = /^\+?[0-9][0-9\s-]{6,18}[0-9]$/;
 
 // Channel -> field ki jaankari. Backend naya channel (sms/whatsapp) chalu kare
 // to bas yahan ek entry; tabs apne aap dikh jayenge.
@@ -60,13 +62,16 @@ export default function LoginCard({ onVerified }) {
   const [countdown, startCountdown] = useCountdown(0);
   const otpRef = useRef(null);
 
-  // Backend se chalu channels (abhi sirf email)
+  // Backend se is shop ke chalu channels + pehla (Super Admin > Login OTP)
   useEffect(() => {
     authService
       .getOptions()
-      .then(({ channels: list }) => {
+      .then(({ channels: list, preferredChannel }) => {
         const supported = (list || []).filter((c) => CHANNEL_FIELDS[c]);
-        if (supported.length) setChannels(supported);
+        if (!supported.length) return;
+        const first = supported.includes(preferredChannel) ? preferredChannel : supported[0];
+        setChannels([first, ...supported.filter((c) => c !== first)]);
+        setChannel(first);
       })
       .catch(() => {});
   }, []);
@@ -83,6 +88,10 @@ export default function LoginCard({ onVerified }) {
       setError({ code: value ? "EMAIL_INVALID" : "EMAIL_REQUIRED" });
       return;
     }
+    if (channel !== "email" && !PHONE_RE.test(value)) {
+      setError({ code: value ? "PHONE_INVALID" : "PHONE_REQUIRED" });
+      return;
+    }
     setError(null);
     setInfo("");
     setBusy(mode);
@@ -92,7 +101,10 @@ export default function LoginCard({ onVerified }) {
       setCode("");
       setLocked(false);
       startCountdown(res.resendAfterSeconds);
-      if (mode === "resend") setInfo(t("auth.login.resent"));
+      // Pehla raasta fail -> backup channel se gaya (pata masked)
+      if (res.deliveredVia && res.deliveredVia !== channel) {
+        setInfo(t("auth.login.sentVia", { channel: t(`auth.login.via.${channel}`), via: t(`auth.login.via.${res.deliveredVia}`), to: res.destination || "" }));
+      } else if (mode === "resend") setInfo(t("auth.login.resent"));
     } catch (err) {
       if (err.code === "OTP_COOLDOWN") {
         // OTP pehle hi gaya hua hai: OTP field dikhao, countdown chalao
@@ -141,9 +153,7 @@ export default function LoginCard({ onVerified }) {
       <div className="flex flex-col items-center gap-2 text-center">
         <BrandLogo size={48} showName={false} />
         <h1 className="font-heading text-2xl font-semibold leading-8 tracking-tight">{t("auth.login.title")}</h1>
-        <p className="text-sm text-muted">
-          {channels.length > 1 ? t("auth.login.subtitleMulti") : t("auth.login.subtitle")}
-        </p>
+        <p className="text-sm text-muted">{channels.length > 1 ? t("auth.login.subtitleMulti") : t("auth.login.subtitle")}</p>
       </div>
 
       {channels.length > 1 && (
@@ -224,9 +234,7 @@ export default function LoginCard({ onVerified }) {
                 if (next.length === 6) verify(next);
               }}
               aria-invalid={Boolean(error)}
-              className={`${inputClass} text-center font-mono text-base font-semibold tracking-[0.5em] disabled:opacity-60 ${
-                error ? "border-danger" : "border-border"
-              }`}
+              className={`${inputClass} text-center font-mono text-base font-semibold tracking-[0.5em] disabled:opacity-60 ${error ? "border-danger" : "border-border"}`}
             />
             <span className="text-xs text-muted">{t("auth.login.otpSentTo", { email: value })}</span>
           </label>
@@ -238,9 +246,7 @@ export default function LoginCard({ onVerified }) {
               {errorText}
             </p>
           )}
-          {!errorText && info && (
-            <p className="rounded-theme bg-success-container px-3 py-2 text-sm text-success">{info}</p>
-          )}
+          {!errorText && info && <p className="rounded-theme bg-success-container px-3 py-2 text-sm text-success">{info}</p>}
         </div>
 
         <button
@@ -262,9 +268,7 @@ export default function LoginCard({ onVerified }) {
         {phase === "otp" && (
           <div className="text-center text-sm">
             {countdown > 0 ? (
-              <span className="font-medium tabular-nums text-muted">
-                {t("auth.login.resendIn", { time: formatTime(countdown) })}
-              </span>
+              <span className="font-medium tabular-nums text-muted">{t("auth.login.resendIn", { time: formatTime(countdown) })}</span>
             ) : (
               <button
                 type="button"
@@ -279,9 +283,7 @@ export default function LoginCard({ onVerified }) {
         )}
       </form>
 
-      <p className="text-center text-sm text-muted">
-        {phase === "identifier" ? t("auth.login.newUser") : t("auth.login.note")}
-      </p>
+      <p className="text-center text-sm text-muted">{phase === "identifier" ? t("auth.login.newUser") : t("auth.login.note")}</p>
     </div>
   );
 }

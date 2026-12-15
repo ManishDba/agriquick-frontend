@@ -17,7 +17,7 @@ export default function AccountDetails() {
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label={t("auth.dashboard.email")} value={user.email} />
         <Stat label={t("auth.dashboard.role")} value={`${user.role.name} (${user.role.scope})`} />
-        <Stat label={t("auth.dashboard.shop")} value={shopText} />
+        <Stat label={t("auth.dashboard.shopLabel")} value={shopText} />
       </div>
       <details className="group rounded-card border border-border bg-surface p-4 shadow-card">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-2 font-semibold">

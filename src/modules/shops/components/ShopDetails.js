@@ -2,21 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import {
-  Badge,
-  Button,
-  ConfirmDialog,
-  DetailCard as Card,
-  DetailItem,
-  Dialog,
-  ErrorBanner,
-  Icon,
-  SelectField,
-  SkeletonRows,
-  TextAreaField,
-  TextField,
-  useNotify,
-} from "@/components/ui";
+import { Badge, Button, ConfirmDialog, DetailCard as Card, DetailItem, Dialog, ErrorBanner, Icon, SelectField, SkeletonRows, TextAreaField, TextField, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { UserFormDialog } from "@/modules/access";
 import { isFeatureEnabled } from "@/config/features";
@@ -27,6 +13,7 @@ import { useSetShopStatus, useShop } from "../hooks/useShopQueries";
 import ShopAvatar from "./ShopAvatar";
 import ShopFormDialog from "./ShopFormDialog";
 import LogoUploader from "./LogoUploader";
+import { ShopPaymentSettingsCard } from "@/modules/payments";
 
 const STATUS_TONE = { active: "success", inactive: "neutral", suspended: "danger", blocked: "danger" };
 
@@ -58,8 +45,7 @@ export default function ShopDetails({ shopId, showBack = false }) {
   const canToggle = isPlatform && can("shop.manage");
   const active = shop.status === "active";
 
-  const changeStatus = (status) =>
-    setStatus.mutateAsync({ id: shop.id, status }).then(() => notify.success(t("shops.detail.statusChanged")));
+  const changeStatus = (status) => setStatus.mutateAsync({ id: shop.id, status }).then(() => notify.success(t("shops.detail.statusChanged")));
 
   return (
     <div className="space-y-6">
@@ -151,6 +137,10 @@ export default function ShopDetails({ shopId, showBack = false }) {
 
         <div className="space-y-6">
           {canToggle && <PlanCard key={`${shop.plan}-${shop.planStatus}-${shop.planExpiresAt}`} shop={shop} />}
+          {/* Bhugtan ke tareeke + apna gateway: Super Admin (koi bhi shop) / shop admin (apni) */}
+          {isFeatureEnabled("payments") && (me.role.key === "SUPER_ADMIN" || (me.role.scope === "shop" && Number(me.shopId) === Number(shop.id) && can("payment.manage"))) && (
+            <ShopPaymentSettingsCard shopId={shop.id} />
+          )}
           <Card title={t("shops.logo.title")} icon="imagePlus">
             <LogoUploader shop={shop} canEdit={canEdit} />
           </Card>
@@ -178,7 +168,12 @@ export default function ShopDetails({ shopId, showBack = false }) {
         <SuspendDialog
           shop={shop}
           onClose={() => setSuspending(false)}
-          onConfirm={(reason) => setStatus.mutateAsync({ id: shop.id, status: "suspended", reason }).then(() => { setSuspending(false); notify.success(t("shops.detail.statusChanged")); })}
+          onConfirm={(reason) =>
+            setStatus.mutateAsync({ id: shop.id, status: "suspended", reason }).then(() => {
+              setSuspending(false);
+              notify.success(t("shops.detail.statusChanged"));
+            })
+          }
           busy={setStatus.isPending}
           error={setStatus.error}
         />
@@ -221,9 +216,7 @@ function ShopTeam({ shop }) {
         {t("shops.detail.teamHint")} · {t("shops.detail.customers", { count: shop.customerCount })}
       </p>
 
-      {shop.adminCount === 0 && (
-        <p className="mb-3 rounded-theme bg-accent/25 px-3 py-2 text-xs font-medium">{t("shops.detail.noAdmin")}</p>
-      )}
+      {shop.adminCount === 0 && <p className="mb-3 rounded-theme bg-accent/25 px-3 py-2 text-xs font-medium">{t("shops.detail.noAdmin")}</p>}
 
       {shop.team.length === 0 ? (
         <p className="text-sm text-muted">{t("shops.detail.teamEmpty")}</p>
@@ -301,8 +294,18 @@ function PlanCard({ shop }) {
   return (
     <Card title={t("shops.plan.title")} icon="rupee">
       <div className="space-y-3">
-        <SelectField label={t("shops.plan.plan")} value={v.plan} onChange={(e) => setV((x) => ({ ...x, plan: e.target.value }))} options={["free", "basic", "pro"].map((p) => ({ value: p, label: t(`admin.plans.name.${p}`) }))} />
-        <SelectField label={t("shops.plan.status")} value={v.planStatus} onChange={(e) => setV((x) => ({ ...x, planStatus: e.target.value }))} options={["trial", "active", "past_due", "cancelled", "expired"].map((p) => ({ value: p, label: t(`shops.plan.statuses.${p}`) }))} />
+        <SelectField
+          label={t("shops.plan.plan")}
+          value={v.plan}
+          onChange={(e) => setV((x) => ({ ...x, plan: e.target.value }))}
+          options={["free", "basic", "pro"].map((p) => ({ value: p, label: t(`admin.plans.name.${p}`) }))}
+        />
+        <SelectField
+          label={t("shops.plan.status")}
+          value={v.planStatus}
+          onChange={(e) => setV((x) => ({ ...x, planStatus: e.target.value }))}
+          options={["trial", "active", "past_due", "cancelled", "expired"].map((p) => ({ value: p, label: t(`shops.plan.statuses.${p}`) }))}
+        />
         <TextField label={t("shops.plan.expires")} type="date" value={v.planExpiresAt} onChange={(e) => setV((x) => ({ ...x, planExpiresAt: e.target.value }))} />
         {shop.planExpiresAt && <p className="text-xs text-muted">{t("shops.plan.until", { date: formatDate(shop.planExpiresAt, locale) })}</p>}
         <Button size="sm" icon="badgeCheck" disabled={!dirty} loading={setPlan.isPending} onClick={save}>

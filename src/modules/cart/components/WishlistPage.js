@@ -41,7 +41,10 @@ function WishlistGrid({ shopId }) {
           title={t("cart.wishlist.emptyTitle")}
           message={t("cart.wishlist.emptyMessage")}
           action={
-            <Link href={cartHref.catalog} className="inline-flex items-center gap-2 rounded-theme bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-secondary hover:text-secondary-foreground">
+            <Link
+              href={cartHref.catalog}
+              className="inline-flex items-center gap-2 rounded-theme bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-secondary hover:text-secondary-foreground"
+            >
               <Icon name="store" />
               {t("cart.browse")}
             </Link>

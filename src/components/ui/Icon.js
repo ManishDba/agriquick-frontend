@@ -1,4 +1,12 @@
 import {
+  Sprout,
+  Bug,
+  Leaf,
+  FlaskConical,
+  Wheat,
+  Tag,
+  Sparkles,
+  Droplets,
   ArrowDown,
   ArrowLeft,
   ArrowUp,
@@ -76,6 +84,16 @@ import {
 // Naya icon = lucide se import + ICONS mein ek entry (https://lucide.dev/icons).
 // Library badalni pade to sirf ye file badlegi.
 const ICONS = {
+  // Kheti (storefront / categories)
+  sprout: Sprout,
+  bug: Bug,
+  leaf: Leaf,
+  flask: FlaskConical,
+  wheat: Wheat,
+  shieldCheck: ShieldCheck,
+  tag: Tag,
+  sparkles: Sparkles,
+  droplets: Droplets,
   home: House,
   users: Users,
   shield: ShieldCheck,

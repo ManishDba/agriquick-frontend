@@ -5,3 +5,4 @@ export { default as NotificationSettings } from "./components/NotificationSettin
 export { default as TemplatesPage } from "./components/TemplatesPage";
 export { default as OutboxPage } from "./components/OutboxPage";
 export { notificationsNavigation, notificationsHref } from "./config/navigation";
+export { NOTIFICATION_SETTINGS_HIDDEN_ROLES } from "./config/navigation";

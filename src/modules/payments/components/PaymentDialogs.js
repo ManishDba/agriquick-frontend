@@ -7,8 +7,7 @@ import { formErrors, formatMoney } from "@/lib/format";
 import { useRecordPayment, useRefundPayment } from "../hooks/usePaymentQueries";
 import { MANUAL_METHODS, REFERENCE_REQUIRED } from "../config/paymentOptions";
 
-const newRequestId = () =>
-  typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+const newRequestId = () => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`);
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /** Form wala dialog: footer ka submit button form se juda */
@@ -48,12 +47,15 @@ function FormDialog({ open, onClose, title, description, busy, confirmLabel, dan
 }
 
 /** Shop: payment darj (cash, UPI, card, bank, udhaar). Rakam pehle se baaki jitni; aadha bhi chalega. */
-export function RecordPaymentDialog({ order, onClose }) {
+/** methods: shop ke chalu counter tareeke (Super Admin > shop > Payment methods); na ho to sab */
+const METHOD_ACCOUNT_TYPE = { UPI: "UPI", CARD: "BANK", BANK_TRANSFER: "BANK", CASH: "CASH" };
+export function RecordPaymentDialog({ order, methods, accounts = [], onClose }) {
+  const allowed = MANUAL_METHODS.filter((m) => !methods || methods.includes(m));
   const { t, locale } = useI18n();
   const notify = useNotify();
   const record = useRecordPayment();
   const [requestId] = useState(newRequestId); // dobara submit = wahi record
-  const [form, setForm] = useState({ method: "CASH", amount: String(order.amountDue), transactionId: "", paymentDate: todayIso(), note: "" });
+  const [form, setForm] = useState({ method: allowed[0] || "CASH", accountId: "", amount: String(order.amountDue), transactionId: "", paymentDate: todayIso(), note: "" });
   const { fields, rest } = formErrors(record.error, t);
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const needsRef = REFERENCE_REQUIRED.includes(form.method);
@@ -68,13 +70,13 @@ export function RecordPaymentDialog({ order, onClose }) {
       confirmLabel={t("payments.record.save")}
       onSubmit={() =>
         record.mutate(
-          { orderId: order.id, requestId, ...form, transactionId: form.transactionId.trim() || undefined },
+          { orderId: order.id, requestId, ...form, accountId: form.accountId ? Number(form.accountId) : undefined, transactionId: form.transactionId.trim() || undefined },
           {
             onSuccess: () => {
               notify.success(t("payments.record.saved"));
               onClose();
             },
-          }
+          },
         )
       }
     >
@@ -84,9 +86,22 @@ export function RecordPaymentDialog({ order, onClose }) {
         value={form.method}
         onChange={set("method")}
         error={fields.method}
-        options={MANUAL_METHODS.map((m) => ({ value: m, label: t(`payments.method.${m}`) }))}
+        options={allowed.map((m) => ({ value: m, label: t(`payments.method.${m}`) }))}
       />
       {form.method === "UDHAAR" && <p className="rounded-theme bg-surface-tint px-3 py-2 text-xs">{t("payments.record.udhaarNote")}</p>}
+      {/* Kis khate mein aaya (UPI ID / bank / counter) - khaali = us type ka default */}
+      {accounts.some((a) => a.type === METHOD_ACCOUNT_TYPE[form.method]) && (
+        <SelectField
+          label={t("payments.fields.account")}
+          value={form.accountId}
+          onChange={set("accountId")}
+          error={fields.accountId}
+          options={[
+            { value: "", label: t("payments.record.defaultAccount") },
+            ...accounts.filter((a) => a.type === METHOD_ACCOUNT_TYPE[form.method]).map((a) => ({ value: String(a.id), label: [a.label, a.upiId || a.accountNumber].filter(Boolean).join(" · ") })),
+          ]}
+        />
+      )}
       <TextField label={t("payments.fields.amount")} inputMode="decimal" required value={form.amount} onChange={set("amount")} error={fields.amount} hint={t("payments.record.partialHint")} />
       <TextField
         label={t("payments.fields.transactionId")}
@@ -131,7 +146,7 @@ export function RefundDialog({ payment, onClose }) {
               notify.success(t(data.payment.status === "PENDING" ? "payments.refund.pending" : "payments.refund.done"));
               onClose();
             },
-          }
+          },
         )
       }
     >

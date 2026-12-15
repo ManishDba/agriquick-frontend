@@ -8,7 +8,7 @@ export const metadata = { title: "Product | AgriQuick" };
 // Customer ka product page (?id=&shop=) -> Suspense (cacheComponents)
 export default function Page() {
   return (
-    <ProtectedRoute permission="cart.manage">
+    <ProtectedRoute permission="cart.manage" allowGuest>
       <Suspense fallback={<SkeletonRows rows={6} />}>
         <ProductPage />
       </Suspense>

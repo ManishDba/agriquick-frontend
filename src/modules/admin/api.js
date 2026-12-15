@@ -26,3 +26,13 @@ export const useSaveGeneral = () => useChange((body) => api.put("/platform/setti
 export const useSetModule = () => useChange(({ name, enabled }) => api.put(`/platform/modules/${name}`, { enabled }), [SERVER_MODULES_KEY]);
 export const useSetPlan = () => useChange(({ shopId, ...body }) => api.patch(`/platform/shops/${shopId}/plan`, body), [["shops"]]);
 export const useAnnounce = () => useChange((body) => api.post("/platform/announcements", body));
+
+// Login OTP settings (backend /api/auth/otp-settings, sirf SUPER_ADMIN). Secret kabhi wapas nahi aata (sirf "saved ••••1234").
+const otpKey = (shopId) => ["platform", "otp", shopId ? String(shopId) : "global"];
+const otpPath = (shopId) => `/auth/otp-settings${shopId ? `?shopId=${shopId}` : ""}`;
+export const useOtpSettings = (shopId) => useQuery({ queryKey: otpKey(shopId), queryFn: () => api.get(otpPath(shopId)) });
+export const useSaveOtpSettings = () => useChange((body) => api.put("/auth/otp-settings", body));
+export const useResetShopOtp = () => useChange((shopId) => api.delete(`/auth/otp-settings/shops/${shopId}`));
+// Test: kuch save nahi hota (sirf audit log)
+export const useTestOtpConnection = () => useMutation({ mutationFn: (body) => api.post("/auth/otp-settings/test-connection", body).then((d) => d.result) });
+export const useSendTestOtp = () => useMutation({ mutationFn: (body) => api.post("/auth/otp-settings/test-otp", body).then((d) => d.result) });

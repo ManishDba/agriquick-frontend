@@ -31,7 +31,8 @@ export function useShoppingShop() {
   const stored = useSyncExternalStore(subscribe, read, () => null);
   const list = shops.data || [];
   const find = (id) => (id == null ? undefined : list.find((s) => String(s.id) === String(id)));
-  const shop = find(stored) || find(user?.shopId) || list[0] || null;
+  // chuni hui -> apni shop -> site ki shop (NEXT_PUBLIC_SHOP_ID, guest ke liye) -> pehli
+  const shop = find(stored) || find(user?.shopId) || find(process.env.NEXT_PUBLIC_SHOP_ID) || list[0] || null;
 
   const setShopId = useCallback((id) => {
     try {

@@ -1,18 +1,26 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ErrorBanner, Icon, PageHeader, SkeletonRows, useNotify } from "@/components/ui";
-import { useAuth } from "@/modules/auth";
+import { useAuth, dashboardFor } from "@/modules/auth";
 import { LanguageToggle, useI18n } from "@/i18n";
 import { usePreferences, useSavePreferences } from "../hooks/useNotifications";
 import { CATEGORY_ICON, CHANNEL_ICON } from "../config/notificationOptions";
-import { notificationsHref } from "../config/navigation";
+import { notificationsHref, NOTIFICATION_SETTINGS_HIDDEN_ROLES } from "../config/navigation";
 
 // Suchna ki pasand: har shreni (orders, payments...) ke liye raaste (app, email, SMS, WhatsApp) chalu / band.
 // Zaroori shreni (login OTP, suraksha) band nahi hoti. Bhasha wahi jo app ki (sandesh isi mein aate hain).
 export default function NotificationSettings() {
   const { t } = useI18n();
-  const { saveLanguage } = useAuth();
+  const { saveLanguage, hasRole, user } = useAuth();
+  const router = useRouter();
+  const hidden = hasRole(...NOTIFICATION_SETTINGS_HIDDEN_ROLES);
+  // Delivery partner: ye page unke liye nahi (seedha URL se aaye to dashboard)
+  useEffect(() => {
+    if (hidden) router.replace(dashboardFor(user));
+  }, [hidden, user, router]);
   const notify = useNotify();
   const prefs = usePreferences();
   const save = useSavePreferences();
@@ -20,11 +28,9 @@ export default function NotificationSettings() {
   const channelInfo = Object.fromEntries((data?.channels || []).map((c) => [c.channel, c]));
 
   const change = (category, channel, on) =>
-    save.mutate(
-      { categories: { [category]: { [channel]: on } } },
-      { onSuccess: () => notify.success(t("notifications.settings.saved")), onError: (err) => notify.error(err) }
-    );
+    save.mutate({ categories: { [category]: { [channel]: on } } }, { onSuccess: () => notify.success(t("notifications.settings.saved")), onError: (err) => notify.error(err) });
 
+  if (hidden) return null;
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <PageHeader title={t("notifications.settings.title")} description={t("notifications.settings.description")} />

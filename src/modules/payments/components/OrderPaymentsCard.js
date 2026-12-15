@@ -51,6 +51,14 @@ export default function OrderPaymentsCard({ order, autoPay = false }) {
           <Badge tone={ORDER_PAYMENT_TONE[o.paymentStatus]}>{t(`orders.paymentStatus.${o.paymentStatus}`)}</Badge>
           <span className="text-muted">{t(`payments.card.chosen.${o.paymentMethod}`)}</span>
         </p>
+        {/* Shop ka UPI (Super Admin ne set kiya): baaki ho to grahak isi par bhej sake */}
+        {info.upi && o.amountDue > 0 && o.status !== "CANCELLED" && (
+          <p className="flex flex-wrap items-center gap-2 rounded-theme bg-surface-tint px-3 py-2 text-sm">
+            <Icon name="wallet" size={16} className="text-primary" />
+            {t("payments.card.payUpi")} <strong className="font-mono">{info.upi.id}</strong>
+            {info.upi.name && <span className="text-muted">({info.upi.name})</span>}
+          </p>
+        )}
 
         {payments.length > 0 && (
           <ul className="divide-y divide-border rounded-theme border border-border">
@@ -58,8 +66,7 @@ export default function OrderPaymentsCard({ order, autoPay = false }) {
               <li key={p.id} className="space-y-1 px-3 py-2 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="min-w-0">
-                    <span className="font-mono text-xs font-semibold">{p.number}</span>{" "}
-                    <span className="text-muted">{t(`payments.method.${p.method}`)}</span>
+                    <span className="font-mono text-xs font-semibold">{p.number}</span> <span className="text-muted">{t(`payments.method.${p.method}`)}</span>
                   </span>
                   <span className={`font-mono font-semibold tabular-nums ${p.type === "refund" ? "text-danger" : ""}`}>
                     {p.type === "refund" ? "− " : ""}
@@ -107,7 +114,7 @@ export default function OrderPaymentsCard({ order, autoPay = false }) {
           </p>
         )}
 
-        {dialog?.type === "record" && <RecordPaymentDialog order={o} onClose={() => setDialog(null)} />}
+        {dialog?.type === "record" && <RecordPaymentDialog order={o} methods={info?.counterMethods} accounts={info?.accounts} onClose={() => setDialog(null)} />}
         {dialog?.type === "refund" && <RefundDialog payment={dialog.payment} onClose={() => setDialog(null)} />}
       </div>
     );

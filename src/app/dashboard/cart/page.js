@@ -5,7 +5,7 @@ export const metadata = { title: "Cart | AgriQuick" };
 
 export default function Page() {
   return (
-    <ProtectedRoute permission="cart.manage">
+    <ProtectedRoute permission="cart.manage" allowGuest>
       <CartPage />
     </ProtectedRoute>
   );
