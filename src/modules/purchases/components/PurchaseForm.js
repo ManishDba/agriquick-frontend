@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  Button,
+import { BackLink, Button,
   EmptyState,
   ErrorBanner,
   FormSection,
@@ -14,8 +12,7 @@ import {
   SkeletonRows,
   TextAreaField,
   TextField,
-  useNotify,
-} from "@/components/ui";
+  useNotify, } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { OwnerSelect } from "@/modules/shops";
 import { useSuppliers } from "@/modules/suppliers";
@@ -118,10 +115,7 @@ function PurchaseForm({ po }) {
       }}
       className="space-y-6 pb-24"
     >
-      <Link href={isEdit ? purchaseHref.details(po.id) : purchaseHref.list} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t("purchases.form.back")}
-      </Link>
+      <BackLink href={isEdit ? purchaseHref.details(po.id) : purchaseHref.list}>{t("purchases.form.back")}</BackLink>
       <PageHeader title={isEdit ? t("purchases.form.editTitle") : t("purchases.form.createTitle")} description={po?.poNumber} />
       <ErrorBanner error={rest} />
       {itemsLocked && <p className="rounded-theme bg-surface-muted px-4 py-2.5 text-sm text-muted">{t("purchases.form.lockedHint")}</p>}

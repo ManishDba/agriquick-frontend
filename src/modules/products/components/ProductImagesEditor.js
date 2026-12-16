@@ -24,7 +24,7 @@ export default function ProductImagesEditor({ productId, images = [], pending = 
   useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
 
   const tiles = productId
-    ? images.map((img, i) => ({ key: img.id, url: img.url, id: img.id, primary: i === 0 }))
+    ? images.map((img, i) => ({ key: img.id, url: img.url, id: img.id, primary: i === 0, license: img.license, generated: img.generated }))
     : previews.map((url, i) => ({ key: url, url, index: i, primary: i === 0 }));
   const total = tiles.length;
 
@@ -37,7 +37,17 @@ export default function ProductImagesEditor({ productId, images = [], pending = 
         {tiles.map((tile) => (
           <li key={tile.key} className="group relative">
             {/* eslint-disable-next-line @next/next/no-img-element -- upload/preview image */}
-            <img src={tile.url} alt="" className="aspect-square w-full rounded-theme border border-border bg-surface object-cover" />
+            <img
+              src={tile.url}
+              alt=""
+              title={tile.license ? t("products.photos.licenseTip", { license: tile.license }) : undefined}
+              className="aspect-square w-full rounded-theme border border-border bg-surface object-cover"
+            />
+            {tile.generated && (
+              <span className="absolute bottom-9 left-1 rounded-full bg-surface/90 px-2 py-0.5 text-[10px] font-semibold text-muted">
+                {t("products.photos.illustration")}
+              </span>
+            )}
             {tile.primary && (
               <span className="absolute left-1 top-1 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold text-primary-foreground">
                 {t("products.form.primary")}

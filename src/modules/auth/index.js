@@ -8,6 +8,5 @@ export { default as DashboardUserMenu } from "./components/DashboardUserMenu";
 export { default as Spinner } from "./components/Spinner";
 export { default as AccountSummary } from "./components/AccountSummary";
 export { default as RoleDashboard } from "./components/RoleDashboard";
-export { default as AccountDetails } from "./components/AccountDetails";
 export { default as DashboardRedirect } from "./components/DashboardRedirect";
 export { ROLE_DASHBOARDS, dashboardFor, homeFor, SHOP_HOME, rolesForDashboard, LOGIN_PATH, safeNextPath } from "./config/roleRoutes";

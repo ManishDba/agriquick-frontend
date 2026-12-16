@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  Button,
+import { BackLink, Button,
   EmptyState,
   ErrorBanner,
   FormSection,
@@ -14,8 +12,7 @@ import {
   SkeletonRows,
   TextAreaField,
   TextField,
-  useNotify,
-} from "@/components/ui";
+  useNotify, } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { OwnerSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
@@ -120,13 +117,7 @@ function ProductForm({ product }) {
 
   return (
     <form noValidate onSubmit={submit} className="space-y-6 pb-24">
-      <Link
-        href={isEdit ? productHref.details(product.id) : productHref.list}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-      >
-        <Icon name="arrowLeft" size={16} />
-        {t("products.form.back")}
-      </Link>
+      <BackLink href={isEdit ? productHref.details(product.id) : productHref.list}>{t("products.form.back")}</BackLink>
       <PageHeader title={isEdit ? t("products.form.editTitle") : t("products.form.createTitle")} description={product?.name} />
       <ErrorBanner error={rest} />
 

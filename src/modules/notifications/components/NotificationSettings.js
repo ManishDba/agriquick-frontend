@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ErrorBanner, Icon, PageHeader, SkeletonRows, useNotify } from "@/components/ui";
+import { BackLink, ErrorBanner, Icon, PageHeader, SkeletonRows, useNotify } from "@/components/ui";
 import { useAuth, dashboardFor } from "@/modules/auth";
 import { LanguageToggle, useI18n } from "@/i18n";
 import { usePreferences, useSavePreferences } from "../hooks/useNotifications";
@@ -32,12 +31,9 @@ export default function NotificationSettings() {
 
   if (hidden) return null;
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="space-y-5">
       <PageHeader title={t("notifications.settings.title")} description={t("notifications.settings.description")} />
-      <Link href={notificationsHref.center} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t("notifications.settings.back")}
-      </Link>
+      <BackLink href={notificationsHref.center}>{t("notifications.settings.back")}</BackLink>
 
       <section className="rounded-card border border-border bg-surface p-4 shadow-card sm:p-5">
         <h2 className="font-heading text-base font-bold">{t("notifications.settings.languageTitle")}</h2>
@@ -58,8 +54,8 @@ export default function NotificationSettings() {
             </div>
             <ul className="divide-y divide-border">
               {data.categories.map((cat) => (
-                <li key={cat.key} className="flex flex-col gap-3 p-4 sm:p-5 md:flex-row md:items-start md:gap-6">
-                  <div className="flex min-w-0 gap-3 md:w-56 md:shrink-0">
+                <li key={cat.key} className="flex flex-col gap-3 p-4 sm:p-5 lg:flex-row lg:items-center lg:gap-8">
+                  <div className="flex min-w-0 gap-3 lg:w-72 lg:shrink-0">
                     <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-tint text-primary">
                       <Icon name={CATEGORY_ICON[cat.key]} size={18} />
                     </span>
@@ -74,7 +70,7 @@ export default function NotificationSettings() {
                       )}
                     </div>
                   </div>
-                  <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
                     {Object.entries(cat.channels).map(([channel, on]) => {
                       const info = channelInfo[channel];
                       const off = !info?.available;

@@ -10,18 +10,23 @@ const TYPES = ["image/png", "image/jpeg", "image/webp"];
  * Image chunne ka button. Galat type/bada size browser mein hi pakda jaata hai
  * (backend phir bhi jaanchta hai: middlewares/upload.js).
  *   <ImagePicker onSelect={(file) => upload.mutate(file)} loading={upload.isPending}>Upload</ImagePicker>
+ *   multiple: onSelect(files[]) - sirf sahi files (galat wali par ek message)
  */
-export default function ImagePicker({ onSelect, maxMb = 2, children, ...buttonProps }) {
+export default function ImagePicker({ onSelect, maxMb = 2, multiple = false, children, ...buttonProps }) {
   const inputRef = useRef(null);
   const notify = useNotify();
 
   const onChange = (e) => {
-    const file = e.target.files?.[0];
+    const files = [...(e.target.files || [])];
     e.target.value = ""; // wahi file dobara chunne par bhi chale
-    if (!file) return;
-    if (!TYPES.includes(file.type)) return notify.error({ code: "FILE_TYPE_INVALID" });
-    if (file.size > maxMb * 1024 * 1024) return notify.error({ code: "FILE_TOO_LARGE", params: { mb: maxMb } });
-    onSelect(file);
+    if (!files.length) return;
+    const wrongType = files.filter((f) => !TYPES.includes(f.type));
+    const tooBig = files.filter((f) => TYPES.includes(f.type) && f.size > maxMb * 1024 * 1024);
+    if (wrongType.length) notify.error({ code: "FILE_TYPE_INVALID" });
+    if (tooBig.length) notify.error({ code: "FILE_TOO_LARGE", params: { mb: maxMb } });
+    const ok = files.filter((f) => !wrongType.includes(f) && !tooBig.includes(f));
+    if (!ok.length) return;
+    onSelect(multiple ? ok : ok[0]);
   };
 
   return (
@@ -30,6 +35,7 @@ export default function ImagePicker({ onSelect, maxMb = 2, children, ...buttonPr
         ref={inputRef}
         type="file"
         accept={TYPES.join(",")}
+        multiple={multiple}
         onChange={onChange}
         className="sr-only"
         tabIndex={-1}

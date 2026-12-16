@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, EmptyState, ErrorBanner, Icon, PageHeader, SelectField, SkeletonRows, TextAreaField, TextField, useNotify } from "@/components/ui";
+import { BackLink, Button, EmptyState, ErrorBanner, Icon, PageHeader, SelectField, SkeletonRows, TextAreaField, TextField, useNotify } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formatMoney, formErrors } from "@/lib/format";
-import { useConfirmDelivery, useMyProfile, useTracking } from "../hooks/useDeliveryQueries";
+import { useConfirmDelivery, useMyProfile, useResendOtp, useTracking } from "../hooks/useDeliveryQueries";
 import { MAX_PROOF_PHOTOS, ON_THE_WAY_STATUSES, RECEIVER_RELATIONS } from "../config/deliveryOptions";
 import { deliveryHref } from "../config/navigation";
 import { compressImage } from "../utils/image";
@@ -113,6 +113,7 @@ export default function ConfirmDeliveryPage() {
   const query = useTracking(orderId);
   const me = useMyProfile();
   const confirm = useConfirmDelivery();
+  const resend = useResendOtp();
   const signatureRef = useRef(null);
   const [form, setForm] = useState(null); // tracking aane par bhara
   const [photos, setPhotos] = useState([]);
@@ -192,10 +193,7 @@ export default function ConfirmDeliveryPage() {
         title={t("delivery.proof.pageTitle", { number: order.orderNumber })}
         description={t("delivery.proof.pageDescription")}
         actions={
-          <Link href={back} className="inline-flex min-h-10 items-center gap-1.5 rounded-theme border border-border bg-surface px-3 text-sm font-semibold hover:bg-surface-muted">
-            <Icon name="arrowLeft" size={16} />
-            {t("delivery.proof.backToDelivery")}
-          </Link>
+          <BackLink href={back}>{t("delivery.proof.backToDelivery")}</BackLink>
         }
       />
       <form onSubmit={submit} noValidate className="mx-auto max-w-2xl space-y-6">
@@ -220,6 +218,23 @@ export default function ConfirmDeliveryPage() {
             className="max-w-48 font-mono text-2xl tracking-[0.4em]"
             error={fields.otp}
           />
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              variant="ghost"
+              icon="send"
+              loading={resend.isPending}
+              onClick={() =>
+                resend.mutate(delivery.assignmentId, {
+                  onSuccess: (res) => notify.success(res.via === "console" ? t("delivery.proof.otpResentDev") : t("delivery.proof.otpResent", { to: res.destination })),
+                  onError: notify.error,
+                })
+              }
+            >
+              {t("delivery.proof.otpResend")}
+            </Button>
+            <p className="text-xs text-muted">{t("delivery.proof.otpResendHint")}</p>
+          </div>
         </Section>
 
         <Section title={t("delivery.proof.receiverSection")}>

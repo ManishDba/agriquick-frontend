@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import {
-  Badge,
+import { BackLink, Badge,
   Button,
   DetailCard as Card,
   EmptyState,
@@ -15,8 +13,7 @@ import {
   SkeletonRows,
   StatusBadge,
   DetailItem as Item,
-  useNotify,
-} from "@/components/ui";
+  useNotify, } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { useI18n } from "@/i18n";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -54,10 +51,7 @@ function SupplierDetails({ supplierId }) {
   const b = s.balance;
   return (
     <div className="space-y-6">
-      <Link href="/dashboard/suppliers" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t("suppliers.detail.back")}
-      </Link>
+      <BackLink href="/dashboard/suppliers">{t("suppliers.detail.back")}</BackLink>
 
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">

@@ -154,7 +154,76 @@ export default function OrdersManager() {
             }
           />
         ) : (
-          <ul aria-busy={orders.isFetching} className={`divide-y divide-border ${orders.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}>
+          <>
+          {/* Staff, badi screen: Stitch (order management) jaisi table */}
+          {!isCustomer && (
+            <div className={`hidden overflow-x-auto lg:block ${orders.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}>
+              <table aria-busy={orders.isFetching} className="w-full text-sm">
+                <thead className="bg-surface-muted text-left text-xs font-semibold text-muted">
+                  <tr>
+                    <th className="px-4 py-3">{t("orders.table.order")}</th>
+                    <th className="px-4 py-3">{t("orders.table.customer")}</th>
+                    <th className="px-4 py-3">{t("orders.table.products")}</th>
+                    <th className="px-4 py-3 text-right">{t("orders.table.amount")}</th>
+                    <th className="px-4 py-3">{t("orders.table.payment")}</th>
+                    <th className="px-4 py-3">{t("orders.table.status")}</th>
+                    <th className="px-4 py-3 text-right">{t("orders.table.action")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {list.map((o) => {
+                    const more = o.itemCount - o.items.length;
+                    return (
+                      <tr key={o.id} className="align-top transition-colors hover:bg-surface-muted/40">
+                        <td className="whitespace-nowrap px-4 py-3">
+                          <Link href={orderHref.details(o.id)} className="font-mono font-semibold text-primary hover:underline">
+                            #{o.orderNumber}
+                          </Link>
+                          <p className="text-xs text-muted">{formatDate(o.createdAt, locale, true)}</p>
+                        </td>
+                        <td className="px-4 py-3">
+                          <p className="font-medium">{o.contactName}</p>
+                          <p className="font-mono text-xs text-muted">{o.contactPhone}</p>
+                          {isPlatform && o.shop && <p className="text-xs text-muted">{o.shop.name}</p>}
+                        </td>
+                        <td className="max-w-sm px-4 py-3">
+                          <p className="line-clamp-2">
+                            {o.items.map((i) => `${i.productName} ${i.variantName} × ${i.quantity}`).join(", ")}
+                            {more > 0 && <span className="text-muted"> {t("orders.moreItems", { count: more })}</span>}
+                          </p>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-semibold tabular-nums">{formatMoney(o.grandTotal, locale)}</td>
+                        <td className="px-4 py-3">
+                          <Badge tone={PAYMENT_TONE[o.paymentStatus]}>
+                            {t(`orders.paymentMethod.short.${o.paymentMethod}`)} · {t(`orders.paymentStatus.${o.paymentStatus}`)}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex flex-col items-start gap-1">
+                            <Badge tone={STATUS_TONE[o.status]}>{t(statusKey(o.status, o.fulfillment))}</Badge>
+                            <span className="inline-flex items-center gap-1 text-xs text-muted">
+                              <Icon name={o.fulfillment === "pickup" ? "store" : "truck"} size={12} />
+                              {t(`orders.fulfillment.${o.fulfillment}`)}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <Link
+                            href={orderHref.details(o.id)}
+                            className="inline-flex items-center gap-1.5 rounded-theme border border-border px-2.5 py-1.5 text-xs font-semibold hover:bg-surface-muted"
+                          >
+                            <Icon name="eye" size={14} />
+                            {t("orders.table.open")}
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <ul aria-busy={orders.isFetching} className={`divide-y divide-border ${isCustomer ? "" : "lg:hidden"} ${orders.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}>
             {list.map((o) => {
               const preview = o.items.map((i) => `${i.productName} ${i.variantName} × ${i.quantity}`).join(", ");
               const more = o.itemCount - o.items.length;
@@ -194,6 +263,7 @@ export default function OrdersManager() {
               );
             })}
           </ul>
+          </>
         )}
         <Pagination pagination={orders.data?.pagination} onPageChange={setPage} disabled={orders.isPlaceholderData} />
       </section>

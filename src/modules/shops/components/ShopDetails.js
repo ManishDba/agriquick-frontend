@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Badge, Button, ConfirmDialog, DetailCard as Card, DetailItem, Dialog, ErrorBanner, Icon, SelectField, SkeletonRows, TextAreaField, TextField, useNotify } from "@/components/ui";
+import { BackLink, Badge, Button, ConfirmDialog, DetailCard as Card, DetailItem, Dialog, ErrorBanner, Icon, SelectField, SkeletonRows, TextAreaField, TextField, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { UserFormDialog } from "@/modules/access";
 import { isFeatureEnabled } from "@/config/features";
@@ -50,10 +50,7 @@ export default function ShopDetails({ shopId, showBack = false }) {
   return (
     <div className="space-y-6">
       {showBack && (
-        <Link href="/dashboard/shops" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-          <Icon name="arrowLeft" size={16} />
-          {t("shops.detail.back")}
-        </Link>
+        <BackLink href="/dashboard/shops">{t("shops.detail.back")}</BackLink>
       )}
 
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

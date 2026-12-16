@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Badge, Button, ConfirmDialog, ErrorBanner, Icon, PageHeader, SelectField, SkeletonRows, TextField, controlClass, useNotify } from "@/components/ui";
+import { BackLink, Badge, Button, ConfirmDialog, ErrorBanner, Icon, PageHeader, SelectField, SkeletonRows, TextField, controlClass, useNotify } from "@/components/ui";
 import { useShops } from "@/modules/shops";
 import { useI18n } from "@/i18n";
 import { formErrors } from "@/lib/format";
@@ -27,10 +26,7 @@ export default function OtpSettingsPage() {
 
   return (
     <div className="space-y-5">
-      <Link href={adminHref.panel} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t("admin.title")}
-      </Link>
+      <BackLink href={adminHref.panel}>{t("admin.title")}</BackLink>
       <PageHeader title={t("admin.otp.title")} description={t("admin.otp.description")} />
 
       <section className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card sm:flex-row sm:items-end sm:justify-between sm:p-5">

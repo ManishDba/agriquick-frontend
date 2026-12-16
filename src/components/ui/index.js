@@ -6,6 +6,7 @@ export { default as Dialog } from "./Dialog";
 export { default as ConfirmDialog } from "./ConfirmDialog";
 export { default as Pagination } from "./Pagination";
 export { default as PageHeader } from "./PageHeader";
+export { default as BackLink } from "./BackLink";
 export { Field, TextField, TextAreaField, SelectField, controlClass } from "./Field";
 export { ErrorBanner, EmptyState, SkeletonRows } from "./States";
 export { useNotify } from "./Toast";

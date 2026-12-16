@@ -1,9 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import {
-  Button,
+import { BackLink, Button,
   ConfirmDialog,
   ErrorBanner,
   Icon,
@@ -13,8 +11,7 @@ import {
   SelectField,
   SkeletonRows,
   TextField,
-  useNotify,
-} from "@/components/ui";
+  useNotify, } from "@/components/ui";
 import { LogoUploader } from "@/modules/shops";
 import { useI18n } from "@/i18n";
 import { formErrors } from "@/lib/format";
@@ -467,12 +464,6 @@ function Section({ icon, title, hint, children }) {
 export function BackToShop({ shopId }) {
   const { t } = useI18n();
   return (
-    <Link
-      href={`/dashboard/shops/details?id=${shopId}`}
-      className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
-    >
-      <Icon name="arrowLeft" size={16} />
-      {t("themeSettings.backToShop")}
-    </Link>
+    <BackLink href={`/dashboard/shops/details?id=${shopId}`}>{t("themeSettings.backToShop")}</BackLink>
   );
 }

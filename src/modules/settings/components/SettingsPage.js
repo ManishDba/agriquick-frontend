@@ -2,19 +2,19 @@
 
 import Link from "next/link";
 import { Icon, PageHeader } from "@/components/ui";
-import { AccountDetails, useAuth } from "@/modules/auth";
-import { LanguageToggle, useI18n } from "@/i18n";
+import { useAuth } from "@/modules/auth";
+import { useI18n } from "@/i18n";
 import { canSee } from "@/config/navigation";
 import { settingsGroups, settingsItemId } from "@/config/settings";
 
-// Settings: ek jagah se sab (pehle sidebar mein alag-alag the): mera account + permissions, bhasha,
-// notification pasand, users / roles / permissions, shop, theme, notification templates / message log.
+// Settings: ek jagah se sab (pehle sidebar mein alag-alag the): profile, notification pasand, users / roles / permissions, shop, theme, notification templates / message log.
 // Har card tabhi jab permission + feature ho (sidebar wala hi niyam: canSee).
+// Email / role / shop aur bhasha yahan nahi: upar profile menu aur profile page par pehle se hain.
 export default function SettingsPage() {
   const { t } = useI18n();
-  const { user, can, saveLanguage } = useAuth();
+  const { user, can } = useAuth();
   const scope = user?.role?.scope;
-  const groups = settingsGroups.map((g) => ({ ...g, items: g.items.filter((i) => canSee(i, can, scope, user?.role?.key)) })).filter((g) => g.items.length || g.key === "account");
+  const groups = settingsGroups.map((g) => ({ ...g, items: g.items.filter((i) => canSee(i, can, scope, user?.role?.key)) })).filter((g) => g.items.length);
 
   return (
     <div className="space-y-8">
@@ -28,18 +28,6 @@ export default function SettingsPage() {
             </h2>
             <p className="text-sm text-muted">{t(`settings.group.${g.key}.hint`)}</p>
           </div>
-          {g.key === "account" && (
-            <>
-              <AccountDetails />
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface p-4 shadow-card">
-                <span>
-                  <span className="block font-semibold">{t("common.language")}</span>
-                  <span className="text-sm text-muted">{t("settings.languageHint")}</span>
-                </span>
-                <LanguageToggle onChange={saveLanguage} />
-              </div>
-            </>
-          )}
           {g.items.length > 0 && (
             <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {g.items.map((i) => {

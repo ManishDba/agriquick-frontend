@@ -18,6 +18,8 @@ export const updateProduct = (id, data) => api.patch(`/products/${id}`, data);
 export const setProductStatus = (id, status) => api.patch(`/products/${id}/status`, { status });
 export const setShopPrice = (id, variantId, data) => api.put(`/products/${id}/variants/${variantId}/shop-price`, data);
 export const clearShopPrice = (id, variantId) => api.delete(`/products/${id}/variants/${variantId}/shop-price`);
-export const addProductImage = (id, file) => api.upload(`/products/${id}/images`, { image: file });
+// meta: { altText, source, license } (khaali chhodo to backend: product ka naam / kisne daali)
+export const addProductImage = (id, file, meta = {}) => api.upload(`/products/${id}/images`, { ...meta, image: file });
+export const updateImageMeta = (id, imageId, meta) => api.patch(`/products/${id}/images/${imageId}`, meta);
 export const removeProductImage = (id, imageId) => api.delete(`/products/${id}/images/${imageId}`);
 export const makePrimaryImage = (id, imageId) => api.patch(`/products/${id}/images/${imageId}/primary`, {});

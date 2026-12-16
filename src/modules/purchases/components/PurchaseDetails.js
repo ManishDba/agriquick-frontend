@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Badge, Button, DetailCard, DetailItem, EmptyState, ErrorBanner, Icon, SkeletonRows, useNotify } from "@/components/ui";
+import { BackLink, Badge, Button, DetailCard, DetailItem, EmptyState, ErrorBanner, Icon, SkeletonRows, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { useI18n } from "@/i18n";
 import { formatDate, formatMoney, formatQty } from "@/lib/format";
@@ -38,10 +38,7 @@ function PurchaseDetails({ purchaseId }) {
 
   return (
     <div className="space-y-6">
-      <Link href={purchaseHref.list} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t("purchases.title")}
-      </Link>
+      <BackLink href={purchaseHref.list}>{t("purchases.title")}</BackLink>
 
       <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>

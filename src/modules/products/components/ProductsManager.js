@@ -61,6 +61,16 @@ export default function ProductsManager() {
     limit: PAGE_SIZE,
   });
   const list = products.data?.products || [];
+  const priceText = (p) =>
+    p.priceRange ? (
+      p.priceRange.min === p.priceRange.max ? (
+        formatMoney(p.priceRange.min, locale)
+      ) : (
+        `${formatMoney(p.priceRange.min, locale)} - ${formatMoney(p.priceRange.max, locale)}`
+      )
+    ) : (
+      <span className="font-sans text-xs font-normal text-muted">{t("products.noPrice")}</span>
+    );
   const hasFilters = Boolean(search || Object.entries(filters).some(([k, v]) => (k === "scope" ? v !== "all" : v)));
 
   const setFilter = (key) => (value) => {
@@ -96,15 +106,26 @@ export default function ProductsManager() {
         title={t("products.title")}
         description={isPlatform ? t("products.platformDescription") : t("products.shopDescription")}
         actions={
-          can("product.create") && (
-            <Link
-              href={productHref.create}
-              className="inline-flex items-center gap-2 rounded-theme bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
-            >
-              <Icon name="plus" />
-              {t("products.add")}
-            </Link>
-          )
+          <>
+            {can("product.update") && (
+              <Link
+                href={productHref.photos}
+                className="inline-flex items-center gap-2 rounded-theme border border-border px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-surface-muted"
+              >
+                <Icon name="imagePlus" />
+                <span className="hidden sm:inline">{t("products.photos.nav")}</span>
+              </Link>
+            )}
+            {can("product.create") && (
+              <Link
+                href={productHref.create}
+                className="inline-flex items-center gap-2 rounded-theme bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground"
+              >
+                <Icon name="plus" />
+                {t("products.add")}
+              </Link>
+            )}
+          </>
         }
       />
 
@@ -177,7 +198,8 @@ export default function ProductsManager() {
             }
           />
         ) : (
-          <ul aria-busy={products.isFetching} className={`divide-y divide-border ${products.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}>
+          <>
+          <ul aria-busy={products.isFetching} className={`divide-y divide-border md:hidden ${products.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}>
             {list.map((p) => (
               <li key={p.id} className="flex flex-col gap-3 px-4 py-3 transition-colors hover:bg-surface-muted/40 md:flex-row md:items-center">
                 <Link href={productHref.details(p.id)} className="flex min-w-0 flex-1 items-center gap-3">
@@ -198,37 +220,89 @@ export default function ProductsManager() {
                   {p.gstRate === null && <Badge tone="warning">{t("products.gstNotSet")}</Badge>}
                 </div>
                 <div className="pl-[60px] font-mono text-sm font-semibold tabular-nums md:w-48 md:pl-0 md:text-right">
-                  {p.priceRange
-                    ? p.priceRange.min === p.priceRange.max
-                      ? formatMoney(p.priceRange.min, locale)
-                      : `${formatMoney(p.priceRange.min, locale)} - ${formatMoney(p.priceRange.max, locale)}`
-                    : <span className="font-sans text-xs font-normal text-muted">{t("products.noPrice")}</span>}
+                  {priceText(p)}
                 </div>
-                <div className="flex gap-1 pl-[60px] md:pl-0">
-                  <Link
-                    href={productHref.details(p.id)}
-                    className="inline-flex items-center gap-1.5 rounded-theme px-2.5 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-muted hover:text-text"
-                  >
-                    <Icon name="eye" size={14} />
-                    {t("products.view")}
-                  </Link>
-                  {p.canEdit && can("product.update") && (
-                    <Link
-                      href={productHref.edit(p.id)}
-                      className="inline-flex items-center gap-1.5 rounded-theme px-2.5 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-muted hover:text-text"
-                    >
-                      <Icon name="edit" size={14} />
-                      {t("products.edit")}
-                    </Link>
-                  )}
+                <div className="flex gap-1 pl-[60px]">
+                  <RowActions p={p} canUpdate={can("product.update")} />
                 </div>
               </li>
             ))}
           </ul>
-        )}
+
+          <div className={`hidden overflow-x-auto md:block ${products.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}>
+            <table aria-busy={products.isFetching} className="w-full text-sm">
+              <thead className="bg-surface-muted text-left text-xs font-semibold text-muted">
+                <tr>
+                  <th className="px-4 py-3">{t("products.table.product")}</th>
+                  <th className="px-4 py-3">{t("products.table.brand")}</th>
+                  <th className="px-4 py-3">{t("products.table.category")}</th>
+                  <th className="px-4 py-3">{t("products.table.packs")}</th>
+                  <th className="px-4 py-3 text-right">{t("products.table.price")}</th>
+                  <th className="px-4 py-3">{t("products.table.status")}</th>
+                  <th className="px-4 py-3 text-right">{t("products.table.actions")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {list.map((p) => (
+                  <tr key={p.id} className="transition-colors hover:bg-surface-muted/40">
+                    <td className="px-4 py-3">
+                      <Link href={productHref.details(p.id)} className="flex min-w-0 items-center gap-3">
+                        <Thumb url={p.images[0]?.url} icon="package" size={44} fit="contain" />
+                        <span className="min-w-0">
+                          <span className="block max-w-64 truncate font-semibold">{p.name}</span>
+                          <OwnerBadge record={p} />
+                        </span>
+                      </Link>
+                    </td>
+                    <td className="px-4 py-3">{p.brand?.name || "-"}</td>
+                    <td className="px-4 py-3">{p.category?.name || "-"}</td>
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs">
+                      {p.variants.slice(0, 2).map((v) => v.name || `${v.packSize} ${p.unit}`).join(", ")}
+                      {p.variants.length > 2 && <span className="text-muted"> +{p.variants.length - 2}</span>}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-semibold tabular-nums">{priceText(p)}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        <StatusBadge status={p.status} />
+                        {p.isGlobal && p.inShop === true && <Badge tone="success">{t("products.inShop")}</Badge>}
+                        {p.isGlobal && p.inShop === false && <Badge tone="neutral">{t("products.notInShop")}</Badge>}
+                        {p.gstRate === null && <Badge tone="warning">{t("products.gstNotSet")}</Badge>}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-1">
+                        <RowActions p={p} canUpdate={can("product.update")} />
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          </>        )}
 
         <Pagination pagination={products.data?.pagination} onPageChange={setPage} disabled={products.isPlaceholderData} />
       </section>
     </div>
+  );
+}
+
+/** Dekho / badlo (list aur table dono mein) */
+function RowActions({ p, canUpdate }) {
+  const { t } = useI18n();
+  const cls = "inline-flex items-center gap-1.5 rounded-theme border border-border px-2.5 py-1.5 text-xs font-semibold transition-colors hover:bg-surface-muted";
+  return (
+    <>
+      <Link href={productHref.details(p.id)} className={cls}>
+        <Icon name="eye" size={14} />
+        {t("products.view")}
+      </Link>
+      {p.canEdit && canUpdate && (
+        <Link href={productHref.edit(p.id)} className={cls}>
+          <Icon name="edit" size={14} />
+          {t("products.edit")}
+        </Link>
+      )}
+    </>
   );
 }

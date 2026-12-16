@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Badge, EmptyState, ErrorBanner, Icon, SkeletonRows } from "@/components/ui";
+import { BackLink, Badge, EmptyState, ErrorBanner, SkeletonRows } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { orderHref } from "@/modules/orders/config/navigation";
 import { useI18n } from "@/i18n";
@@ -32,10 +32,7 @@ function InvoiceDetails({ invoiceId }) {
   const isCustomer = me.role.scope === "self";
   return (
     <div className="space-y-6">
-      <Link href={invoiceHref.list} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t(isCustomer ? "invoices.titleMine" : "invoices.title")}
-      </Link>
+      <BackLink href={invoiceHref.list}>{t(isCustomer ? "invoices.titleMine" : "invoices.title")}</BackLink>
 
       <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>

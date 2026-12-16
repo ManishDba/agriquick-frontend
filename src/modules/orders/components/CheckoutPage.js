@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, EmptyState, ErrorBanner, Icon, PageHeader, SegmentedControl, SkeletonRows, TextAreaField, Thumb, useNotify } from "@/components/ui";
+import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, SegmentedControl, SkeletonRows, TextAreaField, Thumb, useNotify } from "@/components/ui";
 import { useCart, useShoppingShop, cartHref } from "@/modules/cart";
 import { useI18n } from "@/i18n";
 import { formErrors, formatMoney } from "@/lib/format";
@@ -89,8 +89,11 @@ function CheckoutForm({ shopId, cart, info }) {
   const place = usePlaceOrder();
   const [requestId] = useState(newRequestId);
   const [fulfillment, setFulfillment] = useState("pickup");
-  const [delivery, setDelivery] = useState(() => toAddressForm(info.deliveryAddress));
-  const [billing, setBilling] = useState(() => toAddressForm(info.billingAddress));
+  const { user, saveProfile } = useAuth();
+  // Pehli baar: naam / mobile profile se pehle se bhare (badal sakte hain)
+  const withProfile = (a) => ({ ...a, name: a.name || user?.name || "", phone: a.phone || user?.phone || "" });
+  const [delivery, setDelivery] = useState(() => withProfile(toAddressForm(info.deliveryAddress)));
+  const [billing, setBilling] = useState(() => withProfile(toAddressForm(info.billingAddress)));
   const [sameAsDelivery, setSameAsDelivery] = useState(true);
   const [note, setNote] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("cod");
@@ -107,8 +110,11 @@ function CheckoutForm({ shopId, cart, info }) {
   const charge = isDelivery ? info.deliveryCharge : 0;
   const money = (v) => formatMoney(v, locale);
   const pickup = info.pickupAddress;
+  const showBilling = !isDelivery || !sameAsDelivery;
+  // Sections ke number (1, 2, 3...): jo dikh rahe hain unhi ke
+  const steps = {};
+  for (const key of ["how", ...(isDelivery ? ["delivery"] : []), ...(showBilling ? ["billing"] : []), "payment", "note"]) steps[key] = Object.keys(steps).length + 1;
 
-  const { user, saveProfile } = useAuth();
   const saveAddress = useSaveAddress();
   /** Pehla order: profile mein naam / mobile na ho to checkout wala bhar do; koi saved pata na ho to ye pata default */
   const rememberDetails = () => {
@@ -159,7 +165,7 @@ function CheckoutForm({ shopId, cart, info }) {
           </div>
         )}
 
-        <Section title={t("orders.checkout.howTitle")} description={t("orders.checkout.howHint")}>
+        <Section step={steps.how} title={t("orders.checkout.howTitle")} description={t("orders.checkout.howHint")}>
           <SegmentedControl
             label={t("orders.checkout.howTitle")}
             value={fulfillment}
@@ -184,7 +190,7 @@ function CheckoutForm({ shopId, cart, info }) {
         </Section>
 
         {isDelivery && (
-          <Section title={t("orders.checkout.deliveryTitle")} description={t("orders.checkout.deliveryHint")}>
+          <Section step={steps.delivery} title={t("orders.checkout.deliveryTitle")} description={t("orders.checkout.deliveryHint")}>
             <SavedAddressPicker addresses={info.addresses || []} onPick={(a) => setDelivery(toAddressForm(a))} />
             <AddressFields value={delivery} onChange={setDelivery} errors={fields} prefix="deliveryAddress" />
             <label className="mt-4 flex items-center gap-2 text-sm font-semibold">
@@ -194,15 +200,15 @@ function CheckoutForm({ shopId, cart, info }) {
           </Section>
         )}
 
-        {(!isDelivery || !sameAsDelivery) && (
-          <Section title={t("orders.checkout.billingTitle")} description={t("orders.checkout.billingHint")}>
+        {showBilling && (
+          <Section step={steps.billing} title={t("orders.checkout.billingTitle")} description={t("orders.checkout.billingHint")}>
             <SavedAddressPicker addresses={info.addresses || []} onPick={(a) => setBilling(toAddressForm(a))} />
             <AddressFields value={billing} onChange={setBilling} errors={fields} prefix="billingAddress" />
           </Section>
         )}
 
-        <Section title={t("orders.checkout.paymentTitle")} description={t("orders.checkout.paymentHint")}>
-          <div role="radiogroup" aria-label={t("orders.checkout.paymentTitle")} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Section step={steps.payment} title={t("orders.checkout.paymentTitle")} description={t("orders.checkout.paymentHint")}>
+          <div role="radiogroup" aria-label={t("orders.checkout.paymentTitle")} className="flex flex-col gap-3">
             {methods.map((m) => {
               const active = chosenMethod === m;
               return (
@@ -212,13 +218,22 @@ function CheckoutForm({ shopId, cart, info }) {
                   role="radio"
                   aria-checked={active}
                   onClick={() => setPaymentMethod(m)}
-                  className={`flex items-start gap-3 rounded-theme border-2 bg-surface p-4 text-left transition-colors ${active ? "border-primary" : "border-border hover:border-primary/50"}`}
+                  className={`flex items-center gap-4 rounded-theme border bg-surface p-4 text-left transition-colors ${active ? "border-2 border-primary bg-surface-tint/40" : "border-border hover:border-primary/50"}`}
                 >
-                  <Icon name={m === "online" ? "globe" : "wallet"} className="mt-0.5 text-primary" />
-                  <span>
-                    <span className="block font-semibold">{t(`orders.paymentMethod.${m}.${fulfillment}`)}</span>
-                    <span className="block text-sm text-muted">{t(`orders.paymentMethod.${m === "online" ? "onlineHint" : "codHint"}.${fulfillment}`)}</span>
+                  <span
+                    aria-hidden
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${active ? "border-primary" : "border-muted"}`}
+                  >
+                    {active && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
                   </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2 font-semibold">
+                      {t(`orders.paymentMethod.${m}.${fulfillment}`)}
+                      <Badge tone={m === "online" ? "success" : "warning"}>{t(`orders.checkout.methodBadge.${m}.${fulfillment}`)}</Badge>
+                    </span>
+                    <span className="mt-0.5 block text-sm text-muted">{t(`orders.paymentMethod.${m === "online" ? "onlineHint" : "codHint"}.${fulfillment}`)}</span>
+                  </span>
+                  <Icon name={m === "online" ? "smartphone" : "wallet"} size={22} className="shrink-0 text-primary" />
                 </button>
               );
             })}
@@ -233,7 +248,7 @@ function CheckoutForm({ shopId, cart, info }) {
           )}
         </Section>
 
-        <Section title={t("orders.checkout.noteTitle")}>
+        <Section step={steps.note} title={t("orders.checkout.noteTitle")}>
           <TextAreaField label={t("orders.checkout.noteLabel")} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} error={fields.note} />
         </Section>
       </div>
@@ -285,8 +300,8 @@ function CheckoutForm({ shopId, cart, info }) {
             </span>
           </p>
         )}
-        <Button type="submit" loading={place.isPending} disabled={!cart.ready} className="w-full py-3">
-          {t("orders.checkout.place", { amount: money(cart.summary.total + charge) })}
+        <Button type="submit" icon={chosenMethod === "online" ? "shieldCheck" : "badgeCheck"} loading={place.isPending} disabled={!cart.ready} className="w-full py-3">
+          {t(chosenMethod === "online" ? "orders.checkout.payOnline" : "orders.checkout.place", { amount: money(cart.summary.total + charge) })}
         </Button>
         <p className="text-center text-xs text-muted">{t("cart.summary.note")}</p>
       </aside>
@@ -295,10 +310,13 @@ function CheckoutForm({ shopId, cart, info }) {
 }
 
 /** Checkout ka ek hissa: card + heading + chhota parichay */
-function Section({ title, description, children }) {
+function Section({ step, title, description, children }) {
   return (
-    <section className="rounded-card border border-border bg-surface p-5 shadow-card">
-      <h2 className="font-heading text-lg font-semibold">{title}</h2>
+    <section className="rounded-card border border-border bg-surface p-5 shadow-card sm:p-6">
+      <h2 className="font-heading text-xl font-semibold">
+        {step && <span className="text-primary">{step}. </span>}
+        {title}
+      </h2>
       {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
       <div className="mt-4">{children}</div>
     </section>

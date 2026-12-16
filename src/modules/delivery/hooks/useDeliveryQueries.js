@@ -73,3 +73,4 @@ export const useProof = (orderId, { enabled = true } = {}) =>
   useQuery({ queryKey: ["delivery", "proof", orderId], queryFn: () => service.getProof(orderId), select: (d) => d.proof, enabled: enabled && orderId != null, retry: false });
 export const useConfirmDelivery = () => useDeliveryMutation(({ assignmentId, ...data }) => service.confirmDelivery(assignmentId, data), { touchesOrders: true });
 export const useRegenerateOtp = () => useDeliveryMutation((orderId) => service.regenerateOtp(orderId));
+export const useResendOtp = () => useDeliveryMutation((assignmentId) => service.resendOtpToCustomer(assignmentId));

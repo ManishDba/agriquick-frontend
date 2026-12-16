@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Badge, DetailCard, DetailItem, EmptyState, ErrorBanner, Icon, PageHeader, SkeletonRows } from "@/components/ui";
+import { BackLink, Badge, DetailCard, DetailItem, EmptyState, ErrorBanner, PageHeader, SkeletonRows } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { useAuditLog } from "../hooks/useAudit";
@@ -28,10 +27,7 @@ function Details({ id }) {
 
   return (
     <div className="space-y-5">
-      <Link href={auditHref.list} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t("audit.title")}
-      </Link>
+      <BackLink href={auditHref.list}>{t("audit.title")}</BackLink>
       {log.error && <ErrorBanner error={log.error} onRetry={() => log.refetch()} />}
       {log.isPending ? (
         <SkeletonRows rows={6} />

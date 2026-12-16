@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthProvider";
 import { useI18n } from "@/i18n";
 import PageHeader from "@/components/ui/PageHeader";
 
-// Dashboard ki heading (role ka naam + title). Email / role / shop / permissions: Settings > Mera account (AccountDetails).
+// Dashboard ki heading (role ka naam + title). Email / role / shop: upar profile menu.
 export default function AccountSummary({ titleKey, descriptionKey }) {
   const { user } = useAuth();
   const { t } = useI18n();

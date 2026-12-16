@@ -3,8 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import {
-  Button,
+import { BackLink, Button,
   ConfirmDialog,
   DetailCard,
   EmptyState,
@@ -15,8 +14,7 @@ import {
   SkeletonRows,
   TextAreaField,
   TextField,
-  useNotify,
-} from "@/components/ui";
+  useNotify, } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formatDate, formatMoney, formErrors } from "@/lib/format";
 import {
@@ -261,13 +259,7 @@ export default function ActiveDeliveryPage() {
         title={t("delivery.active.title", { number: order.orderNumber })}
         description={t("delivery.active.description")}
         actions={
-          <Link
-            href={deliveryHref.mine}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-theme border border-border bg-surface px-3 text-sm font-semibold hover:bg-surface-muted"
-          >
-            <Icon name="arrowLeft" size={16} />
-            {t("delivery.active.back")}
-          </Link>
+          <BackLink href={deliveryHref.mine}>{t("delivery.active.back")}</BackLink>
         }
       />
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, EmptyState, ErrorBanner, Icon, PageHeader, SelectField, SkeletonRows, TextField, useNotify } from "@/components/ui";
+import { BackLink, Button, EmptyState, ErrorBanner, PageHeader, SelectField, SkeletonRows, TextField, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
@@ -70,10 +70,7 @@ function PartnerForm({ partner }) {
   return (
     <div className="space-y-6">
       <PageHeader title={t(editing ? "delivery.form.editTitle" : "delivery.form.createTitle")} description={t("delivery.form.description")} />
-      <Link href={editing ? deliveryHref.details(partner.id) : deliveryHref.list} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t("delivery.form.back")}
-      </Link>
+      <BackLink href={editing ? deliveryHref.details(partner.id) : deliveryHref.list}>{t("delivery.form.back")}</BackLink>
       <form noValidate onSubmit={submit} className="space-y-6">
         <ErrorBanner error={rest} />
         <Section title={t("delivery.form.personal")} description={t("delivery.form.personalHint")}>

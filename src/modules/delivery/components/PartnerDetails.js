@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Badge, Button, ConfirmDialog, DetailCard, DetailItem, Dialog, EmptyState, ErrorBanner, Icon, ImagePicker, PageHeader, SelectField, SkeletonRows, TextAreaField, useNotify } from "@/components/ui";
+import { BackLink, Badge, Button, ConfirmDialog, DetailCard, DetailItem, Dialog, EmptyState, ErrorBanner, Icon, ImagePicker, PageHeader, SelectField, SkeletonRows, TextAreaField, useNotify } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formatDate, formErrors } from "@/lib/format";
 import { usePartner, useRemovePhoto, useSetAvailability, useSetPartnerStatus, useSetVerification, useUploadPhoto } from "../hooks/useDeliveryQueries";
@@ -46,10 +46,7 @@ function PartnerDetails({ partnerId }) {
           </Link>
         }
       />
-      <Link href={deliveryHref.list} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t("delivery.title")}
-      </Link>
+      <BackLink href={deliveryHref.list}>{t("delivery.title")}</BackLink>
 
       <section className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5 shadow-card md:flex-row md:items-center">
         <PartnerAvatar partner={p} size={84} />

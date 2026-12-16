@@ -41,13 +41,18 @@ function StaffShell({ user, isAuthenticated, can, children }) {
   // Header ki jagahein: page ka heading + page ke buttons (PageHeader yahan portal karta hai)
   const [titleEl, setTitleEl] = useState(null);
   const [actionsEl, setActionsEl] = useState(null);
-  const slots = useMemo(() => ({ titleEl, actionsEl }), [titleEl, actionsEl]);
+  const [pageBack, setBack] = useState(null); // page ka BackLink: { href, label }
+  const slots = useMemo(() => ({ titleEl, actionsEl, setBack }), [titleEl, actionsEl]);
 
   const extra = isAuthenticated ? getNavigation(can, user?.role?.scope, user?.role?.key) : [];
   const items = extra.length ? [{ href: dashboardFor(user), labelKey: "common.home", icon: "home", exact: true }, ...extra] : [];
   const hasNav = items.length > 0;
   const pathname = usePathname();
-  const back = hasNav ? backTarget(pathname, items, user?.role?.scope) : null;
+  const navBack = hasNav ? backTarget(pathname, items, user?.role?.scope) : null;
+  // Page ne apna wapas bataya to wahi (jaise edit form -> details), warna menu se
+  const back = pageBack?.label
+    ? { href: pageBack.href, label: pageBack.label, aria: pageBack.label }
+    : navBack && { href: pageBack?.href || navBack.href, label: t(navBack.labelKey), aria: t("common.backTo", { page: t(navBack.labelKey) }) };
 
   return (
     <div className="flex min-h-dvh flex-1">
@@ -92,11 +97,11 @@ function StaffShell({ user, isAuthenticated, can, children }) {
             {back && (
               <Link
                 href={back.href}
-                aria-label={t("common.backTo", { page: t(back.labelKey) })}
+                aria-label={back.aria}
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-theme border border-border px-2.5 py-1.5 text-sm font-semibold text-muted transition-colors hover:border-primary hover:text-primary"
               >
                 <Icon name="arrowLeft" size={16} />
-                <span className="hidden max-w-40 truncate sm:inline">{t(back.labelKey)}</span>
+                <span className="hidden max-w-48 truncate sm:inline">{back.label}</span>
               </Link>
             )}
             {/* Page ka heading + sub-heading (baayen) */}
@@ -122,7 +127,11 @@ function SidebarContent({ items, user, onNavigate }) {
   const stepped = user?.role?.scope === "shop";
   const groups = [...new Set(items.map((i) => i.group).filter((g) => g && g !== "admin"))];
   const stepNumber = (group) => groups.indexOf(group) + 1;
-  const isActive = (item) => (item.exact ? pathname === item.href : pathname.startsWith(item.href)) || Boolean(item.activePaths?.some((p) => pathname === p || pathname.startsWith(`${p}/`)));
+  // exceptPaths: in raston par ye item active nahi (wahan apna alag menu item hai)
+  const under = (p) => pathname === p || pathname.startsWith(`${p}/`);
+  const isActive = (item) =>
+    !item.exceptPaths?.some(under) &&
+    ((item.exact ? pathname === item.href : pathname.startsWith(item.href)) || Boolean(item.activePaths?.some(under)));
 
   return (
     <div className="flex w-full flex-col justify-between gap-6 overflow-y-auto p-4">

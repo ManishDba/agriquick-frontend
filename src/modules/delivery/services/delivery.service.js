@@ -49,3 +49,5 @@ export const confirmDelivery = (assignmentId, { photos = [], signature = null, .
 export const getProof = (orderId) => api.get(`/delivery/orders/${orderId}/proof`);
 export const proofFile = (orderId, fileId) => api.blob(`/delivery/orders/${orderId}/proof/files/${fileId}`);
 export const regenerateOtp = (orderId) => api.post(`/delivery/orders/${orderId}/delivery-otp`, {});
+/** Partner: wahi OTP customer ko dobara (SMS / WhatsApp / email). Code partner ko kabhi nahi milta. */
+export const resendOtpToCustomer = (assignmentId) => api.post(`/delivery/me/assignments/${assignmentId}/send-otp`, {});

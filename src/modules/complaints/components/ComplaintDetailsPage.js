@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, SkeletonRows, TextAreaField, controlClass, useNotify } from "@/components/ui";
+import { BackLink, Badge, Button, EmptyState, ErrorBanner, PageHeader, SkeletonRows, TextAreaField, controlClass, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { orderHref } from "@/modules/orders/config/navigation";
 import { useI18n } from "@/i18n";
@@ -41,10 +41,7 @@ function Details({ id }) {
 
   return (
     <div className="space-y-5">
-      <Link href={complaintsHref.list} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t(staff ? "complaints.title" : "complaints.titleMine")}
-      </Link>
+      <BackLink href={complaintsHref.list}>{t(staff ? "complaints.title" : "complaints.titleMine")}</BackLink>
       {complaint.error && <ErrorBanner error={complaint.error} onRetry={() => complaint.refetch()} />}
       {complaint.isPending ? (
         <SkeletonRows rows={6} />

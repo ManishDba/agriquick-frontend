@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, TextAreaField, TextField, useNotify } from "@/components/ui";
+import { BackLink, Badge, Button, EmptyState, ErrorBanner, PageHeader, Pagination, SkeletonRows, TextAreaField, TextField, useNotify } from "@/components/ui";
 import { ShopFilterSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
 import { formatDate, formErrors } from "@/lib/format";
@@ -35,10 +34,7 @@ export default function AnnouncementsPage() {
 
   return (
     <div className="space-y-5">
-      <Link href={adminHref.panel} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t("admin.title")}
-      </Link>
+      <BackLink href={adminHref.panel}>{t("admin.title")}</BackLink>
       <PageHeader title={t("admin.announce.title")} description={t("admin.announce.description")} />
       <form onSubmit={submit} className="grid gap-4 rounded-card border border-border bg-surface p-4 shadow-card sm:p-5 lg:grid-cols-2" noValidate>
         {rest && <div className="lg:col-span-2"><ErrorBanner error={rest} /></div>}

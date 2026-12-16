@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Badge, Button, DetailCard, EmptyState, ErrorBanner, Icon, SkeletonRows, Thumb } from "@/components/ui";
+import { BackLink, Badge, Button, DetailCard, EmptyState, ErrorBanner, Icon, SkeletonRows, Thumb } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { cartHref } from "@/modules/cart";
 import { useI18n } from "@/i18n";
@@ -44,25 +44,9 @@ function OrderDetails({ orderId, placed, autoPay }) {
 
   return (
     <div className="space-y-6">
-      <Link href={orderHref.list} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t(isCustomer ? "orders.titleMine" : "orders.title")}
-      </Link>
+      <BackLink href={orderHref.list}>{t(isCustomer ? "orders.titleMine" : "orders.title")}</BackLink>
 
-      {placed && order.status === "PENDING" && (
-        <section role="status" className="flex flex-col gap-3 rounded-card border border-border bg-success-container p-5 sm:flex-row sm:items-center">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-success text-surface">
-            <Icon name="badgeCheck" size={24} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="font-heading text-lg font-semibold">{t("orders.placed.title", { number: order.orderNumber })}</h2>
-            <p className="text-sm">{t(order.paymentMethod === "online" ? "orders.placed.online" : pickup ? "orders.placed.pickup" : "orders.placed.delivery", { amount: money(totals.grandTotal) })}</p>
-          </div>
-          <Link href={cartHref.catalog} className="text-sm font-semibold text-primary hover:underline">
-            {t("cart.continueShopping")}
-          </Link>
-        </section>
-      )}
+      {placed && order.status === "PENDING" && <PlacedHero order={order} money={money} />}
 
       <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
@@ -238,5 +222,74 @@ function AddressCard({ title, icon, address }) {
         <p>{[address.city, address.state, address.pincode].filter(Boolean).join(", ")}</p>
       </address>
     </DetailCard>
+  );
+}
+
+/** Order dete hi (Stitch: order confirmation): bada check, order ID, tareeka + haal, pickup ke nirdesh */
+function PlacedHero({ order, money }) {
+  const { t } = useI18n();
+  const pickup = order.fulfillment === "pickup";
+  const online = order.paymentMethod === "online";
+  const amount = money(order.totals.grandTotal);
+  const place = order.pickupAddress;
+  return (
+    <section role="status" className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+      <div className="flex flex-col items-center gap-3 rounded-card border border-border bg-surface px-5 py-8 text-center shadow-card lg:col-span-3">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-success-container text-success">
+          <Icon name="badgeCheck" size={34} />
+        </span>
+        <p className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">{t("orders.placed.orderId", { number: order.orderNumber })}</p>
+        <h2 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">{t(pickup ? "orders.placed.headPickup" : "orders.placed.headDelivery")}</h2>
+        <p className="max-w-xl text-sm text-muted sm:text-base">
+          {t(online ? "orders.placed.online" : pickup ? "orders.placed.pickup" : "orders.placed.delivery", { amount })}
+        </p>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Badge tone="success">{t("orders.placed.method", { method: t(`orders.paymentMethod.${order.paymentMethod}.${order.fulfillment}`) })}</Badge>
+          <Badge tone={PAYMENT_TONE[order.paymentStatus]}>{t("orders.placed.status", { status: t(`orders.paymentStatus.${order.paymentStatus}`) })}</Badge>
+        </div>
+        <div className="mt-2 flex flex-wrap justify-center gap-3">
+          <Link href={cartHref.catalog} className="inline-flex items-center gap-2 rounded-theme bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-secondary hover:text-secondary-foreground">
+            <Icon name="store" />
+            {t("cart.continueShopping")}
+          </Link>
+          <Link href={orderHref.list} className="inline-flex items-center gap-2 rounded-theme border border-border px-5 py-2.5 text-sm font-semibold hover:bg-surface-muted">
+            <Icon name="history" />
+            {t("orders.placed.viewOrders")}
+          </Link>
+        </div>
+      </div>
+      <div className="flex flex-col gap-3 rounded-card bg-surface-tint p-5 lg:col-span-2">
+        <h3 className="flex items-center gap-2 font-heading text-lg font-semibold">
+          <Icon name={pickup ? "store" : "truck"} className="text-primary" />
+          {t(pickup ? "orders.placed.pickupTitle" : "orders.placed.deliveryTitle")}
+        </h3>
+        <dl className="space-y-2 text-sm">
+          {pickup && place && (
+            <div>
+              <dt className="inline font-semibold">{t("orders.placed.shop")}: </dt>
+              <dd className="inline text-muted">{[place.name, place.address, place.city, place.pincode].filter(Boolean).join(", ")}</dd>
+            </div>
+          )}
+          {pickup && place?.phone && (
+            <div>
+              <dt className="inline font-semibold">{t("orders.placed.phone")}: </dt>
+              <dd className="inline font-mono text-muted">{place.phone}</dd>
+            </div>
+          )}
+          {!pickup && order.deliveryAddress && (
+            <div>
+              <dt className="inline font-semibold">{t("orders.placed.address")}: </dt>
+              <dd className="inline text-muted">{[order.deliveryAddress.address, order.deliveryAddress.city, order.deliveryAddress.pincode].filter(Boolean).join(", ")}</dd>
+            </div>
+          )}
+          <div>
+            <dt className="inline font-semibold">{t("orders.placed.carry")}: </dt>
+            <dd className="inline text-muted">
+              {t(online ? "orders.placed.carryOnline" : "orders.placed.carryCash", { number: order.orderNumber, amount })}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
   );
 }

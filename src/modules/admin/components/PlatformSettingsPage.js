@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Badge, Button, ErrorBanner, Icon, PageHeader, SegmentedControl, SkeletonRows, TextField, useNotify } from "@/components/ui";
+import { BackLink, Badge, Button, ErrorBanner, Icon, PageHeader, SegmentedControl, SkeletonRows, TextField, useNotify } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formErrors, formatMoney } from "@/lib/format";
 import { useGeneral, useModules, usePlans, useSaveGeneral, useSetModule } from "../api";
@@ -18,10 +17,7 @@ export default function PlatformSettingsPage() {
   const tab = ["general", "modules", "plans"].includes(wanted) ? wanted : "general";
   return (
     <div className="space-y-5">
-      <Link href={adminHref.panel} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t("admin.title")}
-      </Link>
+      <BackLink href={adminHref.panel}>{t("admin.title")}</BackLink>
       <PageHeader title={t("admin.platform.title")} description={t("admin.platform.description")} />
       <SegmentedControl
         label={t("admin.platform.title")}

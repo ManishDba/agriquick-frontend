@@ -3,11 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Badge, Button, EmptyState, ErrorBanner, Icon, Pagination, SkeletonRows, controlClass, useNotify } from "@/components/ui";
+import { BackLink, Badge, Button, EmptyState, ErrorBanner, Icon, Pagination, SkeletonRows, controlClass, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { orderHref } from "@/modules/orders/config/navigation";
 import { useI18n } from "@/i18n";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, initials } from "@/lib/format";
 import { useKhataAccount, useKhataEntries, useKhataStatement } from "../hooks/useKhataQueries";
 import { khataHref } from "../config/navigation";
 import { AccountFormDialog, EntryDialog, ReverseDialog } from "./KhataDialogs";
@@ -37,69 +37,77 @@ function AccountLedger({ accountId }) {
 
   return (
     <div className="space-y-6">
-      <Link href={khataHref.list} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t(isCustomer ? "khata.titleMine" : "khata.title")}
-      </Link>
+      <BackLink href={khataHref.list}>{t(isCustomer ? "khata.titleMine" : "khata.title")}</BackLink>
 
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0">
-          <h1 className="flex flex-wrap items-center gap-2 font-heading text-2xl font-bold tracking-tight sm:text-3xl">
-            {account.name}
-            <BalanceBadge balance={b} />
-            {account.status === "inactive" && <Badge>{t("khata.closed")}</Badge>}
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            {[account.phone, account.village, account.address].filter(Boolean).join(" · ")}
-            {isCustomer && account.shop?.name && ` · ${account.shop.name}`}
-          </p>
-          <p className="mt-0.5 text-xs text-muted">
-            {t("khata.account.since", { date: formatDate(account.createdAt, locale) })} · {t("khata.account.creditDays", { days: account.creditDays })}
-            {account.customer && !isCustomer && (
-              <>
-                {" · "}
-                <span className="inline-flex items-center gap-1 text-primary">
-                  <Icon name="badgeCheck" size={12} />
-                  {t("khata.account.appCustomer")}
-                </span>
-              </>
-            )}
-          </p>
-        </div>
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <h1 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">{t(isCustomer ? "khata.account.myLedger" : "khata.account.ledgerTitle")}</h1>
         {manage && (
           <div className="flex flex-wrap gap-2">
-            <Button icon="wallet" onClick={() => setDialog({ type: "entry", kind: "payment" })}>
-              {t("khata.actions.payment")}
-            </Button>
             <Button variant="secondary" icon="plus" disabled={account.status !== "active"} onClick={() => setDialog({ type: "entry", kind: "udhar" })}>
               {t("khata.actions.udhar")}
+            </Button>
+            <Button icon="wallet" onClick={() => setDialog({ type: "entry", kind: "payment" })}>
+              {t("khata.actions.payment")}
             </Button>
             <Button variant="secondary" icon="edit" onClick={() => setDialog({ type: "entry", kind: "adjustment" })}>
               {t("khata.actions.adjustment")}
             </Button>
-            <Button variant="ghost" icon="settings" onClick={() => setDialog({ type: "edit" })}>
-              {t("khata.actions.edit")}
+            <Button variant="ghost" icon="settings" aria-label={t("khata.actions.edit")} onClick={() => setDialog({ type: "edit" })}>
+              <span className="hidden xl:inline">{t("khata.actions.edit")}</span>
             </Button>
           </div>
         )}
       </header>
 
-      <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Card label={t("khata.balance.totalUdhar")} value={money(b.totalDebit)} />
-        <Card label={t("khata.balance.totalPaid")} value={money(b.totalCredit)} sub={b.lastPaymentDate ? t("khata.list.lastPaid", { date: formatDate(b.lastPaymentDate, locale) }) : null} />
-        <Card
-          label={t(b.advance > 0 ? "khata.balance.advance" : "khata.balance.outstanding")}
-          value={money(b.advance > 0 ? b.advance : b.outstanding)}
-          tone={b.outstanding > 0 ? "text-danger" : "text-success"}
-          sub={b.nextDueDate ? t("khata.balance.nextDue", { date: formatDate(b.nextDueDate, locale) }) : null}
-        />
-        <Card
-          label={t("khata.balance.overdue")}
-          value={money(b.overdue)}
-          tone={b.overdue > 0 ? "text-danger" : ""}
-          sub={b.overdue > 0 ? t("khata.balance.overdueSince", { date: formatDate(b.overdueSince, locale), days: b.overdueDays }) : t("khata.balance.noOverdue")}
-        />
-      </dl>
+      {/* Stitch (khata ledger): baayen customer, daayen hisaab */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <section className="rounded-card border border-border bg-surface p-5 shadow-card lg:col-span-5">
+          <div className="flex items-center gap-4">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-xl font-bold text-primary-foreground">
+              {initials(account.name)}
+            </span>
+            <div className="min-w-0">
+              <p className="flex flex-wrap items-center gap-2 font-heading text-xl font-semibold">
+                <span className="truncate">{account.name}</span>
+                <BalanceBadge balance={b} />
+                {account.status === "inactive" && <Badge>{t("khata.closed")}</Badge>}
+              </p>
+              {account.phone && <p className="font-mono text-sm text-muted">{account.phone}</p>}
+            </div>
+          </div>
+          <dl className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
+            {account.village && <Fact label={t("khata.account.village")} value={account.village} />}
+            {account.address && <Fact label={t("khata.account.address")} value={account.address} />}
+            {isCustomer && account.shop?.name && <Fact label={t("khata.account.shop")} value={account.shop.name} />}
+            <Fact label={t("khata.account.customerSince")} value={formatDate(account.createdAt, locale)} />
+            <Fact label={t("khata.account.creditDaysLabel")} value={t("khata.account.creditDays", { days: account.creditDays })} />
+          </dl>
+          {account.customer && !isCustomer && (
+            <p className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+              <Icon name="badgeCheck" size={14} />
+              {t("khata.account.appCustomer")}
+            </p>
+          )}
+        </section>
+
+        <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+          <Card label={t("khata.balance.totalUdhar")} value={money(b.totalDebit)} />
+          <Card label={t("khata.balance.totalPaid")} value={money(b.totalCredit)} tone="text-success" sub={b.lastPaymentDate ? t("khata.list.lastPaid", { date: formatDate(b.lastPaymentDate, locale) }) : null} />
+          <Card
+            label={t(b.advance > 0 ? "khata.balance.advance" : "khata.balance.outstanding")}
+            value={money(b.advance > 0 ? b.advance : b.outstanding)}
+            tone={b.outstanding > 0 ? "text-danger" : "text-success"}
+            highlight={b.outstanding > 0}
+            sub={b.nextDueDate ? t("khata.balance.nextDue", { date: formatDate(b.nextDueDate, locale) }) : null}
+          />
+          <Card
+            label={t("khata.balance.overdue")}
+            value={money(b.overdue)}
+            tone={b.overdue > 0 ? "text-danger" : ""}
+            sub={b.overdue > 0 ? t("khata.balance.overdueSince", { date: formatDate(b.overdueSince, locale), days: b.overdueDays }) : t("khata.balance.noOverdue")}
+          />
+        </dl>
+      </div>
 
       <Ledger account={account} manage={manage} onReverse={(entry) => setDialog({ type: "reverse", entry })} />
 
@@ -110,11 +118,20 @@ function AccountLedger({ accountId }) {
   );
 }
 
-function Card({ label, value, sub, tone = "" }) {
+function Fact({ label, value }) {
   return (
-    <div className="rounded-card border border-border bg-surface p-4 shadow-card">
+    <div>
+      <dt className="inline font-semibold">{label}: </dt>
+      <dd className="inline text-muted">{value}</dd>
+    </div>
+  );
+}
+
+function Card({ label, value, sub, tone = "", highlight = false }) {
+  return (
+    <div className={`flex flex-col justify-between gap-3 rounded-card border p-5 shadow-card ${highlight ? "border-accent/60 bg-accent/15" : "border-border bg-surface"}`}>
       <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</dt>
-      <dd className={`mt-1 font-heading text-xl font-bold tabular-nums ${tone}`}>{value}</dd>
+      <dd className={`font-heading text-2xl font-bold tabular-nums ${tone}`}>{value}</dd>
       {sub && <dd className="text-xs text-muted">{sub}</dd>}
     </div>
   );
@@ -209,6 +226,7 @@ function Ledger({ account, manage, onReverse }) {
                 <tr>
                   <th className="px-3 py-2 text-left">{t("khata.ledger.date")}</th>
                   <th className="px-3 py-2 text-left">{t("khata.ledger.description")}</th>
+                  <th className="px-3 py-2 text-left">{t("khata.ledger.type")}</th>
                   <th className="px-3 py-2 text-left">{t("khata.ledger.due")}</th>
                   <th className="px-3 py-2 text-right">{t("khata.ledger.debit")}</th>
                   <th className="px-3 py-2 text-right">{t("khata.ledger.credit")}</th>
@@ -222,6 +240,9 @@ function Ledger({ account, manage, onReverse }) {
                     <td className="whitespace-nowrap px-3 py-2">{formatDate(e.entryDate, locale)}</td>
                     <td className="px-3 py-2">
                       <EntryText entry={e} />
+                    </td>
+                    <td className="px-3 py-2">
+                      <Badge tone={e.type === "debit" ? "warning" : "success"}>{t(`khata.ledger.typeBadge.${e.type}`)}</Badge>
                     </td>
                     <td className="whitespace-nowrap px-3 py-2 text-xs text-muted">{e.dueDate ? formatDate(e.dueDate, locale) : ""}</td>
                     <td className="px-3 py-2 text-right font-mono tabular-nums text-danger">{e.type === "debit" ? money(e.amount) : ""}</td>

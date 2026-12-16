@@ -7,7 +7,7 @@ const settingsMessages = {
       description: "Your account, users, shop, theme and notifications in one place",
       languageHint: "App, messages and emails in this language",
       group: {
-        account: { title: "My account", hint: "Your details, role and what you are allowed to do" },
+        account: { title: "My account", hint: "Your profile and notifications" },
         access: { title: "Users & access", hint: "Who can log in and what each role can do" },
         shop: { title: "Shop", hint: "Shop details, address and logo" },
         appearance: { title: "Appearance", hint: "Colours, logo and banners" },
@@ -37,7 +37,7 @@ const settingsMessages = {
       description: "आपका खाता, उपयोगकर्ता, दुकान, थीम और सूचनाएँ एक जगह",
       languageHint: "ऐप, संदेश और ईमेल इसी भाषा में",
       group: {
-        account: { title: "मेरा खाता", hint: "आपकी जानकारी, भूमिका और आप क्या कर सकते हैं" },
+        account: { title: "मेरा खाता", hint: "आपकी प्रोफ़ाइल और सूचनाएँ" },
         access: { title: "उपयोगकर्ता और पहुँच", hint: "कौन लॉगिन कर सकता है और हर भूमिका क्या कर सकती है" },
         shop: { title: "दुकान", hint: "दुकान की जानकारी, पता और लोगो" },
         appearance: { title: "रंग-रूप", hint: "रंग, लोगो और बैनर" },

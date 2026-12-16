@@ -48,7 +48,10 @@ export const useSetShopPrice = () =>
   useProductMutation(({ id, variantId, data }) => productsService.setShopPrice(id, variantId, data));
 export const useClearShopPrice = () => useProductMutation(({ id, variantId }) => productsService.clearShopPrice(id, variantId));
 
-export const useAddProductImage = () => useProductMutation(({ id, file }) => productsService.addProductImage(id, file));
+export const useAddProductImage = () =>
+  useProductMutation(({ id, file, meta }) => productsService.addProductImage(id, file, meta));
+export const useUpdateImageMeta = () =>
+  useProductMutation(({ id, imageId, meta }) => productsService.updateImageMeta(id, imageId, meta));
 export const useRemoveProductImage = () =>
   useProductMutation(({ id, imageId }) => productsService.removeProductImage(id, imageId));
 export const useMakePrimaryImage = () => useProductMutation(({ id, imageId }) => productsService.makePrimaryImage(id, imageId));

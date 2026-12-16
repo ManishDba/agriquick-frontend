@@ -3,8 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import {
-  Badge,
+import { BackLink, Badge,
   Button,
   DetailCard,
   DetailItem,
@@ -14,8 +13,7 @@ import {
   OwnerBadge,
   SkeletonRows,
   StatusBadge,
-  useNotify,
-} from "@/components/ui";
+  useNotify, } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { useI18n } from "@/i18n";
 import { formatMoney } from "@/lib/format";
@@ -55,10 +53,7 @@ function ProductDetails({ productId }) {
 
   return (
     <div className="space-y-6">
-      <Link href={productHref.list} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
-        <Icon name="arrowLeft" size={16} />
-        {t("products.title")}
-      </Link>
+      <BackLink href={productHref.list}>{t("products.title")}</BackLink>
 
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
