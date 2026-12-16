@@ -28,7 +28,7 @@ export default function StoreShell({ children, wide = true }) {
       <TopBar shop={shop} />
       <StoreHeader shopId={shopId} />
       <CustomerNav />
-      <main className={`mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-6 pb-16 lg:px-8 ${wide ? "max-w-7xl" : "max-w-5xl"}`}>{children}</main>
+      <main className={`mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-6 pb-16 lg:px-8 xl:px-12 ${wide ? "" : "max-w-5xl"}`}>{children}</main>
       <StoreFooter shop={shop} categories={store.data?.categories || []} />
     </div>
   );
@@ -40,7 +40,7 @@ function TopBar({ shop }) {
   const place = [shop.address, shop.city].filter(Boolean).join(", ");
   return (
     <div className="bg-primary text-primary-foreground">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm lg:px-8">
+      <div className="flex w-full flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm lg:px-8 xl:px-12">
         <span className="flex items-center gap-2">
           <Icon name="store" size={16} className="text-accent" />
           {shop.name}
@@ -71,12 +71,12 @@ function StoreHeader({ shopId }) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-surface">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 lg:px-8">
+      <div className="flex w-full items-center justify-between gap-4 px-4 py-3 lg:px-8 xl:px-12">
         <Link href="/" className="flex min-w-0 items-center gap-2.5 md:max-w-xs lg:max-w-sm">
           <BrandLogo size={40} />
           <span className="hidden text-xs font-semibold text-muted xl:inline">{t("store.tagline")}</span>
         </Link>
-        <form onSubmit={search} role="search" className="hidden max-w-xl flex-1 md:flex">
+        <form onSubmit={search} role="search" className="hidden max-w-2xl flex-1 md:flex">
           <label className="relative flex w-full items-center">
             <span className="sr-only">{t("common.search")}</span>
             <Icon name="search" size={18} className="pointer-events-none absolute left-4 text-muted" />
@@ -149,7 +149,7 @@ function CustomerNav() {
   const active = (i) => (i.exact ? pathname === i.href : pathname === i.href || pathname.startsWith(`${i.href}/`) || Boolean(i.activePaths?.some((p) => pathname.startsWith(p))));
   return (
     <nav aria-label={t("common.mainNav")} className="border-b border-border bg-surface">
-      <ul className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 py-1.5 lg:px-8">
+      <ul className="flex w-full gap-1 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] lg:px-8 xl:px-12 [&::-webkit-scrollbar]:hidden">
         {items.map((i) => (
           <li key={i.href} className="shrink-0">
             <Link
@@ -172,7 +172,7 @@ function StoreFooter({ shop, categories }) {
   const top = categories.filter((c) => !c.parentId).slice(0, 6);
   return (
     <footer className="bg-primary text-primary-foreground">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-10 md:grid-cols-4 lg:px-8">
+      <div className="grid w-full grid-cols-1 gap-8 px-4 py-10 md:grid-cols-4 lg:px-8 xl:px-12">
         <div className="flex flex-col gap-2">
           <BrandLogo size={36} inverse />
           <p className="text-sm text-primary-container">{t("store.footer.about")}</p>
