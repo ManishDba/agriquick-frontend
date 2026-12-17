@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { orderHref } from "@/modules/orders/config/navigation";
@@ -98,6 +98,7 @@ export default function PaymentsManager() {
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("payments.searchPlaceholder")} className={`${controlClass} border-border pl-10`} />
           </label>
+          <CollapsibleFilters>
           {isPlatform && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
           {select(
             "type",
@@ -122,6 +123,7 @@ export default function PaymentsManager() {
             {t("orders.to")}
             <input type="date" max={today} value={filters.to} onChange={(e) => setFilter("to")(e.target.value)} className={`${controlClass} border-border`} />
           </label>
+          </CollapsibleFilters>
         </div>
 
         {payments.error && (

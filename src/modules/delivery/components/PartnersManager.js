@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
@@ -108,9 +108,11 @@ export default function PartnersManager() {
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("delivery.search")} className={`${controlClass} border-border pl-10`} />
           </label>
+          <CollapsibleFilters>
           {isPlatform && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
           {select("verification", t("delivery.allVerification"), VERIFICATION.map((v) => ({ value: v, label: t(`delivery.verification.${v}`) })))}
           {select("status", t("delivery.allStatuses"), ACCOUNT_STATUSES.map((v) => ({ value: v, label: t(`delivery.account.${v}`) })))}
+          </CollapsibleFilters>
         </div>
         {partners.error && (
           <div className="p-4">

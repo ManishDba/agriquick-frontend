@@ -64,10 +64,10 @@ export default function ReportsPage() {
       />
 
       {/* Filters: ek line (mobile par lipat jaati hai) */}
-      <section aria-label={t("reports.filters.title")} className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3 shadow-card sm:p-4 lg:flex-row lg:flex-wrap lg:items-end">
+      <section aria-label={t("reports.filters.title")} className="grid grid-cols-2 gap-3 rounded-card border border-border bg-surface p-3 shadow-card sm:p-4 lg:flex lg:flex-row lg:flex-wrap lg:items-end">
         <PeriodFilter value={period} onChange={setPeriod} />
         {isPlatform && (
-          <div className="lg:w-56">
+          <div className="col-span-2 lg:w-56">
             <ShopFilterSelect value={shopId} onChange={setShopId} />
           </div>
         )}

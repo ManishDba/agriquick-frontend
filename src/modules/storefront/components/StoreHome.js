@@ -127,7 +127,7 @@ function ProductSection({ id, title, badge, hint, products, shopId }) {
         </div>
         <span className="text-sm text-muted">{hint}</span>
       </div>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4 2xl:grid-cols-5">
         {products.map((p) => (
           <ProductCard key={p.id} product={p} shopId={shopId} rating={ratings[p.id]} />
         ))}
@@ -153,7 +153,7 @@ function Trust() {
         </h2>
         <p className="text-sm text-muted">{t("store.trust.text")}</p>
       </div>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4 2xl:grid-cols-5">
         {TRUST.map((item) => (
           <div key={item.key} className="flex flex-col gap-2 rounded-theme border border-border bg-surface p-4">
             <Icon name={item.icon} size={26} className="text-primary" />

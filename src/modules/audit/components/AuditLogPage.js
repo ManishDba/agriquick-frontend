@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass, useNotify } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
@@ -91,6 +91,7 @@ export default function AuditLogPage() {
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("audit.search")} className={`${controlClass} border-border pl-10`} />
           </label>
+          <CollapsibleFilters>
           {isPlatform && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
           {select("action", t("audit.allActions"), ACTIONS.map((a) => ({ value: a, label: t(`audit.action.${a}`) })))}
           {select("module", t("audit.allModules"), MODULES.map((m) => ({ value: m, label: t(`audit.module.${m}`) })))}
@@ -105,6 +106,7 @@ export default function AuditLogPage() {
               {t("audit.clear")}
             </Button>
           )}
+          </CollapsibleFilters>
         </div>
         {badRange && <p className="px-4 pt-3 text-xs font-semibold text-danger">{t("errors.RANGE_INVALID")}</p>}
 

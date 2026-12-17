@@ -38,7 +38,8 @@ export default function PeriodFilter({ value, onChange, showGroup = true }) {
   const choose = (preset) => onChange({ ...value, preset, ...(preset === "custom" ? {} : rangeFor(preset)) });
   return (
     <>
-      <label className="flex flex-col gap-1 text-xs font-semibold">
+      {/* Parent phone par 2 column grid (period + group ek line mein), lg par flex */}
+      <label className={`flex flex-col gap-1 text-xs font-semibold ${showGroup ? "" : "col-span-2"}`}>
         {t("reports.filters.period")}
         <select value={value.preset} onChange={(e) => choose(e.target.value)} className={`${controlClass} border-border lg:w-44`}>
           {PRESETS.map((p) => (
@@ -49,7 +50,7 @@ export default function PeriodFilter({ value, onChange, showGroup = true }) {
         </select>
       </label>
       {value.preset === "custom" && (
-        <div className="grid grid-cols-2 gap-2">
+        <div className="col-span-2 grid grid-cols-2 gap-2">
           {["from", "to"].map((k) => (
             <label key={k} className="flex flex-col gap-1 text-xs font-semibold">
               {t(`reports.filters.${k}`)}
@@ -71,7 +72,7 @@ export default function PeriodFilter({ value, onChange, showGroup = true }) {
           </select>
         </label>
       )}
-      {periodInvalid(value) && <p className="text-xs font-semibold text-danger">{t("errors.RANGE_INVALID")}</p>}
+      {periodInvalid(value) && <p className="col-span-2 text-xs font-semibold text-danger">{t("errors.RANGE_INVALID")}</p>}
     </>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SearchSelect, SkeletonRows, controlClass, useNotify } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SearchSelect, SkeletonRows, controlClass, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { useKhataCustomers } from "@/modules/khata";
@@ -103,6 +103,7 @@ export default function HistoryPage() {
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("collections.history.search")} className={`${controlClass} border-border pl-10`} />
           </label>
+          <CollapsibleFilters>
           {isPlatform && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
           {!isCustomer && can("khata.manage") && (!isPlatform || filters.shopId) && (
             <div className="lg:w-64">
@@ -118,6 +119,7 @@ export default function HistoryPage() {
               <input type="date" max={today} value={filters[k]} onChange={(e) => setFilter(k)(e.target.value)} className={`${controlClass} border-border`} />
             </label>
           ))}
+          </CollapsibleFilters>
         </div>
 
         {history.error && (

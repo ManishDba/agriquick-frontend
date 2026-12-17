@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, Dialog, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SelectField, SkeletonRows, TextAreaField, controlClass, useNotify } from "@/components/ui";
+import { CollapsibleFilters, Button, Dialog, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SelectField, SkeletonRows, TextAreaField, controlClass, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { orderHref } from "@/modules/orders/config/navigation";
@@ -88,6 +88,7 @@ export default function ManageReviewsPage() {
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("reviews.manage.search")} className={`${controlClass} border-border pl-10`} />
           </label>
+          <CollapsibleFilters>
           {isPlatform && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
           {select("rating", t("reviews.filters.rating"), [{ value: "", label: t("reviews.filters.allRatings") }, ...RATINGS.map((r) => ({ value: String(r), label: t("reviews.filters.starsOnly", { rating: r }) }))])}
           {select("status", t("reviews.filters.status"), [{ value: "", label: t("reviews.filters.allStatuses") }, { value: "PUBLISHED", label: t("reviews.status.PUBLISHED") }, { value: "HIDDEN", label: t("reviews.status.HIDDEN") }])}
@@ -98,6 +99,7 @@ export default function ManageReviewsPage() {
               {t("reviews.filters.clear")}
             </Button>
           )}
+          </CollapsibleFilters>
         </div>
         {productId && list[0]?.product && (
           <p className="flex items-center gap-2 border-b border-border px-4 py-2 text-sm">

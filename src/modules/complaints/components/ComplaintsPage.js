@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Badge, Button, Dialog, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SelectField, SkeletonRows, TextAreaField, TextField, controlClass, useNotify } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, Dialog, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SelectField, SkeletonRows, TextAreaField, TextField, controlClass, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
@@ -75,6 +75,7 @@ export default function ComplaintsPage() {
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("complaints.search")} className={`${controlClass} border-border pl-10`} />
           </label>
+          <CollapsibleFilters>
           <select aria-label={t("complaints.category.label")} value={filters.category} onChange={(e) => setFilter("category")(e.target.value)} className={`${controlClass} border-border lg:w-40`}>
             <option value="">{t("complaints.category.all")}</option>
             {CATEGORIES.map((c) => (
@@ -94,6 +95,7 @@ export default function ComplaintsPage() {
             </select>
           )}
           {isPlatform && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
+          </CollapsibleFilters>
         </div>
         {list.error && (
           <div className="p-4">

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { Badge, Button, EmptyState, ErrorBanner, Icon, Pagination, SkeletonRows, controlClass } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, Pagination, SkeletonRows, controlClass } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formatDate, formatQty } from "@/lib/format";
 import { useMovements } from "../hooks/useInventoryQueries";
@@ -86,6 +86,7 @@ function HistoryList({ shopId }) {
             />
           </label>
         )}
+        <CollapsibleFilters>
         <select aria-label={t("inventory.historyList.allTypes")} value={filters.type} onChange={setFilter("type")} className={`${controlClass} border-border lg:w-40`}>
           <option value="">{t("inventory.historyList.allTypes")}</option>
           {MOVEMENT_TYPES.map((k) => (
@@ -110,6 +111,7 @@ function HistoryList({ shopId }) {
           {t("inventory.historyList.to")}
           <input type="date" max={today} value={filters.to} onChange={setFilter("to")} className={`${controlClass} border-border`} />
         </label>
+        </CollapsibleFilters>
       </div>
 
       {movements.error && (

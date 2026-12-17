@@ -47,9 +47,10 @@ export default function ProductCard({ product, shopId, rating }) {
   else stockLine = <span className="text-success">{variant.stock > 0 ? t("cart.state.inStockCount", { count: formatQty(variant.stock, locale) }) : t("cart.state.ok")}</span>;
 
   return (
-    <article className="flex h-full flex-col justify-between gap-4 rounded-card border border-border bg-surface p-4 shadow-card transition-shadow hover:shadow-raised">
-      <div className="flex flex-col gap-3">
-        <div className="relative h-40 overflow-hidden rounded-theme bg-surface-muted">
+    // Phone par 2 column (ui/pwa_mobile_product_catalog): chhoti padding / tasveer, price + button do line mein
+    <article className="flex h-full min-w-0 flex-col justify-between gap-3 rounded-card border border-border bg-surface p-2.5 shadow-card transition-shadow hover:shadow-raised sm:gap-4 sm:p-4">
+      <div className="flex flex-col gap-2 sm:gap-3">
+        <div className="relative h-32 overflow-hidden rounded-theme bg-surface-muted sm:h-40">
           <Link href={cartHref.product(product.id, shopId)} tabIndex={-1} aria-hidden className="block h-full">
             {product.image ? (
               // eslint-disable-next-line @next/next/no-img-element -- upload kiya hua image (storage URL)
@@ -67,16 +68,16 @@ export default function ProductCard({ product, shopId, rating }) {
             aria-pressed={product.inWishlist}
             aria-label={t(product.inWishlist ? "cart.wishlist.remove" : "cart.wishlist.add")}
             title={t(product.inWishlist ? "cart.wishlist.remove" : "cart.wishlist.add")}
-            className="absolute left-2 top-2 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/95 transition-colors hover:border-danger disabled:opacity-60"
+            className="absolute left-1.5 top-1.5 flex h-8 w-8 items-center sm:left-2 sm:top-2 sm:h-9 sm:w-9 justify-center rounded-full border border-border bg-surface/95 transition-colors hover:border-danger disabled:opacity-60"
           >
             <Heart filled={product.inWishlist} />
           </button>
-          {variant && <span className="absolute right-2 top-2 rounded-full border border-border bg-surface/95 px-2.5 py-0.5 text-xs font-semibold">{variant.name}</span>}
+          {variant && <span className="absolute right-1.5 top-1.5 max-w-[60%] truncate rounded-full border border-border bg-surface/95 px-2 py-0.5 text-[11px] font-semibold sm:right-2 sm:top-2 sm:px-2.5 sm:text-xs">{variant.name}</span>}
         </div>
 
         <div className="flex flex-col gap-1">
           {meta && <p className="truncate text-xs font-semibold text-muted">{meta}</p>}
-          <h2 className="font-semibold leading-snug">
+          <h2 className="line-clamp-2 text-sm font-semibold leading-snug sm:text-base">
             <Link href={cartHref.product(product.id, shopId)} className="hover:text-primary hover:underline">
               {product.name}
             </Link>
@@ -94,7 +95,7 @@ export default function ProductCard({ product, shopId, rating }) {
                 role="radio"
                 aria-checked={v.id === variant?.id}
                 onClick={() => setSelectedId(v.id)}
-                className={`rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold transition-colors sm:px-2.5 sm:py-1 sm:text-xs ${
                   v.id === variant?.id ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface hover:border-primary"
                 } ${v.state !== "ok" ? "line-through opacity-70" : ""}`}
               >
@@ -105,11 +106,11 @@ export default function ProductCard({ product, shopId, rating }) {
         )}
       </div>
 
-      <footer className="flex items-end justify-between gap-3 border-t border-border pt-3">
+      <footer className="flex flex-wrap items-end justify-between gap-2 border-t border-border pt-2.5 sm:gap-3 sm:pt-3">
         <div className="min-w-0">
           {variant ? (
             <>
-              <p className="font-mono text-lg font-semibold tabular-nums">{formatMoney(variant.price, locale)}</p>
+              <p className="font-mono text-base font-semibold tabular-nums sm:text-lg">{formatMoney(variant.price, locale)}</p>
               <p className="text-xs text-muted">{product.taxInclusive ? t("cart.gstIncludedShort") : t("cart.gstExtraShort", { rate: product.gstRate })}</p>
             </>
           ) : (
@@ -117,7 +118,7 @@ export default function ProductCard({ product, shopId, rating }) {
           )}
           {variant?.cartQuantity > 0 && <p className="mt-1 text-xs font-semibold text-primary">{t("cart.inCart", { count: variant.cartQuantity })}</p>}
         </div>
-        <Button icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd}>
+        <Button icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="max-sm:w-full max-sm:min-h-10">
           {t("cart.add")}
         </Button>
       </footer>

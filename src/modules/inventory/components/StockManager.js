@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  Badge,
+import { CollapsibleFilters, Badge,
   Button,
   EmptyState,
   ErrorBanner,
@@ -12,8 +11,7 @@ import {
   SegmentedControl,
   SkeletonRows,
   Thumb,
-  controlClass,
-} from "@/components/ui";
+  controlClass, } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { parentOptions, useCategoryTree } from "@/modules/categories";
 import { useBrands } from "@/modules/brands";
@@ -136,6 +134,7 @@ function StockList({ shopId, summary, canManage }) {
               className={`${controlClass} border-border pl-10`}
             />
           </label>
+          <CollapsibleFilters>
           <SegmentedControl
             label={t("inventory.colStatus")}
             value={filters.stockStatus}
@@ -190,6 +189,7 @@ function StockList({ shopId, summary, canManage }) {
               ))}
             </select>
           </label>
+          </CollapsibleFilters>
         </div>
 
         {stock.error && (

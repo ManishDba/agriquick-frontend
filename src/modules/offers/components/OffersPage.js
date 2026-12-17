@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Badge, Button, ConfirmDialog, Dialog, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SelectField, SkeletonRows, TextAreaField, TextField, controlClass, useNotify } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, ConfirmDialog, Dialog, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SelectField, SkeletonRows, TextAreaField, TextField, controlClass, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
@@ -69,6 +69,7 @@ export default function OffersPage() {
             <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
             <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("offers.search")} className={`${controlClass} border-border pl-10`} />
           </label>
+          <CollapsibleFilters>
           <select aria-label={t("offers.state.label")} value={filters.state} onChange={(e) => setFilter("state")(e.target.value)} className={`${controlClass} border-border lg:w-40`}>
             <option value="">{t("offers.state.all")}</option>
             {["active", "scheduled", "expired", "inactive"].map((s) => (
@@ -86,6 +87,7 @@ export default function OffersPage() {
               {!filters.scope && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
             </>
           )}
+          </CollapsibleFilters>
         </div>
         {offers.error && (
           <div className="p-4">

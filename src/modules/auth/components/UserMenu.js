@@ -9,6 +9,7 @@ import { LanguageToggle, useI18n } from "@/i18n";
 import Icon from "@/components/ui/Icon";
 import { initials } from "@/lib/format";
 import Spinner from "./Spinner";
+import { InstallMenuItem } from "@/components/pwa";
 
 // Header ka profile menu (Stitch design jaisa): bahar sirf avatar + naam + role.
 // Click par: user ki jaankari, bhasha + theme (dono account mein save), logout.
@@ -108,6 +109,7 @@ export default function UserMenu() {
           </div>
 
           <div className="border-t border-border p-2">
+            <InstallMenuItem />
             <button
               type="button"
               onClick={logout}

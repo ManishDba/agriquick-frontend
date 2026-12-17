@@ -54,7 +54,7 @@ function WishlistGrid({ shopId }) {
     );
   }
   return (
-    <div aria-busy={wishlist.isFetching} className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div aria-busy={wishlist.isFetching} className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
       {wishlist.data.map((p) => (
         <ProductCard key={p.id} product={p} shopId={shopId} rating={ratings[p.id]} />
       ))}

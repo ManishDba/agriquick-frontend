@@ -123,7 +123,7 @@ function CatalogBody({ shopId }) {
           </div>
         ) : (
           <>
-            <div aria-busy={catalog.isFetching} className={`grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 ${catalog.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}>
+            <div aria-busy={catalog.isFetching} className={`grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-3 2xl:grid-cols-4 ${catalog.isPlaceholderData ? "opacity-60 transition-opacity" : ""}`}>
               {products.map((p) => (
                 <ProductCard key={p.id} product={p} shopId={shopId} rating={ratings[p.id]} />
               ))}

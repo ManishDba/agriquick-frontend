@@ -2,6 +2,7 @@ import { Wix_Madefor_Display, Instrument_Sans, Source_Code_Pro, Poppins, Mukta, 
 import "./globals.css";
 import Providers from "./providers";
 import { noFlashScript } from "@/theme/modeStore";
+import { INSTALL_CAPTURE_SCRIPT } from "@/components/pwa/installStore";
 
 // Design system fonts (ui/agriquick_design_system.md)
 const heading = Wix_Madefor_Display({
@@ -46,6 +47,21 @@ const fontVariables = [heading, body, mono, poppins, mukta, notoSans].map((f) =>
 export const metadata = {
   title: "AgriQuick",
   description: "Khad, beej aur keetnashak, ek bharosemand dukaan",
+  applicationName: "AgriQuick",
+  // iPhone: home screen se app jaisa (manifest: app/manifest.js)
+  appleWebApp: { capable: true, title: "AgriQuick", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
+};
+
+// Mobile: browser / status bar ka rang + notch wale phone par poori screen (safe-area)
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#176B3A" },
+    { media: "(prefers-color-scheme: dark)", color: "#0E1511" },
+  ],
 };
 
 export default function RootLayout({ children }) {
@@ -54,6 +70,8 @@ export default function RootLayout({ children }) {
     <html lang="en" suppressHydrationWarning className={`${fontVariables} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: noFlashScript }} />
+        {/* "Install" ka event React se pehle aa sakta hai - pakad ke rakho */}
+        <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
         <Providers>{children}</Providers>

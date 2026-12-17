@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { cartHref } from "@/modules/cart";
@@ -108,6 +108,7 @@ export default function OrdersManager() {
               className={`${controlClass} border-border pl-10`}
             />
           </label>
+          <CollapsibleFilters>
           {isPlatform && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
           <select
             aria-label={t("orders.allFulfillment")}
@@ -130,6 +131,7 @@ export default function OrdersManager() {
             {t("orders.to")}
             <input type="date" max={today} value={filters.to} onChange={(e) => setFilter("to")(e.target.value)} className={`${controlClass} border-border`} />
           </label>
+          </CollapsibleFilters>
         </div>
 
         {orders.error && (

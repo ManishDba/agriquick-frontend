@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
@@ -89,6 +89,7 @@ export default function InvoicesManager() {
               className={`${controlClass} border-border pl-10`}
             />
           </label>
+          <CollapsibleFilters>
           {isPlatform && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
           {select("status", t("invoices.allStatuses"), INVOICE_STATUSES.map((s) => ({ value: s, label: t(`invoices.status.${s}`) })))}
           {!isCustomer && select("supplyType", t("invoices.allSupply"), SUPPLY_TYPES.map((s) => ({ value: s, label: t(`invoices.supply.${s}`) })))}
@@ -100,6 +101,7 @@ export default function InvoicesManager() {
             {t("orders.to")}
             <input type="date" max={today} value={filters.to} onChange={(e) => setFilter("to")(e.target.value)} className={`${controlClass} border-border`} />
           </label>
+          </CollapsibleFilters>
         </div>
 
         {invoices.error && (

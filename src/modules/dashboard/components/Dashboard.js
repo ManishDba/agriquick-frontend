@@ -57,14 +57,14 @@ function DashboardBody({ shoppingShopId }) {
 
   return (
     <div className="space-y-5">
-      <section aria-label={t("dashboard.filters")} className="flex flex-col gap-3 rounded-card border border-border bg-surface p-3 shadow-card sm:p-4 lg:flex-row lg:flex-wrap lg:items-end">
+      <section aria-label={t("dashboard.filters")} className="grid grid-cols-2 gap-3 rounded-card border border-border bg-surface p-3 shadow-card sm:p-4 lg:flex lg:flex-row lg:flex-wrap lg:items-end">
         {hasRange && <PeriodFilter value={period} onChange={setPeriod} showGroup={visible.some((w) => w.key === "salesTrend")} />}
         {isPlatform && (
-          <div className="lg:w-56">
+          <div className="col-span-2 lg:w-56">
             <ShopFilterSelect value={shopId} onChange={setShopId} />
           </div>
         )}
-        <div className="flex gap-2 lg:ml-auto">
+        <div className="col-span-2 flex gap-2 lg:ml-auto">
           <Button size="sm" variant="ghost" icon="refresh" loading={query.isFetching && !query.isPending} onClick={() => query.refetch()} aria-label={t("dashboard.refresh")} title={t("dashboard.refresh")} />
           <Button size="sm" variant="secondary" icon="settings" disabled={!layout} onClick={() => setCustomizing(true)}>
             {t("dashboard.customize")}
