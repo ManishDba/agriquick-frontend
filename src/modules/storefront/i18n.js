@@ -2,6 +2,20 @@
 const storefrontMessages = {
   en: {
     store: {
+      privacy: {
+        title: "Privacy policy",
+        updated: "Last updated: 18 December 2026",
+        intro: "AgriQuick is an online store for agri-input shops. This page explains what information we collect when you use it, why, and how you can control it.",
+        back: "Back to shop",
+        sections: {
+          collect: { title: "What we collect", body: "Your name, email address and mobile number (for login and order updates); delivery addresses; your orders, payments, invoices and khata (credit) records; reviews and complaints you write. Delivery partners share their live location only while a delivery is active." },
+          use: { title: "How we use it", body: "To log you in with a one-time code (OTP), process and deliver orders, keep bills and khata accounts, send order and payment notifications, and keep the service secure. We do not sell your information or use it for advertising." },
+          share: { title: "Who we share it with", body: "Only the shop you buy from and services we need to run the app: our database host, image storage (Cloudinary), and email delivery (Google Gmail, used only to send messages such as login codes). If online payment is enabled, the payment gateway processes your payment." },
+          retention: { title: "How long we keep it", body: "Account, order and billing records are kept as long as your account is active and as required for the shop's tax and accounting records. Delivery partner live location is deleted automatically after 24 hours." },
+          choices: { title: "Your choices", body: "You can update your profile and notification preferences in your account. To ask for a copy or deletion of your data, contact the shop through the Complaints section of your account." },
+          security: { title: "Security", body: "Connections are encrypted (HTTPS). Login codes are never stored in readable form, and sensitive settings are encrypted." },
+        },
+      },
       tagline: "Fertilizers · Seeds · Crop protection",
       helpline: "Shop helpline: {phone}",
       searchPlaceholder: "Search Urea, DAP, hybrid seeds, pesticides, sprayers...",
@@ -42,6 +56,20 @@ const storefrontMessages = {
   },
   hi: {
     store: {
+      privacy: {
+        title: "गोपनीयता नीति",
+        updated: "पिछला अपडेट: 18 दिसंबर 2026",
+        intro: "AgriQuick खाद-बीज की दुकानों के लिए एक ऑनलाइन स्टोर है। यह पेज बताता है कि आपके इस्तेमाल करने पर हम कौन-सी जानकारी लेते हैं, क्यों लेते हैं, और आप उसे कैसे नियंत्रित कर सकते हैं।",
+        back: "दुकान पर वापस",
+        sections: {
+          collect: { title: "हम क्या जानकारी लेते हैं", body: "आपका नाम, ईमेल और मोबाइल नंबर (लॉगिन और ऑर्डर अपडेट के लिए); डिलीवरी पता; आपके ऑर्डर, भुगतान, बिल और खाता (उधार) का रिकॉर्ड; आपके लिखे रिव्यू और शिकायतें। डिलीवरी पार्टनर अपनी लाइव लोकेशन सिर्फ़ चालू डिलीवरी के दौरान साझा करते हैं।" },
+          use: { title: "हम इसका उपयोग कैसे करते हैं", body: "आपको एक-बार के कोड (OTP) से लॉगिन कराने, ऑर्डर पूरा करने और पहुँचाने, बिल और खाता रखने, ऑर्डर व भुगतान की सूचना भेजने, और सेवा को सुरक्षित रखने के लिए। हम आपकी जानकारी बेचते नहीं हैं और विज्ञापन के लिए उपयोग नहीं करते।" },
+          share: { title: "हम किसके साथ साझा करते हैं", body: "सिर्फ़ उस दुकान के साथ जिससे आप खरीदते हैं, और ऐप चलाने के लिए ज़रूरी सेवाओं के साथ: डेटाबेस होस्ट, फ़ोटो स्टोरेज (Cloudinary), और ईमेल भेजने की सेवा (Google Gmail, सिर्फ़ लॉगिन कोड जैसे संदेश भेजने के लिए)। ऑनलाइन भुगतान चालू हो तो भुगतान गेटवे आपका भुगतान प्रोसेस करता है।" },
+          retention: { title: "हम कितने समय तक रखते हैं", body: "खाते, ऑर्डर और बिल का रिकॉर्ड तब तक रखा जाता है जब तक आपका खाता चालू है और दुकान के टैक्स व हिसाब-किताब के लिए ज़रूरी है। डिलीवरी पार्टनर की लाइव लोकेशन 24 घंटे बाद अपने-आप मिट जाती है।" },
+          choices: { title: "आपके विकल्प", body: "आप अपने खाते में प्रोफ़ाइल और सूचना की पसंद बदल सकते हैं। अपने डेटा की कॉपी या उसे हटाने के लिए, अपने खाते के शिकायत सेक्शन से दुकान से संपर्क करें।" },
+          security: { title: "सुरक्षा", body: "कनेक्शन एन्क्रिप्टेड (HTTPS) हैं। लॉगिन कोड कभी पढ़ने लायक रूप में सेव नहीं होते, और संवेदनशील सेटिंग्स एन्क्रिप्ट रहती हैं।" },
+        },
+      },
       tagline: "खाद · बीज · फसल सुरक्षा",
       helpline: "दुकान हेल्पलाइन: {phone}",
       searchPlaceholder: "यूरिया, डीएपी, हाइब्रिड बीज, दवाई, स्प्रेयर खोजें...",
