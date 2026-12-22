@@ -3,6 +3,7 @@ export { default as PartnersManager, PartnerAvatar } from "./components/Partners
 export { PartnerCreatePage, PartnerEditPage } from "./components/PartnerForm";
 export { default as PartnerDetailsPage } from "./components/PartnerDetails";
 export { default as MyDeliveries } from "./components/MyDeliveries";
+export { default as DeliveryHistory } from "./components/DeliveryHistory";
 export { default as OrderDeliveryCard } from "./components/OrderDeliveryCard";
 export { default as AssignmentBoard } from "./components/AssignmentBoard";
 export { deliveryNavigation, deliveryHref } from "./config/navigation";

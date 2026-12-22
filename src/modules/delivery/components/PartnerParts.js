@@ -45,9 +45,9 @@ export function PerformanceCards({ performance: p }) {
  * Orders ki list: partnerId (shop: partner ka itihaas) ya mine (partner ka apna page).
  * renderActions(order): partner ke buttons (nikla / pahuncha)
  */
-export function DeliveryOrders({ title, partnerId = null, mine = false, renderActions, linkToOrder = true }) {
+export function DeliveryOrders({ title, partnerId = null, mine = false, renderActions, linkToOrder = true, initialGroup = "active" }) {
   const { t, locale } = useI18n();
-  const [group, setGroup] = useState("active");
+  const [group, setGroup] = useState(initialGroup);
   const [page, setPage] = useState(1);
   const params = { group, page, limit: 20 };
   const theirs = usePartnerOrders(mine ? null : partnerId, params);
@@ -59,7 +59,7 @@ export function DeliveryOrders({ title, partnerId = null, mine = false, renderAc
   return (
     <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card" aria-label={title}>
       <div className="flex flex-col gap-3 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="font-heading text-base font-semibold">{title}</h2>
+        <h2 className="font-heading text-lg font-semibold sm:text-base">{title}</h2>
         <div role="tablist" className="flex gap-2 overflow-x-auto">
           {ORDER_GROUPS.map((g) => (
             <button

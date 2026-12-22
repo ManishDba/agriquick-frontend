@@ -72,7 +72,7 @@ function Body({ l, t, locale }) {
       </div>
 
       <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
-        <h2 className="border-b border-border px-4 py-3 font-heading text-base font-semibold">{t("audit.changes")}</h2>
+        <h2 className="border-b border-border px-4 py-3 font-heading text-lg font-semibold sm:text-base">{t("audit.changes")}</h2>
         {!fields.length ? (
           <p className="px-4 py-6 text-center text-sm text-muted">{t("audit.noChanges")}</p>
         ) : (

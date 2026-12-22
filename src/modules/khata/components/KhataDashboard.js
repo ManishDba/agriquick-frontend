@@ -115,7 +115,7 @@ function TopOutstanding({ list }) {
   const { t, locale } = useI18n();
   return (
     <section className="rounded-card border border-border bg-surface p-5 shadow-card">
-      <h2 className="font-heading text-base font-semibold">{t("khata.top.title")}</h2>
+      <h2 className="font-heading text-lg font-semibold sm:text-base">{t("khata.top.title")}</h2>
       {list.length === 0 ? (
         <p className="mt-3 text-sm text-muted">{t("khata.top.empty")}</p>
       ) : (
@@ -170,7 +170,7 @@ function AccountsList({ shopId, showShop }) {
 
   return (
     <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card" aria-labelledby="khata-list-title">
-      <h2 id="khata-list-title" className="px-4 pt-4 font-heading text-base font-semibold">
+      <h2 id="khata-list-title" className="px-4 pt-4 font-heading text-lg font-semibold sm:text-base">
         {t("khata.list.title")}
       </h2>
       <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center">

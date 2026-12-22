@@ -3,7 +3,8 @@
 const deliveryMessages = {
   en: {
     delivery: {
-      nav: { partners: "Delivery partners", mine: "My deliveries", assignments: "Assignments" },
+      nav: { partners: "Delivery partners", mine: "My deliveries", assignments: "Assignments", assigned: "Assigned", history: "History" },
+      history: { title: "Delivery history", description: "Orders you delivered, and cancelled ones.", list: "Past deliveries" },
       title: "Delivery partners",
       description: "People who deliver orders to farmers' homes: their details, vehicle, verification and work.",
       add: "Add partner",
@@ -428,7 +429,8 @@ board: {
   },
   hi: {
     delivery: {
-      nav: { partners: "डिलीवरी पार्टनर", mine: "मेरी डिलीवरी", assignments: "ऑर्डर देना" },
+      nav: { partners: "डिलीवरी पार्टनर", mine: "मेरी डिलीवरी", assignments: "ऑर्डर देना", assigned: "मिले ऑर्डर", history: "इतिहास" },
+      history: { title: "डिलीवरी इतिहास", description: "आपके पहुँचाए और रद्द हुए ऑर्डर।", list: "पिछली डिलीवरी" },
       title: "डिलीवरी पार्टनर",
       description: "जो किसानों के घर ऑर्डर पहुँचाते हैं: उनकी जानकारी, गाड़ी, जाँच और काम।",
       add: "पार्टनर जोड़ें",

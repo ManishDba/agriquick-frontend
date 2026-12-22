@@ -450,7 +450,7 @@ function AssetRow({ label, hint, url, small = false, busy, onUpload, onRemove })
 function Section({ icon, title, hint, children }) {
   return (
     <section className="rounded-card border border-border bg-surface p-5 shadow-card">
-      <h2 className="flex items-center gap-2 font-heading text-base font-semibold">
+      <h2 className="flex items-center gap-2 font-heading text-lg font-semibold sm:text-base">
         <Icon name={icon} className="text-primary" />
         {title}
       </h2>

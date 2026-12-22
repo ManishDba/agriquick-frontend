@@ -29,6 +29,8 @@ import { customersNavigation } from "@/modules/customers/config/navigation";
 // ek "Settings" link -> /dashboard/settings (config/settings.js). Sidebar chhota rehta hai.
 // group = sidebar mein kaam ka kram (shop admin ko numbered steps: pehle catalog, phir stock, phir bikri...)
 export const NAV_GROUPS = ["admin", "catalog", "stock", "sell", "deliver", "grow"];
+// Sidebar mein group ki pankti (khulne wali) ka icon
+export const NAV_GROUP_ICON = { admin: "shield", catalog: "package", stock: "warehouse", sell: "receipt", deliver: "truck", grow: "trendingUp" };
 const sections = [
   { group: "admin", feature: "platform", items: adminNavigation }, // super admin: ek "Admin panel" (sab admin kaam wahan)
   // 1. Catalog: kya bechna hai

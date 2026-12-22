@@ -12,6 +12,7 @@ import { ISSUE_TONE } from "../config/cartOptions";
 import { cartHref } from "../config/navigation";
 import ShoppingFrame from "./ShoppingFrame";
 import QuantityStepper from "./QuantityStepper";
+import StickyActionBar from "@/components/mobile/StickyActionBar";
 
 // Customer ki cart (chuni hui shop): maatra badlo, hatao, dikkat wali lines, totals, checkout se pehle jaanch.
 export default function CartPage() {
@@ -122,12 +123,25 @@ function CartBody({ shopId }) {
             {t("cart.summary.fixIssues", { count: summary.issues })}
           </p>
         )}
-        <Button onClick={checkout} loading={check.isPending} disabled={!ready} className="w-full py-3">
+        {/* Badi screen: yahan; phone: neeche chipki patti */}
+        <span className="hidden lg:contents">
+          <Button onClick={checkout} loading={check.isPending} disabled={!ready} className="w-full py-3">
+            {isGuest ? t("cart.guest.checkout") : t("cart.checkout")}
+            <Icon name="chevronRight" />
+          </Button>
+        </span>
+        <p className="text-center text-xs text-muted">{t("cart.summary.note")}</p>
+      </aside>
+      <StickyActionBar>
+        <span className="min-w-0">
+          <span className="block text-xs text-muted">{t("cart.summary.total")}</span>
+          <span className="block truncate font-heading text-lg font-bold tabular-nums">{formatMoney(summary.total, locale)}</span>
+        </span>
+        <Button onClick={checkout} loading={check.isPending} disabled={!ready} className="flex-1">
           {isGuest ? t("cart.guest.checkout") : t("cart.checkout")}
           <Icon name="chevronRight" />
         </Button>
-        <p className="text-center text-xs text-muted">{t("cart.summary.note")}</p>
-      </aside>
+      </StickyActionBar>
 
       <ConfirmDialog
         open={confirmClear}

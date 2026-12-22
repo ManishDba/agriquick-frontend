@@ -202,7 +202,7 @@ function BrandCard({ brand: b, onEdit, onToggle, onDelete, toggling }) {
       <div className="flex items-start gap-3">
         <Thumb url={b.logoUrl} icon="badgeCheck" size={56} fit="contain" />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate font-heading text-base font-semibold">{b.name}</h2>
+          <h2 className="truncate font-heading text-lg font-semibold sm:text-base">{b.name}</h2>
           <div className="mt-1 flex flex-wrap gap-1.5">
             <OwnerBadge record={b} />
             <StatusBadge status={b.status} />

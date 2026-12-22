@@ -49,7 +49,7 @@ export function ColumnChart({ title, subtitle, data, format, height = 180, empty
   return (
     <figure className="rounded-card border border-border bg-surface p-4 shadow-card sm:p-5" aria-labelledby={`${id}-t`}>
       <figcaption>
-        <p id={`${id}-t`} className="font-heading text-base font-semibold">
+        <p id={`${id}-t`} className="font-heading text-lg font-semibold sm:text-base">
           {title}
         </p>
         {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
@@ -140,7 +140,7 @@ export function BarList({ title, subtitle, items, format, emptyText, action }) {
     <section className="rounded-card border border-border bg-surface p-4 shadow-card sm:p-5" aria-labelledby={`${id}-t`}>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h3 id={`${id}-t`} className="font-heading text-base font-semibold">
+          <h3 id={`${id}-t`} className="font-heading text-lg font-semibold sm:text-base">
             {title}
           </h3>
           {subtitle && <p className="text-xs text-muted">{subtitle}</p>}
@@ -169,11 +169,16 @@ export function BarList({ title, subtitle, items, format, emptyText, action }) {
 }
 
 /** Ek aankda (KPI) */
-export function StatTile({ icon, label, value, sub, warn }) {
+export function StatTile({ icon, label, value, sub, warn, tone }) {
+  const hue = tone ? `var(--aq-cat-${tone})` : null;
   return (
     <div className="flex items-start gap-3 rounded-card border border-border bg-surface p-3 shadow-card sm:p-4">
-      <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-tint text-primary">
-        <Icon name={icon} size={18} />
+      <span
+        aria-hidden
+        className={`flex shrink-0 items-center justify-center ${hue ? "h-11 w-11 rounded-theme" : "h-9 w-9 rounded-full bg-surface-tint text-primary"}`}
+        style={hue ? { background: `color-mix(in srgb, ${hue} 14%, transparent)`, color: hue } : undefined}
+      >
+        <Icon name={icon} size={hue ? 22 : 18} />
       </span>
       <div className="min-w-0">
         <p className="truncate text-xs font-semibold text-muted">{label}</p>
@@ -205,7 +210,7 @@ export function DataTable({ table, title, labels = {} }) {
   };
   return (
     <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
-      <h3 className="border-b border-border px-4 py-3 font-heading text-base font-semibold">{title || table.name}</h3>
+      <h3 className="border-b border-border px-4 py-3 font-heading text-lg font-semibold sm:text-base">{title || table.name}</h3>
       {!table.rows.length ? (
         <p className="px-4 py-8 text-center text-sm text-muted">{t("reports.noData")}</p>
       ) : (

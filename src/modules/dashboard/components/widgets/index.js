@@ -4,7 +4,8 @@ import Link from "next/link";
 import { Badge, Button, Icon, useNotify } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
-import { BarList, ColumnChart, StatTile, periodLabel } from "@/modules/reports";
+import { useState } from "react";
+import { AreaChart, BarList, Meter, SplitBar, StatTile, catColor, periodLabel } from "@/modules/reports";
 import { reportsHref } from "@/modules/reports/config/navigation";
 import { orderHref } from "@/modules/orders/config/navigation";
 import { ORDER_STATUSES } from "@/modules/orders/config/orderOptions";
@@ -20,21 +21,40 @@ import { Empty, MoreLink, OrderList, Panel, TileRow, useMoney } from "./common";
 // ki apni list. Charts reports module ke (ek series ek rang, tooltip, table reports page par).
 
 const pct = (v) => (v === null || v === undefined ? "–" : `${Number(v).toFixed(1).replace(/\.0$/, "")}%`);
-const trendData = (d, locale) => d.rows.map((r) => ({ key: r.period, label: periodLabel(r.period, d.groupBy, locale), value: r.net }));
+const trendData = (d, metric, locale) => d.rows.map((r) => ({ key: r.period, label: periodLabel(r.period, d.groupBy, locale), value: Number(r[metric]) || 0 }));
+// Rang hisse ke saath bandha (kram ke saath nahi): filter se bache hisson ka rang nahi badalta
+const METHOD_ORDER = ["CASH", "UPI", "CARD", "ONLINE", "BANK_TRANSFER", "UDHAAR", "CHEQUE", "OTHER"];
+const methodColor = (m) => {
+  const i = METHOD_ORDER.indexOf(String(m).toUpperCase() === "BANK" ? "BANK_TRANSFER" : String(m).toUpperCase());
+  return catColor(i < 0 ? 7 : i);
+};
+const count = (v) => String(v);
 
+/** Bikri ka rukh: area chart, upar Bikri / Orders chuno (ek samay ek hi - ek y-axis) */
 function SalesTrend({ data }) {
   const { t, locale } = useI18n();
   const money = useMoney();
-  return <ColumnChart title={t("dashboard.w.salesTrend")} subtitle={t(`reports.groupBy.by.${data.groupBy}`)} data={trendData(data, locale)} format={money} emptyText={t("reports.noData")} />;
+  const [metric, setMetric] = useState("net");
+  const toggle = (
+    <div role="radiogroup" aria-label={t("dashboard.chart.metric")} className="inline-flex rounded-theme border border-border bg-surface-muted p-0.5 text-xs font-semibold">
+      {["net", "orders"].map((m) => (
+        <button key={m} type="button" role="radio" aria-checked={metric === m} onClick={() => setMetric(m)} className={`min-h-10 rounded-theme px-3 py-1 transition-colors sm:min-h-0 sm:px-2.5 ${metric === m ? "bg-surface text-text shadow-card" : "text-muted hover:text-text"}`}>
+          {t(`dashboard.chart.${m}`)}
+        </button>
+      ))}
+    </div>
+  );
+  return <AreaChart title={t("dashboard.w.salesTrend")} subtitle={t(`reports.groupBy.by.${data.groupBy}`)} data={trendData(data, metric, locale)} format={metric === "net" ? money : count} emptyText={t("reports.noData")} action={toggle} />;
 }
 
 function OrderStatus({ data }) {
   const { t } = useI18n();
   return (
-    <BarList
+    <SplitBar
       title={t("dashboard.w.orderStatus")}
       subtitle={t("dashboard.inPeriod")}
-      items={ORDER_STATUSES.filter((s) => data.counts[s]).map((s) => ({ key: s, label: t(`orders.status.${s}`), value: data.counts[s] }))}
+      totalLabel={t("dashboard.chart.totalOrders")}
+      items={ORDER_STATUSES.map((s, i) => ({ key: s, label: t(`orders.status.${s}`), value: data.counts[s] || 0, color: catColor(i) }))}
       format={(v) => String(v)}
       emptyText={t("dashboard.noOrders")}
       action={<MoreLink href={orderHref.list}>{t("dashboard.all")}</MoreLink>}
@@ -55,10 +75,11 @@ function PaymentMethods({ data }) {
   const { t } = useI18n();
   const money = useMoney();
   return (
-    <BarList
+    <SplitBar
       title={t("dashboard.w.paymentMethods")}
       subtitle={t("dashboard.received", { amount: money(data.totals.net) })}
-      items={data.methods.map((m) => ({ key: m.method, label: t(`reports.value.method.${m.method}`), value: m.net }))}
+      totalLabel={t("dashboard.chart.received")}
+      items={data.methods.map((m) => ({ key: m.method, label: t(`reports.value.method.${m.method}`), value: m.net, color: methodColor(m.method) }))}
       format={money}
       emptyText={t("reports.noData")}
       action={<MoreLink href={reportsHref.tab("payments")}>{t("dashboard.report")}</MoreLink>}
@@ -73,7 +94,7 @@ function DeliveryStats({ data }) {
     <Panel title={t("dashboard.w.delivery")} action={<MoreLink href={reportsHref.tab("delivery")}>{t("dashboard.report")}</MoreLink>}>
       <div className="grid grid-cols-2 gap-3">
         <StatTile icon="truck" label={t("reports.kpi.delivered")} value={d.delivered} sub={t("reports.kpi.assignedSub", { count: d.assigned })} />
-        <StatTile icon="badgeCheck" label={t("reports.kpi.successRate")} value={pct(d.successRate)} sub={t("reports.kpi.failedSub", { count: d.failed })} warn={d.failed > 0} />
+        <Meter label={t("reports.kpi.successRate")} value={d.successRate} sub={t("reports.kpi.failedSub", { count: d.failed })} warn={d.failed > 0} />
       </div>
     </Panel>
   );
@@ -104,6 +125,9 @@ function ProfitTiles({ totals }) {
       <div className="grid grid-cols-2 gap-3">
         <StatTile icon="rupee" label={t("reports.kpi.grossProfit")} value={money(totals.grossProfit)} sub={t("reports.kpi.marginSub", { pct: pct(totals.grossMargin) })} />
         <StatTile icon="wallet" label={t("reports.kpi.netProfit")} value={money(totals.netProfit)} sub={t("reports.kpi.expensesSub", { amount: money(totals.expenses) })} warn={totals.netProfit < 0} />
+      </div>
+      <div className="mt-3">
+        <Meter label={t("dashboard.chart.margin")} value={totals.grossMargin} />
       </div>
     </Panel>
   );
@@ -204,10 +228,10 @@ function AdminKpis({ data }) {
   const money = useMoney();
   return (
     <TileRow>
-      <StatTile icon="store" label={t("dashboard.kpi.shops")} value={data.shops.active} sub={t("dashboard.kpi.ofTotal", { count: data.shops.total })} />
-      <StatTile icon="users" label={t("dashboard.kpi.users")} value={data.users.total} sub={t("dashboard.kpi.usersSub", { customers: data.users.customers, partners: data.users.partners })} />
-      {data.sales && <StatTile icon="trendingUp" label={t("reports.kpi.netSales")} value={money(data.sales.net)} sub={t("dashboard.inPeriod")} />}
-      {data.sales && <StatTile icon="cart" label={t("reports.kpi.orders")} value={data.sales.orders} sub={t("reports.kpi.avgSub", { avg: money(data.sales.avgOrder) })} />}
+      <StatTile tone={1} icon="store" label={t("dashboard.kpi.shops")} value={data.shops.active} sub={t("dashboard.kpi.ofTotal", { count: data.shops.total })} />
+      <StatTile tone={3} icon="users" label={t("dashboard.kpi.users")} value={data.users.total} sub={t("dashboard.kpi.usersSub", { customers: data.users.customers, partners: data.users.partners })} />
+      {data.sales && <StatTile tone={2} icon="trendingUp" label={t("reports.kpi.netSales")} value={money(data.sales.net)} sub={t("dashboard.inPeriod")} />}
+      {data.sales && <StatTile tone={4} icon="cart" label={t("reports.kpi.orders")} value={data.sales.orders} sub={t("reports.kpi.avgSub", { avg: money(data.sales.avgOrder) })} />}
     </TileRow>
   );
 }
@@ -220,7 +244,9 @@ function AdminTopShops({ data }) {
 
 function AdminUsers({ data }) {
   const { t } = useI18n();
-  return <BarList title={t("dashboard.w.users")} items={Object.entries(data.byRole).map(([k, v]) => ({ key: k, label: t(`dashboard.role.${k}`) === `dashboard.role.${k}` ? k : t(`dashboard.role.${k}`), value: v }))} format={(v) => String(v)} emptyText={t("reports.noData")} action={<MoreLink href="/dashboard/users">{t("dashboard.all")}</MoreLink>} />;
+  const ROLES = ["CUSTOMER", "DELIVERY_PARTNER", "SHOP_ADMIN", "SUPER_ADMIN"];
+  const keys = [...ROLES, ...Object.keys(data.byRole).filter((k) => !ROLES.includes(k))];
+  return <SplitBar title={t("dashboard.w.users")} subtitle={t("dashboard.chart.total", { count: Object.values(data.byRole).reduce((s, v) => s + v, 0) })} totalLabel={t("dashboard.chart.users")} items={keys.map((k, i) => ({ key: k, label: t(`dashboard.role.${k}`) === `dashboard.role.${k}` ? k : t(`dashboard.role.${k}`), value: data.byRole[k] || 0, color: catColor(i) }))} format={count} emptyText={t("reports.noData")} action={<MoreLink href="/dashboard/users">{t("dashboard.all")}</MoreLink>} />;
 }
 
 function ShopToday({ data }) {
@@ -229,10 +255,10 @@ function ShopToday({ data }) {
   return (
     <div className="space-y-3">
       <TileRow>
-        {data.sales && <StatTile icon="trendingUp" label={t("dashboard.kpi.todaySales")} value={money(data.sales.net)} sub={t("reports.kpi.ordersCount", { count: data.sales.orders })} />}
-        {data.collected !== null && <StatTile icon="received" label={t("dashboard.kpi.todayCollected")} value={money(data.collected)} />}
-        <StatTile icon="clock" label={t("dashboard.kpi.toConfirm")} value={data.toConfirm} warn={data.toConfirm > 0} sub={t("dashboard.kpi.needsAction")} />
-        <StatTile icon="package" label={t("dashboard.kpi.toPack")} value={data.toPack} sub={t("dashboard.kpi.readyOut", { ready: data.ready, out: data.outForDelivery })} />
+        {data.sales && <StatTile tone={1} icon="trendingUp" label={t("dashboard.kpi.todaySales")} value={money(data.sales.net)} sub={t("reports.kpi.ordersCount", { count: data.sales.orders })} />}
+        {data.collected !== null && <StatTile tone={2} icon="received" label={t("dashboard.kpi.todayCollected")} value={money(data.collected)} />}
+        <StatTile tone={3} icon="clock" label={t("dashboard.kpi.toConfirm")} value={data.toConfirm} warn={data.toConfirm > 0} sub={t("dashboard.kpi.needsAction")} />
+        <StatTile tone={4} icon="package" label={t("dashboard.kpi.toPack")} value={data.toPack} sub={t("dashboard.kpi.readyOut", { ready: data.ready, out: data.outForDelivery })} />
       </TileRow>
     </div>
   );
@@ -244,10 +270,10 @@ function ShopKpis({ data }) {
   return (
     <div className="space-y-3">
       <TileRow>
-        <StatTile icon="trendingUp" label={t("reports.kpi.netSales")} value={money(data.netSales)} sub={t("reports.kpi.ordersSub", { count: data.orders, avg: money(data.avgOrder) })} />
-        <StatTile icon="rupee" label={t("reports.kpi.grossProfit")} value={money(data.grossProfit)} sub={t("reports.kpi.expensesSub", { amount: money(data.grossProfit - data.netProfit) })} />
-        <StatTile icon="received" label={t("reports.kpi.collected")} value={money(data.collected)} />
-        <StatTile icon="clock" label={t("reports.kpi.pendingDue")} value={money(data.pendingDue)} warn={data.pendingDue > 0} />
+        <StatTile tone={1} icon="trendingUp" label={t("reports.kpi.netSales")} value={money(data.netSales)} sub={t("reports.kpi.ordersSub", { count: data.orders, avg: money(data.avgOrder) })} />
+        <StatTile tone={2} icon="rupee" label={t("reports.kpi.grossProfit")} value={money(data.grossProfit)} sub={t("reports.kpi.expensesSub", { amount: money(data.grossProfit - data.netProfit) })} />
+        <StatTile tone={3} icon="received" label={t("reports.kpi.collected")} value={money(data.collected)} />
+        <StatTile tone={4} icon="clock" label={t("reports.kpi.pendingDue")} value={money(data.pendingDue)} warn={data.pendingDue > 0} />
       </TileRow>
       {data.uncostedRevenue > 0 && <p className="text-xs text-muted">{t("dashboard.uncosted")}</p>}
     </div>
@@ -286,10 +312,10 @@ function CustomerSummary({ data }) {
   const money = useMoney();
   return (
     <TileRow>
-      <StatTile icon="cart" label={t("dashboard.kpi.myOrders")} value={data.total} />
-      <StatTile icon="truck" label={t("dashboard.kpi.active")} value={data.active} />
-      <StatTile icon="badgeCheck" label={t("dashboard.kpi.delivered")} value={data.delivered} />
-      {data.due !== null && <StatTile icon="wallet" label={t("dashboard.kpi.toPay")} value={money(data.due)} warn={data.due > 0} />}
+      <StatTile tone={1} icon="cart" label={t("dashboard.kpi.myOrders")} value={data.total} />
+      <StatTile tone={3} icon="truck" label={t("dashboard.kpi.active")} value={data.active} />
+      <StatTile tone={2} icon="badgeCheck" label={t("dashboard.kpi.delivered")} value={data.delivered} />
+      {data.due !== null && <StatTile tone={4} icon="wallet" label={t("dashboard.kpi.toPay")} value={money(data.due)} warn={data.due > 0} />}
     </TileRow>
   );
 }
@@ -368,7 +394,7 @@ function DeliveryPerformance({ data }) {
     <Panel title={t("dashboard.w.performance")}>
       <div className="grid grid-cols-2 gap-3">
         <StatTile icon="badgeCheck" label={t("dashboard.kpi.deliveredAll")} value={data.delivered} sub={t("dashboard.kpi.last30", { count: data.deliveredLast30 })} />
-        <StatTile icon="trendingUp" label={t("reports.kpi.successRate")} value={pct(data.successRate)} sub={data.avgDeliveryMinutes === null ? null : t("reports.minutes", { count: data.avgDeliveryMinutes })} />
+        <Meter label={t("reports.kpi.successRate")} value={data.successRate} sub={data.avgDeliveryMinutes === null ? null : t("reports.minutes", { count: data.avgDeliveryMinutes })} />
       </div>
     </Panel>
   );
@@ -432,10 +458,11 @@ function DeliveryCompleted({ data }) {
 function AdminShopsStatus({ data }) {
   const { t } = useI18n();
   return (
-    <BarList
+    <SplitBar
       title={t("dashboard.w.shopsStatus")}
-      items={["active", "inactive", "suspended"].map((k) => ({ key: k, label: t(`shops.status.${k}`), value: data[k] }))}
-      format={(v) => String(v)}
+      totalLabel={t("dashboard.chart.shops")}
+      items={["active", "inactive", "suspended"].map((k, i) => ({ key: k, label: t(`shops.status.${k}`), value: data[k], color: catColor(i) }))}
+      format={count}
       emptyText={t("reports.noData")}
       action={<MoreLink href="/dashboard/shops">{t("dashboard.all")}</MoreLink>}
     />

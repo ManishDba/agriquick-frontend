@@ -64,7 +64,7 @@ export default function AnnouncementsPage() {
       </form>
 
       <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
-        <h2 className="border-b border-border px-4 py-3 font-heading text-base font-semibold">{t("admin.announce.history")}</h2>
+        <h2 className="border-b border-border px-4 py-3 font-heading text-lg font-semibold sm:text-base">{t("admin.announce.history")}</h2>
         {list.error && <div className="p-4"><ErrorBanner error={list.error} onRetry={() => list.refetch()} /></div>}
         {list.isPending ? (
           <SkeletonRows rows={3} />

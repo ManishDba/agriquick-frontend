@@ -16,7 +16,7 @@ export default function PageHeader({ eyebrow, title, description, actions }) {
       <>
         {createPortal(
           <div className="min-w-0">
-            <h1 className="truncate font-heading text-lg font-bold leading-tight tracking-tight sm:text-xl">{title}</h1>
+            <h1 className="truncate font-heading text-[22px] font-bold leading-tight tracking-tight sm:text-xl">{title}</h1>
             {description && (
               <p className="truncate text-xs text-muted sm:text-sm" title={typeof description === "string" ? description : undefined}>
                 {description}

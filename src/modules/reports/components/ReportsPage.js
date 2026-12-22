@@ -83,7 +83,7 @@ export default function ReportsPage() {
                 role="tab"
                 aria-selected={tab === tb}
                 onClick={() => setTab(tb)}
-                className={`flex items-center gap-1.5 rounded-theme px-3 py-2 text-sm font-semibold transition-colors ${tab === tb ? "bg-surface text-text shadow-card" : "text-muted hover:text-text"}`}
+                className={`flex min-h-11 items-center gap-1.5 rounded-theme px-3 py-2 text-sm font-semibold transition-colors sm:min-h-0 ${tab === tb ? "bg-surface text-text shadow-card" : "text-muted hover:text-text"}`}
               >
                 <Icon name={TAB_ICON[tb]} size={16} />
                 {t(`reports.tabs.${tb}`)}

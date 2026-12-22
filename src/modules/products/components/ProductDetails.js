@@ -144,7 +144,7 @@ function ProductDetails({ productId }) {
 
       {/* Pack sizes aur daam */}
       <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
-        <h2 className="border-b border-border p-4 font-heading text-base font-semibold">{t("products.detail.variants")}</h2>
+        <h2 className="border-b border-border p-4 font-heading text-lg font-semibold sm:text-base">{t("products.detail.variants")}</h2>
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <thead className="border-b border-border bg-surface-muted">

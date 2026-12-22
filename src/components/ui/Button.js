@@ -10,10 +10,11 @@ const VARIANTS = {
   dangerOutline: "border border-border bg-surface text-danger hover:border-danger",
 };
 
+// Phone (sm se neeche): app jaisa - md 48px, sm 44px, icon 44x44 (ungli ke liye). Badi screen: pehle jaisa.
 const SIZES = {
-  sm: "px-2.5 py-1.5 text-xs gap-1.5",
-  md: "px-4 py-2.5 text-sm gap-2",
-  icon: "p-2",
+  sm: "min-h-11 px-3 py-2 text-sm gap-1.5 sm:min-h-0 sm:px-2.5 sm:py-1.5 sm:text-xs",
+  md: "min-h-12 px-4 py-2.5 text-[15px] gap-2 sm:min-h-0 sm:text-sm",
+  icon: "min-h-11 min-w-11 p-2 sm:min-h-0 sm:min-w-0",
 };
 
 export default function Button({
@@ -32,7 +33,7 @@ export default function Button({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`inline-flex items-center justify-center rounded-theme font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
+      className={`inline-flex touch-manipulation items-center justify-center rounded-xl font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] sm:rounded-theme disabled:cursor-not-allowed disabled:opacity-60 ${VARIANTS[variant]} ${SIZES[size]} ${className}`}
       {...props}
     >
       {loading ? (

@@ -32,7 +32,7 @@ export default function Providers({ children }) {
         </I18nProvider>
       </ThemeProvider>
       {/* Sirf development mein dikhta hai (production build mein apne aap hat jata hai) */}
-      <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />
+      <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-right" />
     </QueryClientProvider>
   );
 }

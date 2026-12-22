@@ -17,6 +17,7 @@ import { cartHref } from "../config/navigation";
 import ShoppingFrame from "./ShoppingFrame";
 import ProductCard from "./ProductCard";
 import QuantityStepper from "./QuantityStepper";
+import StickyActionBar from "@/components/mobile/StickyActionBar";
 
 // Customer ka product page (/dashboard/catalog/product?id=&shop=): tasveerein, vivaran, rating, pack, maatra, cart,
 // wishlist; neeche ratings & reviews. ?shop= diya ho (jaise "Mere reviews" se) to wahi shop chuni jaati hai.
@@ -191,9 +192,11 @@ function ProductBody({ id, shopId }) {
 
           <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
             {canAdd && <QuantityStepper value={quantity} max={maxQty} onChange={setQty} label={t("cart.product.quantity")} />}
-            <Button icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="min-w-48 flex-1 py-3">
-              {t("cart.product.addToCart")}
-            </Button>
+            <span className="hidden min-w-48 flex-1 lg:flex">
+              <Button icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="flex-1 py-3">
+                {t("cart.product.addToCart")}
+              </Button>
+            </span>
             <Button
               variant="secondary"
               icon="heart"
@@ -219,6 +222,18 @@ function ProductBody({ id, shopId }) {
 
       <RelatedProducts product={product} shopId={shopId} />
       {isFeatureEnabled("reviews") && <ProductReviews productId={product.id} />}
+      {/* Phone: daam + "Cart mein daalo" hamesha neeche dikhe */}
+      {variant && (
+        <StickyActionBar>
+          <span className="min-w-0">
+            <span className="block truncate text-xs text-muted">{variant.name}</span>
+            <span className="block truncate font-heading text-lg font-bold tabular-nums">{formatMoney(variant.price, locale)}</span>
+          </span>
+          <Button icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="flex-1">
+            {t("cart.product.addToCart")}
+          </Button>
+        </StickyActionBar>
+      )}
     </div>
   );
 }

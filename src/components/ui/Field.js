@@ -2,7 +2,7 @@ import { useId } from "react";
 
 // Form fields: label + control + hint/error ek jaise har jagah.
 export const controlClass =
-  "w-full rounded-theme border bg-surface px-3.5 py-2.5 text-sm text-text outline-none transition-colors duration-150 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted";
+  "w-full min-h-12 rounded-xl border bg-surface px-3.5 py-2.5 text-base text-text outline-none sm:min-h-0 sm:rounded-theme sm:text-sm transition-colors duration-150 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted";
 
 const borderFor = (error) => (error ? "border-danger" : "border-border");
 

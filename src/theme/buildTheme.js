@@ -64,7 +64,7 @@ const fontVar = (key) => (FONT_OPTIONS[key] ? `var(${FONT_OPTIONS[key].cssVar})`
 export const buildTheme = (overrides = {}) => {
   const layout = {
     density: overrides.layout?.density || "comfortable",
-    sidebar: overrides.layout?.sidebar || "brand",
+    sidebar: overrides.layout?.sidebar || "light", // design: safed sidebar; Settings > Theme se hara (brand)
     contentWidth: overrides.layout?.contentWidth || "default",
   };
   return {

@@ -33,7 +33,7 @@ function Loader({ name, params, children }) {
 }
 
 const Tiles = ({ children }) => <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">{children}</div>;
-const Grid = ({ children }) => <div className="grid gap-5 lg:grid-cols-2">{children}</div>;
+const Grid = ({ children }) => <div className="grid grid-cols-1 gap-5 lg:grid-cols-2 [&>*]:min-w-0">{children}</div>;
 
 function UncostedNote({ amount }) {
   const { t, money } = useFmt();

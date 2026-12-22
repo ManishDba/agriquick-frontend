@@ -32,7 +32,7 @@ export default function KhataChart({ monthly }) {
     <section className="rounded-card border border-border bg-surface p-5 shadow-card" aria-labelledby="khata-chart-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 id="khata-chart-title" className="font-heading text-base font-semibold">
+          <h2 id="khata-chart-title" className="font-heading text-lg font-semibold sm:text-base">
             {t("khata.chart.title")}
           </h2>
           <p className="text-xs text-muted">{t("khata.chart.subtitle")}</p>

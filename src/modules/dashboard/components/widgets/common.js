@@ -22,7 +22,7 @@ export function Empty({ children }) {
 
 export function MoreLink({ href, children }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">
+    <Link href={href} className="-my-3 inline-flex items-center gap-1 py-3 text-sm font-semibold text-primary hover:underline">
       {children}
       <Icon name="chevronRight" size={14} />
     </Link>
@@ -34,7 +34,7 @@ export function Panel({ title, action, children }) {
   return (
     <section className="h-full rounded-card border border-border bg-surface p-4 shadow-card sm:p-5">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="font-heading text-base font-semibold">{title}</h3>
+        <h3 className="font-heading text-lg font-semibold sm:text-base">{title}</h3>
         {action}
       </div>
       {children}

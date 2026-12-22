@@ -29,6 +29,15 @@
   --aq-chart-udhar: #e76624;
   --aq-chart-collected: #176b3a;
   --aq-chart-primary: #176b3a; /* reports: ek series (validator: light #ffffff PASS) */
+  /* Dashboard: hisson ke rang, tay kram (validator light #ffffff: sab PASS, 4 halke rang -> naam + aankda saath) */
+  --aq-cat-1: #176b3a;
+  --aq-cat-2: #f47230;
+  --aq-cat-3: #257de0;
+  --aq-cat-4: #f2a600;
+  --aq-cat-5: #ee7fac;
+  --aq-cat-6: #6a4ce2;
+  --aq-cat-7: #00b894;
+  --aq-cat-8: #ec4647;
   --aq-sidebar: #176b3a;
   --aq-sidebar-foreground: #ffffff;
   --aq-sidebar-muted: #c1ffd4;
@@ -64,6 +73,15 @@
   --aq-chart-udhar: #e76624;
   --aq-chart-collected: #43b572;
   --aq-chart-primary: #43b572; /* reports: ek series (validator: dark #161f19 PASS) */
+  /* Hisson ke rang - dark (validator dark #161f19 PASS; 7-8 jodi 7.8 -> list ke naam saath) */
+  --aq-cat-1: #43b572;
+  --aq-cat-2: #e76624;
+  --aq-cat-3: #338ced;
+  --aq-cat-4: #d28e05;
+  --aq-cat-5: #e24d8b;
+  --aq-cat-6: #9887ef;
+  --aq-cat-7: #00a888;
+  --aq-cat-8: #eb6263;
   --aq-sidebar: #102419;
   --aq-sidebar-foreground: #e1e9e2;
   --aq-sidebar-muted: #9fc9ad;
@@ -131,4 +149,44 @@ h1,
 h2,
 h3 {
   font-family: var(--font-heading);
+}
+
+/* Sidebar (chhota) ka tairta card */
+@keyframes aq-fly-in {
+  from { opacity: 0; transform: translateX(-6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Phone menu drawer */
+@keyframes aq-slide-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+@keyframes aq-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* App jaisa touch: tap par grey chamak nahi, double-tap zoom ki deri nahi, text apne aap bada nahi */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+a, button, [role="button"], [role="tab"], [role="radio"], label, summary {
+  touch-action: manipulation;
+}
+/* Bottom sheet neeche se */
+@keyframes aq-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+/* Install ki hui app (standalone): browser jaisa text select / pull-to-refresh ka uchhal nahi */
+@media (display-mode: standalone) {
+  body { overscroll-behavior-y: none; }
+  nav, header, button { -webkit-user-select: none; user-select: none; }
+}
+/* Bottom sheet header ke andar hai: khula ho to header ko tab bar (z-30) se upar le aao */
+header:has(.aq-sheet) {
+  z-index: 60;
 }

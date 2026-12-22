@@ -20,15 +20,15 @@ export default function BottomTabBar({ tabs, label }) {
                   <Icon name={tab.icon} size={22} strokeWidth={tab.active ? 2.4 : 2} />
                 </span>
                 {tab.badge > 0 && (
-                  <span className="absolute -right-0.5 -top-1 h-4 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] font-bold leading-4 tabular-nums text-accent-foreground">
-                    {tab.badge > 99 ? "99+" : tab.badge}
+                  <span className="absolute right-1.5 -top-1 h-[18px] min-w-[18px] rounded-full bg-danger px-1 text-center text-[11px] font-bold leading-[18px] tabular-nums text-surface">
+                    {tab.badge > 9 ? "9+" : tab.badge}
                   </span>
                 )}
               </span>
-              <span className="max-w-full truncate text-[11px] font-semibold leading-tight">{tab.label}</span>
+              <span className="max-w-full truncate text-xs font-semibold leading-tight">{tab.label}</span>
             </>
           );
-          const cls = `flex min-h-14 w-full flex-col items-center justify-center gap-0.5 px-1 py-1.5 transition-colors ${tab.active ? "text-primary" : "text-muted hover:text-text"}`;
+          const cls = `flex min-h-14 w-full touch-manipulation flex-col items-center justify-center gap-0.5 px-1 py-1.5 transition-[color,transform] active:scale-95 ${tab.active ? "text-primary" : "text-muted hover:text-text"}`;
           return (
             <li key={tab.key}>
               {tab.href ? (

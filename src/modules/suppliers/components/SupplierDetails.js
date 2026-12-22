@@ -78,7 +78,7 @@ function SupplierDetails({ supplierId }) {
       {/* Hisaab */}
       <section className="rounded-card border border-border bg-surface p-5 shadow-card">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <h2 className="flex items-center gap-2 font-heading text-base font-semibold">
+          <h2 className="flex items-center gap-2 font-heading text-lg font-semibold sm:text-base">
             <Icon name="rupee" className="text-primary" />
             {t("suppliers.detail.accounts")}
           </h2>
@@ -164,7 +164,7 @@ function TransactionHistory({ supplierId }) {
   return (
     <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
-        <h2 className="font-heading text-base font-semibold">{t("suppliers.detail.history")}</h2>
+        <h2 className="font-heading text-lg font-semibold sm:text-base">{t("suppliers.detail.history")}</h2>
         <SegmentedControl
           label={t("suppliers.detail.colType")}
           value={type}

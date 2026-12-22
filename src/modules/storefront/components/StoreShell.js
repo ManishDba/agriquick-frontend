@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Icon } from "@/components/ui";
@@ -20,6 +20,20 @@ export const catalogHref = (params = {}) => {
   return `${cartHref.catalog}${qs ? `?${qs}` : ""}`;
 };
 
+// Shreni (category slug) -> icon (home ki tiles + menu bar ka dropdown)
+const CATEGORY_ICON = {
+  fertilizers: "package",
+  seeds: "sprout",
+  pesticides: "shield",
+  insecticides: "bug",
+  herbicides: "leaf",
+  fungicides: "shieldCheck",
+  "plant-growth-regulators": "flask",
+  "farm-equipment": "tractor",
+};
+export const categoryIcon = (slug) => CATEGORY_ICON[slug] || "package";
+const ORDERS_HREF = "/dashboard/orders";
+
 export default function StoreShell({ children, wide = true }) {
   const { shopId, shop: shopRef } = useShoppingShop();
   const store = useStorefront(shopId);
@@ -29,8 +43,8 @@ export default function StoreShell({ children, wide = true }) {
     <div className="flex min-h-dvh flex-col bg-background pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
       <GuestCartSync />
       <TopBar shop={shop} />
-      <StoreHeader shopId={shopId} />
-      <CustomerNav />
+      <StoreHeader shopId={shopId} shop={shop} categories={store.data?.categories || []} />
+      <StoreNav categories={store.data?.categories || []} />
       <main className={`mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-6 pb-16 lg:px-8 xl:px-12 ${wide ? "" : "max-w-5xl"}`}>{children}</main>
       <StoreFooter shop={shop} categories={store.data?.categories || []} />
       <StoreTabBar shopId={shopId} />
@@ -45,15 +59,15 @@ function TopBar({ shop }) {
   const place = [shop.address, shop.city].filter(Boolean).join(", ");
   return (
     // Phone: ek hi line (naam + call); tablet / badi screen: pata + helpline bhi
-    <div className="bg-primary text-primary-foreground">
+    <div className="hidden border-b border-border bg-surface-muted text-muted md:block">
       <div className="flex w-full items-center justify-between gap-2 px-4 py-1.5 text-sm md:flex-wrap md:py-2 lg:px-8 xl:px-12">
         <span className="flex min-w-0 items-center gap-2">
-          <Icon name="store" size={16} className="text-accent" />
-          <span className="truncate">{shop.name}</span>
-          {place && <span className="hidden text-primary-container md:inline">· {place}</span>}
+          <Icon name="mapPin" size={16} className="text-primary" />
+          <span className="truncate font-semibold text-text">{shop.name}</span>
+          {place && <span className="hidden md:inline">· {place}</span>}
         </span>
         {shop.phone && (
-          <a href={`tel:${shop.phone}`} aria-label={t("store.helpline", { phone: shop.phone })} className="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-primary-container hover:text-primary-foreground">
+          <a href={`tel:${shop.phone}`} aria-label={t("store.helpline", { phone: shop.phone })} className="flex shrink-0 items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
             <Icon name="phone" size={14} />
             <span className="hidden md:inline">{t("store.helpline", { phone: shop.phone })}</span>
           </a>
@@ -63,25 +77,53 @@ function TopBar({ shop }) {
   );
 }
 
-function StoreHeader({ shopId }) {
+function StoreHeader({ shopId, shop, categories }) {
   const { t } = useI18n();
   const router = useRouter();
   const { status, user } = useAuth();
   const cart = useCart(shopId);
   const count = cart.data?.summary?.itemCount || 0;
   const [q, setQ] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const atHome = pathname === "/";
+  // Wapas: app ke andar se aaye to pichla page, seedha link se khula to home
+  const goBack = () => (window.history.length > 1 ? router.back() : router.push("/"));
   const search = (e) => {
     e.preventDefault();
     router.push(catalogHref({ q: q.trim() }));
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-surface">
-      <div className="flex w-full items-center justify-between gap-4 px-4 py-3 lg:px-8 xl:px-12">
-        <Link href="/" className="flex min-w-0 items-center gap-2.5 md:max-w-xs lg:max-w-sm">
-          <BrandLogo size={40} />
-          <span className="hidden text-xs font-semibold text-muted xl:inline">{t("store.tagline")}</span>
-        </Link>
+    // Phone (design): hara header - menu, logo, cart ek line mein, neeche safed khoj. Tablet / PC: safed header.
+    <header className="sticky top-0 z-30 bg-primary pt-[env(safe-area-inset-top)] text-primary-foreground md:border-b md:border-border md:bg-surface md:text-text">
+      <div className="flex w-full items-center justify-between gap-3 px-4 py-2.5 md:gap-4 md:py-3 lg:px-8 xl:px-12">
+        <div className="flex min-w-0 items-center gap-1.5 md:gap-2.5">
+          {/* Phone: andar ke page par "wapas" (app jaisa); home par menu. Tablet: hamesha menu */}
+          {!atHome && (
+            <button type="button" onClick={goBack} aria-label={t("common.back")} className="-ml-2 flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-full hover:bg-primary-foreground/10 active:scale-95 md:hidden">
+              <Icon name="arrowLeft" size={22} />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-label={t("common.openMenu")}
+            aria-expanded={menuOpen}
+            className={`-ml-2 h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-full hover:bg-primary-foreground/10 active:scale-95 md:flex md:text-muted md:hover:bg-surface-muted lg:hidden ${atHome ? "flex" : "hidden"}`}
+          >
+            <Icon name="menu" size={22} />
+          </button>
+          <Link href="/" className="flex min-w-0 items-center gap-2.5 md:max-w-xs lg:max-w-sm">
+            <span className="min-w-0 md:hidden">
+              <BrandLogo size={34} inverse />
+            </span>
+            <span className="hidden min-w-0 md:block">
+              <BrandLogo size={40} />
+            </span>
+            <span className="hidden text-xs font-semibold text-muted xl:inline">{t("store.tagline")}</span>
+          </Link>
+        </div>
         <form onSubmit={search} role="search" className="hidden max-w-2xl flex-1 md:flex">
           <label className="relative flex w-full items-center">
             <span className="sr-only">{t("common.search")}</span>
@@ -99,18 +141,22 @@ function StoreHeader({ shopId }) {
           <span className="hidden sm:block">
             <LanguageToggle />
           </span>
-          {/* Cart ke paas: app install + share (aasani se) */}
-          <AppActions />
+          {/* Cart ke paas: app install + share (aasani se). Phone par menu mein */}
+          <span className="hidden items-center gap-2 md:flex md:gap-3">
+            <AppActions />
+          </span>
           {status === "authenticated" ? (
             <>
-              <NotificationBell />
-              <UserMenu />
+              <NotificationBell onBrand />
+              <span className="hidden md:block">
+                <UserMenu />
+              </span>
             </>
           ) : (
             <Link
               href={`${LOGIN_PATH}?next=/`}
               aria-label={t("store.loginSignup")}
-              className="inline-flex items-center gap-1.5 rounded-theme border border-border px-2.5 py-2 text-sm font-semibold hover:bg-surface-tint sm:px-3"
+              className="hidden items-center gap-1.5 rounded-theme border border-border px-2.5 py-2 text-sm font-semibold hover:bg-surface-tint sm:inline-flex sm:px-3"
             >
               <Icon name="user" size={16} className="text-muted" />
               <span className="hidden sm:inline">{t("store.loginSignup")}</span>
@@ -119,18 +165,21 @@ function StoreHeader({ shopId }) {
           <Link
             href={cartHref.cart}
             aria-label={t("store.cartAria", { count })}
-            className="relative hidden items-center gap-2 rounded-theme bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground sm:px-4 lg:inline-flex"
+            // Phone: gol button (bell jaisa); badi screen: "Cart" likha. Ginti dono par kone mein laal gol (bell jaisi)
+            className="relative inline-flex h-11 w-11 touch-manipulation items-center justify-center gap-2 rounded-full text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10 active:scale-95 sm:h-10 sm:w-auto sm:rounded-theme sm:border-transparent sm:bg-primary-foreground/15 sm:px-4 md:bg-primary md:hover:bg-secondary md:hover:text-secondary-foreground"
           >
-            <Icon name="cart" size={18} />
+            <Icon name="cart" size={20} />
             <span className="hidden sm:inline">{t("store.cart")}</span>
-            <span role="status" className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold tabular-nums text-accent-foreground">
-              {count}
-            </span>
+            {count > 0 && (
+              <span aria-hidden className="absolute -right-0.5 -top-0.5 min-w-5 rounded-full bg-danger px-1 text-center text-[11px] font-bold leading-5 tabular-nums text-surface sm:-right-1.5 sm:-top-1.5">
+                {count > 9 ? "9+" : count}
+              </span>
+            )}
           </Link>
         </div>
       </div>
       {/* Mobile: khoj neeche */}
-      <form onSubmit={search} role="search" className="border-t border-border px-4 py-2 md:hidden">
+      <form onSubmit={search} role="search" className="px-4 pb-3 md:hidden">
         <label className="relative flex items-center">
           <span className="sr-only">{t("common.search")}</span>
           <Icon name="search" size={18} className="pointer-events-none absolute left-4 text-muted" />
@@ -139,63 +188,261 @@ function StoreHeader({ shopId }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t("store.searchPlaceholder")}
-            className="w-full rounded-full border border-border bg-background py-2 pl-11 pr-4 text-sm outline-none focus:border-primary"
+            className="w-full rounded-theme border border-transparent bg-surface py-2.5 pl-11 pr-4 text-sm text-text shadow-card outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
           />
         </label>
       </form>
+      {menuOpen && <StoreMenu shop={shop} categories={categories} onClose={() => setMenuOpen(false)} />}
     </header>
   );
 }
 
-/** Mobile / tablet (ui/pwa_mobile_customer_*): Home, Catalog, Cart (ginti), Account (guest: login) */
-function StoreTabBar({ shopId }) {
+/** Phone / tablet ka menu (☰): dukaan, pages, categories, bhasha, app install / share */
+function StoreMenu({ shop, categories, onClose }) {
   const { t } = useI18n();
   const pathname = usePathname();
-  const { status, user } = useAuth();
+  const { status, user, can } = useAuth();
+  const authed = status === "authenticated";
+  const mine = authed ? getNavigation(can, user?.role?.scope, user?.role?.key).filter((i) => ![cartHref.catalog, cartHref.cart].includes(i.href)) : [];
+  const panel = useRef(null);
+  useEffect(() => {
+    panel.current?.focus();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden"; // peeche ka page na sarke
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+  const on = (href) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+  const row = (href, icon, label) => (
+    <li key={href}>
+      <Link
+        href={href}
+        onClick={onClose}
+        aria-current={on(href) ? "page" : undefined}
+        className={`flex items-center gap-3 rounded-theme px-3 py-2.5 text-sm font-semibold transition-colors ${on(href) ? "bg-surface-tint text-primary" : "hover:bg-surface-muted"}`}
+      >
+        <Icon name={icon} size={18} className="text-primary" />
+        <span className="min-w-0 truncate">{label}</span>
+      </Link>
+    </li>
+  );
+  const top = categories.filter((c) => !c.parentId);
+  return (
+    <div className="fixed inset-0 z-50 text-text lg:hidden" onKeyDown={(e) => e.key === "Escape" && onClose()}>
+      <button type="button" aria-label={t("common.close")} onClick={onClose} className="absolute inset-0 bg-black/50 motion-safe:animate-[aq-fade-in_150ms_ease-out]" />
+      <aside
+        ref={panel}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("common.mainNav")}
+        className="relative flex h-full w-80 max-w-[85vw] flex-col overflow-y-auto bg-surface shadow-raised outline-none motion-safe:animate-[aq-slide-in_200ms_ease-out]"
+      >
+        <div className="flex items-center justify-between gap-2 bg-primary px-4 py-3 text-primary-foreground">
+          <BrandLogo size={34} inverse />
+          <button type="button" onClick={onClose} aria-label={t("common.close")} className="shrink-0 rounded-theme p-2 hover:bg-primary-foreground/10">
+            <Icon name="close" size={20} />
+          </button>
+        </div>
+        {shop && (
+          <div className="border-b border-border px-4 py-3 text-sm">
+            <p className="flex items-center gap-2 font-semibold">
+              <Icon name="mapPin" size={16} className="shrink-0 text-primary" />
+              <span className="min-w-0 truncate">{shop.name}</span>
+            </p>
+            {[shop.address, shop.city].filter(Boolean).length > 0 && <p className="mt-0.5 pl-6 text-xs text-muted">{[shop.address, shop.city].filter(Boolean).join(", ")}</p>}
+            {shop.phone && (
+              <a href={`tel:${shop.phone}`} className="mt-2 ml-6 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline">
+                <Icon name="phone" size={14} />
+                {t("store.helpline", { phone: shop.phone })}
+              </a>
+            )}
+          </div>
+        )}
+        <nav className="flex flex-col gap-4 p-3">
+          <ul className="flex flex-col gap-0.5">
+            {row("/", "home", t("store.nav.home"))}
+            {row(cartHref.catalog, "store", t("store.nav.allProducts"))}
+            {!authed && row(`${LOGIN_PATH}?next=${encodeURIComponent(pathname || "/")}`, "user", t("store.loginSignup"))}
+          </ul>
+          {mine.length > 0 && (
+            <div>
+              <p className="px-3 pb-1 text-xs font-semibold text-muted">{t("store.nav.myAccount")}</p>
+              <ul className="flex flex-col gap-0.5">{mine.map((i) => row(i.href, i.icon, t(i.labelKeyByScope?.[user?.role?.scope] || i.labelKey)))}</ul>
+            </div>
+          )}
+          {top.length > 0 && (
+            <div>
+              <p className="px-3 pb-1 text-xs font-semibold text-muted">{t("store.nav.categories")}</p>
+              <ul className="flex flex-col gap-0.5">{top.map((c) => row(catalogHref({ category: c.id }), categoryIcon(c.slug), c.name))}</ul>
+            </div>
+          )}
+        </nav>
+        <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border p-4">
+          <LanguageToggle />
+          <AppActions />
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+/** Mobile / tablet (app jaisa): Home, Categories, Cart (ginti), Orders, Profile (guest: Login) */
+function StoreTabBar({ shopId }) {
+  const { t } = useI18n();
   const cart = useCart(shopId);
+  const cartCount = cart.data?.summary?.itemCount || 0;
+  const pathname = usePathname();
+  const { status, user } = useAuth();
+  const authed = status === "authenticated";
   const under = (p) => pathname === p || pathname.startsWith(`${p}/`);
-  const account = status === "authenticated" ? dashboardFor(user) : `${LOGIN_PATH}?next=${encodeURIComponent(pathname || "/")}`;
+  const loginTo = (next) => `${LOGIN_PATH}?next=${encodeURIComponent(next)}`;
   const tabs = [
     { key: "home", label: t("store.nav.home"), icon: "home", href: "/", active: pathname === "/" },
-    { key: "catalog", label: t("store.nav.catalog"), icon: "grid", href: cartHref.catalog, active: under(cartHref.catalog) },
-    { key: "cart", label: t("store.cart"), icon: "cart", href: cartHref.cart, active: under(cartHref.cart) || under(cartHref.checkout), badge: cart.data?.summary?.itemCount || 0 },
+    { key: "categories", label: t("store.nav.categories"), icon: "grid", href: cartHref.catalog, active: under(cartHref.catalog) },
+    { key: "cart", label: t("store.cart"), icon: "cart", href: cartHref.cart, active: under(cartHref.cart), badge: cartCount },
+    { key: "orders", label: t("store.nav.orders"), icon: "receipt", href: authed ? ORDERS_HREF : loginTo(ORDERS_HREF), active: under(ORDERS_HREF) },
     {
       key: "account",
-      label: t(status === "authenticated" ? "store.nav.account" : "store.nav.login"),
+      label: t(authed ? "store.nav.profile" : "store.nav.login"),
       icon: "user",
-      href: account,
-      active: status === "authenticated" && (under(dashboardFor(user)) || under("/dashboard/profile")),
+      href: authed ? dashboardFor(user) : loginTo(pathname || "/"),
+      active: authed && (under(dashboardFor(user)) || under("/dashboard/profile")),
     },
   ];
   return <BottomTabBar tabs={tabs} label={t("store.nav.tabs")} />;
 }
 
-/** Sub-header: login wale customer ke apne pages (orders, khata, wishlist...) - chhoti screen par sarakne wala */
-function CustomerNav() {
+/** Header ke neeche hari menu patti (design): Home, Categories (dropdown), All products + login wale customer ke pages */
+function StoreNav({ categories }) {
   const { t } = useI18n();
   const pathname = usePathname();
   const { status, user, can } = useAuth();
-  if (status !== "authenticated") return null;
-  const items = [{ href: "/", labelKey: "store.nav.home", icon: "home", exact: true }, ...getNavigation(can, user?.role?.scope, user?.role?.key)];
-  const active = (i) => (i.exact ? pathname === i.href : pathname === i.href || pathname.startsWith(`${i.href}/`) || Boolean(i.activePaths?.some((p) => pathname.startsWith(p))));
+  const authed = status === "authenticated";
+  // Shop / Cart patti mein alag se hain (All products, header ka cart)
+  const mine = authed ? getNavigation(can, user?.role?.scope, user?.role?.key).filter((i) => ![cartHref.catalog, cartHref.cart].includes(i.href)) : [];
+  const isOn = (i) => pathname === i.href || pathname.startsWith(`${i.href}/`) || Boolean(i.activePaths?.some((p) => pathname.startsWith(p)));
   return (
-    <nav aria-label={t("common.mainNav")} className="border-b border-border bg-surface">
-      <ul className="flex w-full gap-1 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] lg:px-8 xl:px-12 [&::-webkit-scrollbar]:hidden">
-        {items.map((i) => (
-          // Home / Shop / Cart: phone + tablet par neeche tab bar mein hain - yahan sirf badi screen par
-          <li key={i.href} className={`shrink-0 ${["/", cartHref.catalog, cartHref.cart].includes(i.href) ? "hidden lg:block" : ""}`}>
-            <Link
-              href={i.href}
-              aria-current={active(i) ? "page" : undefined}
-              className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${active(i) ? "bg-primary text-primary-foreground" : "text-muted hover:bg-surface-tint hover:text-text"}`}
-            >
-              <Icon name={i.icon} size={16} />
+    // Guest + phone: kuch nahi (neeche tabs). Login wala customer: phone par apne pages sarakne wali patti mein
+    <nav aria-label={t("common.mainNav")} className="hidden bg-primary text-primary-foreground lg:block">
+      <ul className="flex w-full items-center gap-1 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] lg:overflow-visible lg:px-8 xl:px-12 [&::-webkit-scrollbar]:hidden">
+        <li className="hidden shrink-0 lg:block">
+          <NavPill href="/" icon="home" on={pathname === "/"}>
+            {t("store.nav.home")}
+          </NavPill>
+        </li>
+        {categories.length > 0 && (
+          <li className="hidden shrink-0 lg:block">
+            <CategoryMenu categories={categories} />
+          </li>
+        )}
+        <li className="hidden shrink-0 lg:block">
+          <NavPill href={cartHref.catalog} icon="store" on={pathname.startsWith(cartHref.catalog)}>
+            {t("store.nav.allProducts")}
+          </NavPill>
+        </li>
+        {mine.length > 0 && (
+          <li className="hidden shrink-0 lg:block">
+            <NavDropdown icon="user" label={t("store.nav.myAccount")} on={mine.some(isOn)} width="w-64">
+              {(close) => (
+                <ul className="flex flex-col gap-0.5">
+                  {mine.map((i) => (
+                    <li key={i.href}>
+                      <Link
+                        href={i.href}
+                        onClick={close}
+                        aria-current={isOn(i) ? "page" : undefined}
+                        className={`flex items-center gap-3 rounded-theme px-3 py-2 text-sm font-semibold transition-colors ${isOn(i) ? "bg-surface-tint text-primary" : "hover:bg-surface-tint"}`}
+                      >
+                        <Icon name={i.icon} size={18} className="text-primary" />
+                        {t(i.labelKeyByScope?.[user?.role?.scope] || i.labelKey)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </NavDropdown>
+          </li>
+        )}
+        {mine.map((i) => (
+          <li key={i.href} className="shrink-0 lg:hidden">
+            <NavPill href={i.href} icon={i.icon} on={isOn(i)}>
               {t(i.labelKeyByScope?.[user?.role?.scope] || i.labelKey)}
-            </Link>
+            </NavPill>
           </li>
         ))}
       </ul>
     </nav>
+  );
+}
+
+const pillClass = (on) =>
+  `flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${
+    on ? "bg-primary-foreground text-primary" : "text-primary-foreground hover:bg-primary-foreground/15"
+  }`;
+
+function NavPill({ href, icon, on, children }) {
+  return (
+    <Link href={href} aria-current={on ? "page" : undefined} className={pillClass(on)}>
+      <Icon name={icon} size={16} />
+      {children}
+    </Link>
+  );
+}
+
+/** Hari patti ka dropdown (Categories ▾, My account ▾): bahar click / Esc par band. children(close) */
+function NavDropdown({ icon, label, on = false, width = "w-[28rem]", children }) {
+  const wrapRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => !wrapRef.current?.contains(e.target) && setOpen(false);
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  return (
+    <div ref={wrapRef} className="relative">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="true" className={pillClass(open || on)}>
+        <Icon name={icon} size={16} />
+        {label}
+        <Icon name="chevronDown" size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && <div className={`absolute left-0 top-full z-40 mt-2 rounded-card border border-border bg-surface p-2 text-text shadow-raised ${width}`}>{children(() => setOpen(false))}</div>}
+    </div>
+  );
+}
+
+/** "Categories ▾": upar ki shreniyan */
+function CategoryMenu({ categories }) {
+  const { t } = useI18n();
+  const top = categories.filter((c) => !c.parentId);
+  return (
+    <NavDropdown icon="grid" label={t("store.nav.categories")}>
+      {(close) => (
+        <div className="grid grid-cols-2 gap-1">
+          {top.map((c) => (
+            <Link key={c.id} href={catalogHref({ category: c.id })} onClick={close} className="flex items-center gap-3 rounded-theme p-2.5 transition-colors hover:bg-surface-tint">
+              <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-tint text-primary">
+                <Icon name={categoryIcon(c.slug)} size={18} />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold">{c.name}</span>
+                <span className="block text-xs text-muted">{t("store.categories.count", { count: c.productCount })}</span>
+              </span>
+            </Link>
+          ))}
+          <Link href={cartHref.catalog} onClick={close} className="col-span-2 mt-1 rounded-theme bg-surface-tint p-2.5 text-center text-sm font-semibold text-primary hover:underline">
+            {t("store.categories.all")}
+          </Link>
+        </div>
+      )}
+    </NavDropdown>
   );
 }
 

@@ -14,7 +14,9 @@ export function AppToaster() {
   return (
     <Toaster
       theme={resolvedMode}
-      position="top-right"
+      position="bottom-right"
+      // Mobile par neeche tab bar (~64px) hai: toast uske upar dikhe
+      mobileOffset={{ bottom: "calc(80px + env(safe-area-inset-bottom))" }}
       richColors
       closeButton
       duration={4000}

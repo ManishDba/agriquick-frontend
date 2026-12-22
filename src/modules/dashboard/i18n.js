@@ -111,6 +111,7 @@ const dashboardMessages = {
       allCount: "See all ({count})",
       report: "Full report",
       inPeriod: "In selected period",
+      chart: { metric: "Show", net: "Sales", orders: "Orders", margin: "Gross margin", total: "{count} in total", totalOrders: "Orders", received: "Received", users: "Users", shops: "Shops" },
       received: "{amount} received",
       kpi: {
         shops: "Active shops",
@@ -205,6 +206,7 @@ const dashboardMessages = {
       allCount: "सब देखें ({count})",
       report: "पूरी रिपोर्ट",
       inPeriod: "चुनी अवधि में",
+      chart: { metric: "दिखाएँ", net: "बिक्री", orders: "ऑर्डर", margin: "सकल मार्जिन", total: "कुल {count}", totalOrders: "ऑर्डर", received: "मिले", users: "यूज़र", shops: "दुकानें" },
       received: "{amount} मिले",
       kpi: {
         shops: "चालू दुकानें",

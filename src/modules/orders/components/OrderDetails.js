@@ -83,7 +83,7 @@ function OrderDetails({ orderId, placed, autoPay }) {
       </header>
 
       <section className="rounded-card border border-border bg-surface p-5 shadow-card">
-        <h2 className="mb-5 font-heading text-base font-semibold">{t("orders.detail.tracking")}</h2>
+        <h2 className="mb-5 font-heading text-lg font-semibold sm:text-base">{t("orders.detail.tracking")}</h2>
         <OrderTracker order={order} />
         {order.status === "CANCELLED" && (
           <p className="mt-4 rounded-theme bg-danger-container px-3 py-2 text-sm text-danger">

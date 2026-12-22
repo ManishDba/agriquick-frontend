@@ -10,6 +10,7 @@ import Icon from "@/components/ui/Icon";
 import { initials } from "@/lib/format";
 import Spinner from "./Spinner";
 import { InstallMenuItem } from "@/components/pwa";
+import { SheetBackdrop, SheetHandle, sheetClass } from "@/components/mobile/Sheet";
 
 // Header ka profile menu (Stitch design jaisa): bahar sirf avatar + naam + role.
 // Click par: user ki jaankari, bhasha + theme (dono account mein save), logout.
@@ -62,7 +63,7 @@ export default function UserMenu() {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={t("common.accountMenu", { name })}
-        className="flex items-center gap-2.5 rounded-full p-1 pr-2 transition-colors duration-150 hover:bg-surface-muted"
+        className="flex min-h-11 items-center gap-2.5 rounded-full p-1 pr-2 transition-colors duration-150 hover:bg-surface-muted"
       >
         <Avatar user={user} size="h-9 w-9 text-sm" />
         <span className="hidden min-w-0 text-left sm:block">
@@ -72,14 +73,10 @@ export default function UserMenu() {
         <Icon name="chevronDown" size={16} className={`text-muted transition-transform duration-150 ${open ? "rotate-180" : ""}`} />
       </button>
 
+      {open && <SheetBackdrop onClose={() => setOpen(false)} label={t("common.close")} />}
       {open && (
-        <div
-          ref={panelRef}
-          id={panelId}
-          role="dialog"
-          aria-label={t("common.accountMenu", { name })}
-          className="absolute right-0 top-full z-40 mt-2 w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-border bg-surface shadow-raised"
-        >
+        <div ref={panelRef} id={panelId} role="dialog" aria-label={t("common.accountMenu", { name })} className={`${sheetClass("sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-80")} overflow-y-auto`}>
+          <SheetHandle />
           <div className="flex items-center gap-3 border-b border-border bg-surface-muted/50 p-4">
             <Avatar user={user} size="h-11 w-11 text-base" />
             <div className="min-w-0">
@@ -114,7 +111,7 @@ export default function UserMenu() {
               type="button"
               onClick={logout}
               disabled={leaving}
-              className="flex w-full items-center gap-2 rounded-theme px-3 py-2.5 text-sm font-semibold text-danger transition-colors duration-150 hover:bg-danger-container disabled:opacity-60"
+              className="flex min-h-12 w-full items-center gap-2 rounded-theme px-3 py-2.5 text-sm font-semibold text-danger sm:min-h-0 transition-colors duration-150 hover:bg-danger-container disabled:opacity-60"
             >
               {leaving ? <Spinner /> : <Icon name="logout" />}
               {t("common.logout")}

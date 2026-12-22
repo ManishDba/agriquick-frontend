@@ -11,13 +11,14 @@ import { useMarkAllRead, useMarkRead, useNotificationList, useUnreadCount } from
 import { notificationsHref, NOTIFICATION_SETTINGS_HIDDEN_ROLES } from "../config/navigation";
 import { useAuth } from "@/modules/auth";
 import { notificationText } from "../utils/text";
+import { SheetBackdrop, SheetHandle, sheetClass } from "@/components/mobile/Sheet";
 
 /**
  * Header ki bell: na padhi suchnaon ki ginti; click par aakhri 10. Suchna par click -> padhi + uske page par.
  * Text backend ke template se dono bhashaon mein (content), purani suchna ke liye anuvaad (utils/text).
  * Neeche: sab suchnayein (notification center) + settings.
  */
-export default function NotificationBell() {
+export default function NotificationBell({ onBrand = false } = {}) {
   const { t, locale } = useI18n();
   const { hasRole } = useAuth();
   const router = useRouter();
@@ -66,7 +67,7 @@ export default function NotificationBell() {
         aria-expanded={open}
         aria-haspopup="true"
         aria-label={unread ? t("notifications.labelCount", { count: unread }) : t("notifications.label")}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-border text-text transition-colors hover:bg-surface-muted"
+        className={`relative flex h-11 w-11 touch-manipulation items-center justify-center rounded-full transition-colors active:scale-95 ${onBrand ? "text-primary-foreground hover:bg-primary-foreground/10 md:text-text md:hover:bg-surface-muted" : "text-text hover:bg-surface-muted"}`}
       >
         <Icon name="bell" />
         {unread > 0 && (
@@ -75,12 +76,10 @@ export default function NotificationBell() {
           </span>
         )}
       </button>
+      {open && <SheetBackdrop onClose={() => setOpen(false)} label={t("common.close")} />}
       {open && (
-        <div
-          role="dialog"
-          aria-label={t("notifications.title")}
-          className="absolute right-0 top-full z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-border bg-surface shadow-raised"
-        >
+        <div role="dialog" aria-label={t("notifications.title")} className={sheetClass("sm:absolute sm:right-0 sm:top-full sm:mt-2 sm:w-[22rem]")}>
+          <SheetHandle />
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <p className="font-semibold">{t("notifications.title")}</p>
             {unread > 0 && (
@@ -94,7 +93,7 @@ export default function NotificationBell() {
           ) : !list.data?.notifications.length ? (
             <p className="px-4 py-8 text-center text-sm text-muted">{t("notifications.empty")}</p>
           ) : (
-            <ul className="max-h-96 divide-y divide-border overflow-y-auto">
+            <ul className="max-h-[calc(85dvh-8.5rem)] divide-y divide-border overflow-y-auto overscroll-contain sm:max-h-96">
               {list.data.notifications.map((n) => (
                 <li key={n.id}>
                   <button

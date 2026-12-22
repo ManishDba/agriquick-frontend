@@ -16,7 +16,7 @@ export default function ShopPaymentSettingsCard({ shopId }) {
   const { t } = useI18n();
   return (
     <section aria-labelledby="shop-payments" className="rounded-card border border-border bg-surface p-4 shadow-card sm:p-5">
-      <h2 id="shop-payments" className="flex items-center gap-2 font-heading text-base font-semibold">
+      <h2 id="shop-payments" className="flex items-center gap-2 font-heading text-lg font-semibold sm:text-base">
         <Icon name="wallet" size={18} className="text-primary" />
         {t("payments.shop.title")}
       </h2>

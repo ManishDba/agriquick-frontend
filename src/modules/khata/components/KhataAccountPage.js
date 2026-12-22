@@ -154,7 +154,7 @@ function Ledger({ account, manage, onReverse }) {
     <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card" aria-labelledby="ledger-title">
       <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 id="ledger-title" className="font-heading text-base font-semibold">
+          <h2 id="ledger-title" className="font-heading text-lg font-semibold sm:text-base">
             {t("khata.ledger.title")}
           </h2>
           {period && (

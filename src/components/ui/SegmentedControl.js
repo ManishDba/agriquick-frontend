@@ -16,7 +16,7 @@ export default function SegmentedControl({ label, value, onChange, options, clas
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.value)}
-            className={`flex items-center gap-1.5 rounded-theme px-3 py-1.5 text-sm font-semibold transition-colors duration-150 ${
+            className={`flex min-h-11 items-center justify-center gap-1.5 rounded-theme px-3 py-1.5 text-sm font-semibold transition-colors duration-150 sm:min-h-0 ${
               active ? "bg-surface text-text shadow-card" : "text-muted hover:text-text"
             }`}
           >

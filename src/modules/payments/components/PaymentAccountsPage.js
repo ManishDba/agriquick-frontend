@@ -180,7 +180,7 @@ function AccountHistory({ accountId, account, dates }) {
   const rows = list.data?.payments || [];
   return (
     <section aria-label={t("payments.accounts.history")} className="rounded-card border border-border bg-surface shadow-card">
-      <h2 className="border-b border-border p-4 font-heading text-base font-semibold">{t("payments.accounts.historyFor", { name: account?.label || "" })}</h2>
+      <h2 className="border-b border-border p-4 font-heading text-lg font-semibold sm:text-base">{t("payments.accounts.historyFor", { name: account?.label || "" })}</h2>
       {list.isPending ? (
         <SkeletonRows rows={4} />
       ) : rows.length === 0 ? (
