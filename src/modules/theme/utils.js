@@ -8,7 +8,7 @@ const pickColors = (palette = {}) => ({
 
 /** Saved theme (backend) -> form draft (sirf badalne wali cheezein; uploads alag) */
 export const toDraft = (theme = {}) => ({
-  brand: { name: theme.brand?.name || "", tagline: theme.brand?.tagline || "" },
+  brand: { name: theme.brand?.name || "", tagline: theme.brand?.tagline || "", showName: theme.brand?.showName !== false, nameColor: theme.brand?.nameColor || "", nameAccent: theme.brand?.nameAccent || "" },
   colors: { light: pickColors(theme.colors?.light), dark: pickColors(theme.colors?.dark) },
   typography: { heading: theme.typography?.heading || "", body: theme.typography?.body || "" },
   radius: { base: theme.radius?.base ?? null, card: theme.radius?.card ?? null },
@@ -29,7 +29,7 @@ export const toDraft = (theme = {}) => ({
 
 /** Draft -> API body (khaali = default; backend bhi yahi samajhta hai) */
 export const toPayload = (draft, scope) => {
-  const body = { ...draft, brand: { tagline: draft.brand.tagline } };
+  const body = { ...draft, brand: { tagline: draft.brand.tagline, showName: draft.brand.showName, nameColor: draft.brand.nameColor, nameAccent: draft.brand.nameAccent } };
   if (scope === "platform") body.brand.name = draft.brand.name;
   return body;
 };

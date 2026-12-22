@@ -5,7 +5,7 @@ import Icon from "./Icon";
 /** Heading (icon ke saath) + optional button + andar ka content */
 export function DetailCard({ title, icon, action, children }) {
   return (
-    <section className="rounded-card border border-border bg-surface p-5 shadow-card">
+    <section className="rounded-card border border-border bg-surface p-4 shadow-card sm:p-5">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 font-heading text-lg font-semibold sm:text-base">
           <Icon name={icon} className="text-primary" />

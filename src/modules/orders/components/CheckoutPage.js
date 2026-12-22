@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, SegmentedControl, SkeletonRows, TextAreaField, Thumb, useNotify } from "@/components/ui";
@@ -9,7 +9,7 @@ import { useI18n } from "@/i18n";
 import { formErrors, formatMoney } from "@/lib/format";
 import { useCheckoutInfo, usePlaceOrder, useSaveAddress } from "../hooks/useOrderQueries";
 import { useAuth } from "@/modules/auth";
-import { usePaymentConfig } from "@/modules/payments";
+import { MockGatewayDialog, useOnlineCheckout, usePaymentConfig } from "@/modules/payments";
 import { isFeatureEnabled } from "@/config/features";
 import { orderHref } from "../config/navigation";
 import AddressFields, { toAddressForm } from "./AddressFields";
@@ -37,16 +37,56 @@ export default function CheckoutPage() {
       ) : !shopId ? (
         <EmptyState icon="store" title={t("cart.shop.noneTitle")} />
       ) : (
-        <CheckoutLoader key={shopId} shopId={shopId} />
+        <CheckoutLoader key={shopId} shopId={shopId} shopName={shop?.name} />
       )}
     </div>
   );
 }
 
-function CheckoutLoader({ shopId }) {
-  const { t } = useI18n();
+function CheckoutLoader({ shopId, shopName }) {
+  const { t, locale } = useI18n();
+  const router = useRouter();
+  const notify = useNotify();
   const cart = useCart(shopId);
   const info = useCheckoutInfo(shopId);
+  // Online order: yahin Razorpay khulta hai (cart khaali ho jaati hai, isliye ye hissa upar - form hat jaye to bhi chale)
+  const [paying, setPaying] = useState(null); // { id, orderNumber, grandTotal }
+  const payingRef = useRef(null);
+  const online = useOnlineCheckout({
+    shopName,
+    onSuccess: () => {
+      notify.success(t("payments.online.success"));
+      router.replace(orderHref.details(payingRef.current.id, { placed: true }));
+    },
+    // Band kiya / fail: isi screen par "abhi bharein" - dobara koshish
+    onFailure: (err) => notify.error(err || t("payments.online.failed")),
+  });
+  const payNow = (order) => {
+    payingRef.current = order;
+    setPaying(order);
+    online.start(order.id);
+  };
+
+  if (paying) {
+    const amount = formatMoney(paying.grandTotal, locale);
+    return (
+      <div className="mx-auto max-w-lg space-y-4 rounded-card border border-border bg-surface p-5 text-center shadow-card sm:p-8">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-surface-tint text-primary">
+          <Icon name="shieldCheck" size={28} />
+        </span>
+        <h2 className="font-heading text-lg font-semibold">{t("orders.checkout.payTitle")}</h2>
+        <p className="text-sm text-muted">{t("orders.checkout.payText", { number: paying.orderNumber, amount })}</p>
+        <Button icon="shieldCheck" loading={online.busy} onClick={() => online.start(paying.id)} className="w-full py-3">
+          {t("orders.checkout.payNow", { amount })}
+        </Button>
+        <Link href={orderHref.details(paying.id, { placed: true })} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
+          {t("orders.checkout.payLater")}
+        </Link>
+        {online.mock && <MockGatewayDialog amount={online.mock.amount} busy={online.busy} onResult={online.finishMock} onClose={online.closeMock} />}
+      </div>
+    );
+  }
+
   if (cart.isPending || info.isPending) return <SkeletonRows rows={6} />;
   if (cart.error || info.error) {
     return (
@@ -79,10 +119,10 @@ function CheckoutLoader({ shopId }) {
       </div>
     );
   }
-  return <CheckoutForm shopId={shopId} cart={cart.data} info={info.data} />;
+  return <CheckoutForm shopId={shopId} cart={cart.data} info={info.data} onPlacedOnline={payNow} />;
 }
 
-function CheckoutForm({ shopId, cart, info }) {
+function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
   const { t, locale } = useI18n();
   const router = useRouter();
   const notify = useNotify();
@@ -96,13 +136,13 @@ function CheckoutForm({ shopId, cart, info }) {
   const [billing, setBilling] = useState(() => withProfile(toAddressForm(info.billingAddress)));
   const [sameAsDelivery, setSameAsDelivery] = useState(true);
   const [note, setNote] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [paymentMethod, setPaymentMethod] = useState(null); // null = shop ka pehla (online ho to online)
   // Shop ke chalu tareeke (Super Admin > shop > Payment methods): COD / online, aur shop ka UPI
   const paymentConfig = usePaymentConfig(shopId);
   const onlineEnabled = isFeatureEnabled("payments") && Boolean(paymentConfig.data?.online.enabled);
   const codEnabled = paymentConfig.data?.cod !== false;
   const methods = [...(codEnabled ? ["cod"] : []), ...(onlineEnabled ? ["online"] : [])];
-  const chosenMethod = methods.includes(paymentMethod) ? paymentMethod : methods[0] || "cod";
+  const chosenMethod = methods.includes(paymentMethod) ? paymentMethod : methods.includes("online") ? "online" : methods[0] || "cod";
 
   const { fields, rest } = formErrors(place.error, t);
   const cartProblem = CART_PROBLEMS.includes(place.error?.code) ? place.error : null;
@@ -141,8 +181,9 @@ function CheckoutForm({ shopId, cart, info }) {
         onSuccess: (data) => {
           notify.success(t("orders.checkout.placed", { number: data.order.orderNumber }));
           rememberDetails();
-          // Online chuna: order page par payment apne aap khulta hai
-          router.replace(orderHref.details(data.order.id, { placed: true, pay: data.order.paymentMethod === "online" }));
+          // Online chuna: yahin Razorpay khulta hai (CheckoutLoader); COD: order page
+          if (data.order.paymentMethod === "online") onPlacedOnline(data.order);
+          else router.replace(orderHref.details(data.order.id, { placed: true }));
         },
         onError: (err) => {
           if (CART_PROBLEMS.includes(err.code)) notify.error(err);
@@ -254,7 +295,7 @@ function CheckoutForm({ shopId, cart, info }) {
       </div>
 
       <aside className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5 shadow-card lg:sticky lg:top-24 lg:col-span-4">
-        <h2 className="font-heading text-xl font-semibold">{t("cart.summary.title")}</h2>
+        <h2 className="font-heading text-lg font-semibold sm:text-xl">{t("cart.summary.title")}</h2>
         <ul className="divide-y divide-border">
           {cart.items.map((l) => (
             <li key={l.id} className="flex items-center gap-3 py-2">
@@ -313,7 +354,7 @@ function CheckoutForm({ shopId, cart, info }) {
 function Section({ step, title, description, children }) {
   return (
     <section className="rounded-card border border-border bg-surface p-5 shadow-card sm:p-6">
-      <h2 className="font-heading text-xl font-semibold">
+      <h2 className="font-heading text-lg font-semibold sm:text-xl">
         {step && <span className="text-primary">{step}. </span>}
         {title}
       </h2>

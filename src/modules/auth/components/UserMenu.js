@@ -63,9 +63,9 @@ export default function UserMenu() {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={t("common.accountMenu", { name })}
-        className="flex min-h-11 items-center gap-2.5 rounded-full p-1 pr-2 transition-colors duration-150 hover:bg-surface-muted"
+        className="flex min-h-11 items-center gap-2 rounded-full p-1 pr-2 transition-colors duration-150 hover:bg-surface-muted md:min-h-0 md:p-0.5 md:pr-2"
       >
-        <Avatar user={user} size="h-9 w-9 text-sm" />
+        <Avatar user={user} size="h-9 w-9 text-sm md:h-8 md:w-8" />
         <span className="hidden min-w-0 text-left sm:block">
           <span className="block max-w-40 truncate text-sm font-semibold leading-tight">{name}</span>
           <span className="block max-w-40 truncate text-xs text-muted">{user?.role?.name}</span>

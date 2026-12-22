@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "@/theme/ThemeProvider";
 import { useI18n } from "@/i18n";
@@ -9,13 +9,17 @@ const SLIDE_MS = 5000;
 
 /**
  * Theme ke banners (admin ne jo chalu kiye). Ek se zyada ho to apne aap badalte hain,
- * neeche dots se bhi. Banner na ho to kuch nahi dikhta.
+ * dots se bhi, phone par ungli se sarka kar bhi. Banner na ho to kuch nahi dikhta.
+ *   imageClassName: tasveer ka aakaar (dukaan ke hero mein phone par lamba)
  */
-export default function ThemeBanners({ className = "" }) {
+export const activeThemeBanners = (theme) => (theme?.banners || []).filter((b) => b.imageUrl && b.active !== false);
+
+export default function ThemeBanners({ className = "", imageClassName = "aspect-[3/1]" }) {
   const { theme } = useTheme();
   const { t } = useI18n();
-  const banners = theme.banners.filter((b) => b.imageUrl);
+  const banners = activeThemeBanners(theme);
   const [index, setIndex] = useState(0);
+  const touchX = useRef(null);
   const count = banners.length;
   const current = count ? index % count : 0;
 
@@ -29,13 +33,22 @@ export default function ThemeBanners({ className = "" }) {
 
   if (!count) return null;
 
+  // Phone: baayein / daayein sarkao -> agla / pichhla
+  const onTouchStart = (e) => (touchX.current = e.touches[0].clientX);
+  const onTouchEnd = (e) => {
+    if (touchX.current == null || count < 2) return;
+    const dx = e.changedTouches[0].clientX - touchX.current;
+    touchX.current = null;
+    if (Math.abs(dx) > 40) setIndex((i) => (i % count) + (dx < 0 ? 1 : count - 1));
+  };
+
   return (
-    <section aria-roledescription="carousel" className={`relative overflow-hidden rounded-card shadow-card ${className}`}>
+    <section aria-roledescription="carousel" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className={`relative overflow-hidden rounded-card shadow-card ${className}`}>
       {banners.map((b, i) => {
         const content = (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- admin ka upload kiya banner (storage URL) */}
-            <img src={b.imageUrl} alt={b.title || ""} className="aspect-[3/1] w-full object-cover" />
+            <img src={b.imageUrl} alt={b.title || ""} className={`${imageClassName} w-full object-cover`} />
             {(b.title || b.subtitle) && (
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-5 pb-4 pt-10 text-white">
                 {b.title && <p className="font-heading text-lg font-bold sm:text-2xl">{b.title}</p>}

@@ -38,6 +38,7 @@ export default function StoreShell({ children, wide = true }) {
   const { shopId, shop: shopRef } = useShoppingShop();
   const store = useStorefront(shopId);
   const shop = store.data?.shop || shopRef;
+  const pathname = usePathname();
   return (
     // Mobile / tablet: neeche tab bar - uske peeche content na chhupe (pb)
     <div className="flex min-h-dvh flex-col bg-background pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
@@ -45,10 +46,11 @@ export default function StoreShell({ children, wide = true }) {
       <TopBar shop={shop} />
       <StoreHeader shopId={shopId} shop={shop} categories={store.data?.categories || []} />
       <StoreNav categories={store.data?.categories || []} />
-      <main className={`mx-auto flex w-full flex-1 flex-col gap-6 px-4 py-6 pb-16 lg:px-8 xl:px-12 ${wide ? "" : "max-w-5xl"}`}>{children}</main>
+      <main className={`mx-auto flex w-full flex-1 flex-col gap-5 px-4 py-4 pb-6 sm:gap-6 sm:py-6 lg:px-8 lg:pb-16 xl:px-12 ${wide ? "" : "max-w-5xl"}`}>{children}</main>
       <StoreFooter shop={shop} categories={store.data?.categories || []} />
       <StoreTabBar shopId={shopId} />
-      <InstallBanner />
+      {/* App install ka sujhav sirf home par (product / cart par neeche ka "Cart mein daalo" na dhake); menu mein hamesha */}
+      {pathname === "/" && <InstallBanner />}
     </div>
   );
 }
@@ -60,7 +62,7 @@ function TopBar({ shop }) {
   return (
     // Phone: ek hi line (naam + call); tablet / badi screen: pata + helpline bhi
     <div className="hidden border-b border-border bg-surface-muted text-muted md:block">
-      <div className="flex w-full items-center justify-between gap-2 px-4 py-1.5 text-sm md:flex-wrap md:py-2 lg:px-8 xl:px-12">
+      <div className="flex w-full items-center justify-between gap-2 px-4 py-1.5 text-sm md:flex-wrap md:py-1 lg:px-8 xl:px-12">
         <span className="flex min-w-0 items-center gap-2">
           <Icon name="mapPin" size={16} className="text-primary" />
           <span className="truncate font-semibold text-text">{shop.name}</span>
@@ -97,8 +99,8 @@ function StoreHeader({ shopId, shop, categories }) {
   return (
     // Phone (design): hara header - menu, logo, cart ek line mein, neeche safed khoj. Tablet / PC: safed header.
     <header className="sticky top-0 z-30 bg-primary pt-[env(safe-area-inset-top)] text-primary-foreground md:border-b md:border-border md:bg-surface md:text-text">
-      <div className="flex w-full items-center justify-between gap-3 px-4 py-2.5 md:gap-4 md:py-3 lg:px-8 xl:px-12">
-        <div className="flex min-w-0 items-center gap-1.5 md:gap-2.5">
+      <div className="flex w-full items-center justify-between gap-2 px-4 py-2.5 sm:gap-3 md:py-2 lg:px-8 xl:px-12">
+        <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-1 md:gap-2.5">
           {/* Phone: andar ke page par "wapas" (app jaisa); home par menu. Tablet: hamesha menu */}
           {!atHome && (
             <button type="button" onClick={goBack} aria-label={t("common.back")} className="-ml-2 flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-full hover:bg-primary-foreground/10 active:scale-95 md:hidden">
@@ -114,12 +116,13 @@ function StoreHeader({ shopId, shop, categories }) {
           >
             <Icon name="menu" size={22} />
           </button>
-          <Link href="/" className="flex min-w-0 items-center gap-2.5 md:max-w-xs lg:max-w-sm">
+          {/* Phone: logo + naam menu aur bell/cart ke beech ki jagah mein, beech mein */}
+          <Link href="/" className="flex min-w-0 items-center gap-2 max-sm:flex-1 max-sm:justify-center md:max-w-xs lg:max-w-sm">
             <span className="min-w-0 md:hidden">
-              <BrandLogo size={34} inverse />
+              <BrandLogo size={32} inverse stacked />
             </span>
             <span className="hidden min-w-0 md:block">
-              <BrandLogo size={40} />
+              <BrandLogo size={34} />
             </span>
             <span className="hidden text-xs font-semibold text-muted xl:inline">{t("store.tagline")}</span>
           </Link>
@@ -133,16 +136,16 @@ function StoreHeader({ shopId, shop, categories }) {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={t("store.searchPlaceholder")}
-              className="w-full rounded-full border border-border bg-background py-2.5 pl-11 pr-4 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="w-full rounded-full border border-border bg-background py-2 pl-11 pr-4 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </label>
         </form>
-        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <div className="flex shrink-0 items-center gap-2">
           <span className="hidden sm:block">
             <LanguageToggle />
           </span>
           {/* Cart ke paas: app install + share (aasani se). Phone par menu mein */}
-          <span className="hidden items-center gap-2 md:flex md:gap-3">
+          <span className="hidden items-center gap-2 md:flex">
             <AppActions />
           </span>
           {status === "authenticated" ? (
@@ -166,7 +169,7 @@ function StoreHeader({ shopId, shop, categories }) {
             href={cartHref.cart}
             aria-label={t("store.cartAria", { count })}
             // Phone: gol button (bell jaisa); badi screen: "Cart" likha. Ginti dono par kone mein laal gol (bell jaisi)
-            className="relative inline-flex h-11 w-11 touch-manipulation items-center justify-center gap-2 rounded-full text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10 active:scale-95 sm:h-10 sm:w-auto sm:rounded-theme sm:border-transparent sm:bg-primary-foreground/15 sm:px-4 md:bg-primary md:hover:bg-secondary md:hover:text-secondary-foreground"
+            className="relative inline-flex h-11 w-11 touch-manipulation items-center justify-center gap-2 rounded-full text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/10 active:scale-95 sm:h-9 sm:w-auto sm:rounded-theme sm:border-transparent sm:bg-primary-foreground/15 sm:px-4 md:bg-primary md:hover:bg-secondary md:hover:text-secondary-foreground"
           >
             <Icon name="cart" size={20} />
             <span className="hidden sm:inline">{t("store.cart")}</span>
@@ -326,7 +329,7 @@ function StoreNav({ categories }) {
   return (
     // Guest + phone: kuch nahi (neeche tabs). Login wala customer: phone par apne pages sarakne wali patti mein
     <nav aria-label={t("common.mainNav")} className="hidden bg-primary text-primary-foreground lg:block">
-      <ul className="flex w-full items-center gap-1 overflow-x-auto px-4 py-1.5 [scrollbar-width:none] lg:overflow-visible lg:px-8 xl:px-12 [&::-webkit-scrollbar]:hidden">
+      <ul className="flex w-full items-center gap-1 overflow-x-auto px-4 py-1 [scrollbar-width:none] lg:overflow-visible lg:px-8 xl:px-12 [&::-webkit-scrollbar]:hidden">
         <li className="hidden shrink-0 lg:block">
           <NavPill href="/" icon="home" on={pathname === "/"}>
             {t("store.nav.home")}
@@ -378,7 +381,7 @@ function StoreNav({ categories }) {
 }
 
 const pillClass = (on) =>
-  `flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${
+  `flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold transition-colors ${
     on ? "bg-primary-foreground text-primary" : "text-primary-foreground hover:bg-primary-foreground/15"
   }`;
 

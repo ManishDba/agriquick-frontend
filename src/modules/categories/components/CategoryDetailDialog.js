@@ -42,7 +42,7 @@ export default function CategoryDetailDialog({ categoryId, onClose, onOpen, onEd
           <div className="flex items-start gap-4">
             <CategoryThumb category={category} size={72} />
             <div className="min-w-0 space-y-1.5">
-              <h3 className="font-heading text-xl font-semibold">{category.name}</h3>
+              <h3 className="font-heading text-lg font-semibold sm:text-xl">{category.name}</h3>
               <div className="flex flex-wrap gap-2">
                 <TypeBadge category={category} />
                 <StatusBadge status={category.status} />

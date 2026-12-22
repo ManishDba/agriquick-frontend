@@ -35,7 +35,7 @@ export default function AppActions() {
     return undefined;
   };
 
-  const iconBtn = "inline-flex h-10 items-center justify-center gap-1.5 rounded-theme border border-border px-2.5 text-sm font-semibold transition-colors hover:bg-surface-tint";
+  const iconBtn = "inline-flex h-11 items-center justify-center gap-1.5 rounded-theme border border-border px-2.5 md:h-9 text-sm font-semibold transition-colors hover:bg-surface-tint";
   return (
     <>
       {canInstall && (

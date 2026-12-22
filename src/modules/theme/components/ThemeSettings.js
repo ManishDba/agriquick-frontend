@@ -138,6 +138,44 @@ function ThemeEditor({ target, settings, platformTheme }) {
   const uploadAsset = (kind, file, message = t("themeSettings.brand.uploaded")) =>
     upload.mutate({ target, kind, file }, { onSuccess: () => notify.success(message), onError: notify.error });
 
+  // Naam: dikhe ya nahi + do rang (hare header par "Agri" + "Quick")
+  const nameOptions = (
+    <>
+      <label className="flex min-h-12 cursor-pointer items-center gap-3 self-end rounded-theme border border-border px-3 py-2">
+        <input
+          type="checkbox"
+          checked={draft.brand.showName}
+          onChange={(e) => update("brand.showName", e.target.checked)}
+          className="h-5 w-5 shrink-0 accent-[var(--aq-primary)]"
+        />
+        <span>
+          <span className="block text-sm font-semibold">{t("themeSettings.brand.showName")}</span>
+          <span className="block text-xs text-muted">{t("themeSettings.brand.showNameHint")}</span>
+        </span>
+      </label>
+      {draft.brand.showName && (
+        <>
+          <ColorField
+            label={t("themeSettings.brand.nameColor")}
+            hint={t("themeSettings.brand.nameColorHint")}
+            value={draft.brand.nameColor}
+            fallback="#ffffff"
+            onChange={(v) => update("brand.nameColor", v)}
+            error={fields["brand.nameColor"]}
+          />
+          <ColorField
+            label={t("themeSettings.brand.nameAccent")}
+            hint={t("themeSettings.brand.nameColorHint")}
+            value={draft.brand.nameAccent}
+            fallback={fallback.colors.light.accent}
+            onChange={(v) => update("brand.nameAccent", v)}
+            error={fields["brand.nameAccent"]}
+          />
+        </>
+      )}
+    </>
+  );
+
   return (
     <div className="space-y-6 pb-24">
       <PageHeader
@@ -166,6 +204,7 @@ function ThemeEditor({ target, settings, platformTheme }) {
                   onChange={(e) => update("brand.name", e.target.value)}
                   error={fields["brand.name"]}
                 />
+                {nameOptions}
                 <TextField
                   label={t("themeSettings.brand.tagline")}
                   maxLength={120}
@@ -201,6 +240,7 @@ function ThemeEditor({ target, settings, platformTheme }) {
                   <p className="text-xs text-muted">{t("themeSettings.brand.shopNameHint")}</p>
                   <LogoUploader shop={settings.shop} canEdit />
                 </div>
+                {nameOptions}
                 <TextField
                   label={t("themeSettings.brand.tagline")}
                   maxLength={120}

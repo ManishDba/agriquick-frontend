@@ -15,6 +15,10 @@ const SIZES = {
   sm: "min-h-11 px-3 py-2 text-sm gap-1.5 sm:min-h-0 sm:px-2.5 sm:py-1.5 sm:text-xs",
   md: "min-h-12 px-4 py-2.5 text-[15px] gap-2 sm:min-h-0 sm:text-sm",
   icon: "min-h-11 min-w-11 p-2 sm:min-h-0 sm:min-w-0",
+  // Product card ka "Add" (ghani grid): 40px, chhota likha
+  compact: "min-h-10 px-3 py-1.5 text-sm gap-1.5",
+  // Neeche chipki patti (StickyActionBar) ka mukhya button: 44px (anguthe ke liye kaafi), chhota likha
+  bar: "min-h-11 px-4 py-2 text-sm gap-1.5",
 };
 
 export default function Button({
@@ -39,7 +43,7 @@ export default function Button({
       {loading ? (
         <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
       ) : (
-        icon && <Icon name={icon} size={size === "sm" ? 14 : 18} />
+        icon && <Icon name={icon} size={size === "sm" ? 14 : size === "compact" || size === "bar" ? 16 : 18} />
       )}
       {children}
     </button>

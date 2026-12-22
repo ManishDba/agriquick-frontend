@@ -50,7 +50,7 @@ export default function ProductReviews({ productId }) {
   return (
     <section aria-labelledby="reviews-title" className="space-y-5 rounded-card border border-border bg-surface p-4 shadow-card sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="reviews-title" className="font-heading text-xl font-bold">
+        <h2 id="reviews-title" className="font-heading text-lg font-bold sm:text-xl">
           {t("reviews.title")}
         </h2>
         {purchases.length > 0 && (
@@ -68,7 +68,17 @@ export default function ProductReviews({ productId }) {
       {reviews.isPending ? (
         <SkeletonRows rows={3} />
       ) : (
-        data && (
+        data &&
+        // Abhi koi review nahi (aur filter nahi): khaali taare / filter / bada khaali dabba nahi - ek chhoti line
+        (!data.summary?.count && !filtered ? (
+          <div className="flex items-center gap-3 rounded-theme bg-surface-muted px-3 py-3 text-sm">
+            <Icon name="star" size={18} className="shrink-0 text-primary" />
+            <span>
+              <span className="block font-semibold">{t("reviews.emptyTitle")}</span>
+              <span className="block text-xs text-muted">{isCustomer && !purchases.length && !eligible.isPending ? t("reviews.onlyBuyers") : t("reviews.emptyMessage")}</span>
+            </span>
+          </div>
+        ) : (
           <>
             <RatingSummary summary={data.summary} active={rating} onPick={set(setRating)} />
             {isCustomer && !purchases.length && !eligible.isPending && <p className="text-xs text-muted">{t("reviews.onlyBuyers")}</p>}
@@ -133,7 +143,7 @@ export default function ProductReviews({ productId }) {
             )}
             <Pagination pagination={data.pagination} onPageChange={setPage} disabled={reviews.isPlaceholderData} />
           </>
-        )
+        ))
       )}
 
       {form && <ReviewFormDialog open onClose={() => setForm(null)} purchase={form.purchase} review={form.review} />}

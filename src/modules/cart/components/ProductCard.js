@@ -118,7 +118,7 @@ export default function ProductCard({ product, shopId, rating }) {
           )}
           {variant?.cartQuantity > 0 && <p className="mt-1 text-xs font-semibold text-primary">{t("cart.inCart", { count: variant.cartQuantity })}</p>}
         </div>
-        <Button icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="w-full sm:min-h-10">
+        <Button size="compact" icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="w-full">
           {t("cart.add")}
         </Button>
       </footer>

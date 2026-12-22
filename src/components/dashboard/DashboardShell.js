@@ -134,7 +134,7 @@ function StaffShell({ user, isAuthenticated, can, children }) {
             <DashboardUserMenu />
           </div>
         </header>
-        <main className={`mx-auto w-full max-w-(--aq-content-width) flex-1 px-4 py-5 sm:px-6 sm:py-6 ${hasNav ? "pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-6" : ""}`}>
+        <main className={`mx-auto w-full max-w-(--aq-content-width) flex-1 px-4 py-4 sm:px-6 sm:py-6 ${hasNav ? "pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-6" : ""}`}>
           <PageSlotsProvider value={slots}>{children}</PageSlotsProvider>
         </main>
       </div>
@@ -358,9 +358,12 @@ function SidebarContent({ items, user, onNavigate, collapsed = false, onToggle }
         <div className={`flex items-center gap-2 ${collapsed ? "flex-col" : "justify-between"}`}>
           <Link href="/dashboard" onClick={navigate} className={`flex min-w-0 flex-col py-1 ${collapsed ? "" : "px-2"}`}>
             <BrandLogo size={36} showName={!collapsed} inverse={theme.layout.sidebar === "brand"} />
-            <span className={`${labelClass} text-xs font-semibold text-sidebar-muted ${collapsed ? "h-0" : "mt-0.5 pl-11"}`} style={delay(0)}>
-              {t(`common.panel.${panelKey}`)}
-            </span>
+            {/* Naam chhupa (Settings > Theme) -> panel ka naam bhi nahi, sirf logo */}
+            {theme.brand.showName !== false && (
+              <span className={`${labelClass} text-xs font-semibold text-sidebar-muted ${collapsed ? "h-0" : "mt-0.5 pl-11"}`} style={delay(0)}>
+                {t(`common.panel.${panelKey}`)}
+              </span>
+            )}
           </Link>
           {onToggle && (
             <button

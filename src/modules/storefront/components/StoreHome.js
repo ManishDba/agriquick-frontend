@@ -7,6 +7,8 @@ import { useRatingSummaries } from "@/modules/reviews/hooks/useReviews";
 import { useI18n } from "@/i18n";
 import HeroArt from "./HeroArt";
 import { OffersStrip } from "@/modules/offers";
+import { ThemeBanners, activeThemeBanners } from "@/modules/theme";
+import { useTheme } from "@/theme/ThemeProvider";
 import StoreShell, { catalogHref, categoryIcon } from "./StoreShell";
 
 // Customer home (ui/agriquick_customer_home): shop ki patti, header (khoj, login, cart), hero, categories,
@@ -15,6 +17,9 @@ export default function StoreHome() {
   const { t } = useI18n();
   const { shopId, isPending, error, refetch } = useShoppingShop();
   const store = useStorefront(shopId);
+  const { theme } = useTheme();
+  // Admin ne banner lagaye (Settings > Theme) -> hero mein wahi; nahi to apna hara hero
+  const hasBanners = activeThemeBanners(theme).length > 0;
 
   return (
     <StoreShell>
@@ -27,7 +32,14 @@ export default function StoreHome() {
           <EmptyState icon="store" title={t("cart.shop.noneTitle")} message={t("cart.shop.noneMessage")} />
         ) : (
           <>
-            <Hero categories={store.data.categories.length} />
+            {hasBanners ? (
+              <>
+                <h1 className="sr-only">{t("store.hero.title")}</h1>
+                <ThemeBanners imageClassName="aspect-[16/9] sm:aspect-[2/1] lg:aspect-[3/1]" />
+              </>
+            ) : (
+              <Hero categories={store.data.categories.length} />
+            )}
             <Categories items={store.data.categories} />
             <Trust />
             <OffersStrip shopId={shopId} />

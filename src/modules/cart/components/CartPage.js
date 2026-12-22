@@ -106,7 +106,7 @@ function CartBody({ shopId }) {
       </section>
 
       <aside className="flex flex-col gap-4 rounded-card border border-border bg-surface p-5 shadow-card lg:sticky lg:top-24 lg:col-span-4">
-        <h2 className="font-heading text-xl font-semibold">{t("cart.summary.title")}</h2>
+        <h2 className="font-heading text-lg font-semibold sm:text-xl">{t("cart.summary.title")}</h2>
         <dl className="flex flex-col gap-2 border-b border-border pb-4 text-sm">
           <Row label={t("cart.summary.items", { count: summary.itemCount })} value={t("cart.summary.quantity", { count: formatQty(summary.totalQuantity, locale) })} />
           <Row label={t("cart.summary.subtotal")} value={formatMoney(summary.subtotal, locale)} mono />
@@ -135,11 +135,11 @@ function CartBody({ shopId }) {
       <StickyActionBar>
         <span className="min-w-0">
           <span className="block text-xs text-muted">{t("cart.summary.total")}</span>
-          <span className="block truncate font-heading text-lg font-bold tabular-nums">{formatMoney(summary.total, locale)}</span>
+          <span className="block truncate font-heading text-base font-bold tabular-nums">{formatMoney(summary.total, locale)}</span>
         </span>
-        <Button onClick={checkout} loading={check.isPending} disabled={!ready} className="flex-1">
+        <Button size="bar" onClick={checkout} loading={check.isPending} disabled={!ready} className="flex-1">
           {isGuest ? t("cart.guest.checkout") : t("cart.checkout")}
-          <Icon name="chevronRight" />
+          <Icon name="chevronRight" size={16} />
         </Button>
       </StickyActionBar>
 

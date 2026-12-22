@@ -67,7 +67,7 @@ function AccountLedger({ accountId }) {
               {initials(account.name)}
             </span>
             <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-2 font-heading text-xl font-semibold">
+              <p className="flex flex-wrap items-center gap-2 font-heading text-lg font-semibold sm:text-xl">
                 <span className="truncate">{account.name}</span>
                 <BalanceBadge balance={b} />
                 {account.status === "inactive" && <Badge>{t("khata.closed")}</Badge>}

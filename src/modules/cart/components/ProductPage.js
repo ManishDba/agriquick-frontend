@@ -92,16 +92,17 @@ function ProductBody({ id, shopId }) {
   else stockLine = <span className="text-success">{variant.stock > 0 ? t("cart.state.inStockCount", { count: formatQty(variant.stock, locale) }) : t("cart.state.ok")}</span>;
 
   return (
-    <div className="space-y-6">
-      <Link href={cartHref.catalog} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+    <div className="space-y-4 sm:space-y-6">
+      {/* Phone: header mein "wapas" teer hai - ye link sirf badi screen par */}
+      <Link href={cartHref.catalog} className="hidden items-center gap-1.5 text-sm font-semibold text-primary hover:underline md:inline-flex">
         <Icon name="arrowLeft" size={16} />
         {t("cart.product.back")}
       </Link>
 
-      <article className="grid gap-6 rounded-card border border-border bg-surface p-4 shadow-card sm:p-6 lg:grid-cols-2">
+      <article className="grid gap-4 rounded-card border border-border bg-surface p-3 shadow-card sm:gap-6 sm:p-6 lg:grid-cols-2">
         {/* Tasveerein */}
         <div className="space-y-3">
-          <div className="flex aspect-square items-center justify-center overflow-hidden rounded-theme bg-surface-muted">
+          <div className="flex aspect-[4/3] items-center justify-center overflow-hidden rounded-theme bg-surface-muted sm:aspect-square">
             {images.length ? (
               // eslint-disable-next-line @next/next/no-img-element -- upload kiya hua image (storage URL)
               <img
@@ -122,7 +123,7 @@ function ProductBody({ id, shopId }) {
                     onClick={() => setImageIndex(i)}
                     aria-label={t("cart.product.image", { n: i + 1 })}
                     aria-current={i === imageIndex ? "true" : undefined}
-                    className={`block h-16 w-16 overflow-hidden rounded-theme border-2 ${i === imageIndex ? "border-primary" : "border-border"}`}
+                    className={`block h-14 w-14 overflow-hidden rounded-theme border-2 sm:h-16 sm:w-16 ${i === imageIndex ? "border-primary" : "border-border"}`}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element -- upload kiya hua image */}
                     <img src={src} alt="" className="h-full w-full object-cover" />
@@ -144,7 +145,7 @@ function ProductBody({ id, shopId }) {
               ))}
             </p>
           )}
-          <h2 className="font-heading text-2xl font-bold leading-tight sm:text-3xl">{product.name}</h2>
+          <h2 className="font-heading text-xl font-bold leading-tight sm:text-2xl lg:text-3xl">{product.name}</h2>
           {isFeatureEnabled("reviews") &&
             (rating ? (
               <a href="#reviews-title" className="self-start hover:underline">
@@ -155,8 +156,8 @@ function ProductBody({ id, shopId }) {
             ))}
           {product.description && <p className="whitespace-pre-line text-sm leading-relaxed text-muted">{product.description}</p>}
           {variant ? (
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-y border-border py-4">
-              <p className="font-mono text-4xl font-bold tabular-nums">{formatMoney(variant.price, locale)}</p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-border py-3 sm:gap-x-4 sm:py-4">
+              <p className="font-mono text-2xl font-bold tabular-nums sm:text-4xl">{formatMoney(variant.price, locale)}</p>
               <span className="rounded-full bg-success-container px-3 py-1 text-xs font-semibold">{stockLine}</span>
               <p className="basis-full text-xs text-muted">{product.taxInclusive ? t("cart.gstIncludedShort") : t("cart.gstExtraShort", { rate: product.gstRate })}</p>
             </div>
@@ -178,7 +179,7 @@ function ProductBody({ id, shopId }) {
                       setSelectedId(v.id);
                       setQty(1);
                     }}
-                    className={`min-h-11 rounded-theme border px-4 py-2 text-sm font-semibold transition-colors ${
+                    className={`min-h-11 rounded-theme border px-3 py-1.5 text-sm font-semibold transition-colors sm:px-4 sm:py-2 ${
                       v.id === variant?.id ? "border-2 border-primary bg-surface-tint" : "border-border bg-surface hover:border-primary"
                     } ${v.state !== "ok" ? "text-muted line-through" : ""}`}
                   >
@@ -225,11 +226,11 @@ function ProductBody({ id, shopId }) {
       {/* Phone: daam + "Cart mein daalo" hamesha neeche dikhe */}
       {variant && (
         <StickyActionBar>
-          <span className="min-w-0">
+          <span className="min-w-0 max-w-[40%] shrink-0">
             <span className="block truncate text-xs text-muted">{variant.name}</span>
-            <span className="block truncate font-heading text-lg font-bold tabular-nums">{formatMoney(variant.price, locale)}</span>
+            <span className="block truncate font-heading text-base font-bold tabular-nums">{formatMoney(variant.price, locale)}</span>
           </span>
-          <Button icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="flex-1">
+          <Button size="bar" icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="flex-1">
             {t("cart.product.addToCart")}
           </Button>
         </StickyActionBar>
@@ -246,10 +247,10 @@ function RelatedProducts({ product, shopId }) {
   if (!items.length) return null;
   return (
     <section aria-labelledby="related-title" className="space-y-4">
-      <h2 id="related-title" className="font-heading text-2xl font-semibold">
+      <h2 id="related-title" className="font-heading text-lg font-semibold sm:text-2xl">
         {t("cart.product.related")}
       </h2>
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
         {items.map((p) => (
           <ProductCard key={p.id} product={p} shopId={shopId} />
         ))}
