@@ -17,5 +17,8 @@ export const createShop = (data) => api.post("/shops", data);
 export const updateShop = (id, data) => api.patch(`/shops/${id}`, data);
 /** status: active | inactive | suspended (suspend par reason zaroori) */
 export const setShopStatus = (id, status, reason) => api.patch(`/shops/${id}/status`, { status, ...(reason ? { reason } : {}) });
+/** Grahak ke app mein kya dikhe */
+export const getCustomerApp = (id) => api.get(`/shops/${id}/customer-app`);
+export const setCustomerFeature = (id, key, visible) => api.put(`/shops/${id}/customer-app/${key}`, { visible });
 export const uploadShopLogo = (id, file) => api.upload(`/shops/${id}/logo`, { logo: file });
 export const removeShopLogo = (id) => api.delete(`/shops/${id}/logo`);

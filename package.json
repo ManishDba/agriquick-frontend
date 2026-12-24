@@ -12,6 +12,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.108.7",
     "@tanstack/react-query-devtools": "^5.108.7",
+    "@zxing/library": "^0.23.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.89.0",
     "next": "16.5.1",

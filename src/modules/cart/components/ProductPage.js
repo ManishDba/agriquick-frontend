@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Badge, Button, EmptyState, ErrorBanner, Icon, SkeletonRows, useNotify } from "@/components/ui";
-import { isFeatureEnabled } from "@/config/features";
+import { isFeatureEnabled, isVisible } from "@/config/features";
 import { ProductReviews } from "@/modules/reviews";
 import { ProductFacts } from "@/modules/products";
 import { RatingBadge } from "@/modules/reviews/components/Stars";
@@ -198,16 +198,18 @@ function ProductBody({ id, shopId }) {
                 {t("cart.product.addToCart")}
               </Button>
             </span>
-            <Button
-              variant="secondary"
-              icon="heart"
-              onClick={toggleWish}
-              loading={wish.isPending}
-              aria-pressed={product.inWishlist}
-              className={product.inWishlist ? "text-danger [&_svg]:fill-current" : ""}
-            >
-              {t(product.inWishlist ? "cart.wishlist.remove" : "cart.wishlist.add")}
-            </Button>
+            {isVisible("wishlist") && (
+              <Button
+                variant="secondary"
+                icon="heart"
+                onClick={toggleWish}
+                loading={wish.isPending}
+                aria-pressed={product.inWishlist}
+                className={product.inWishlist ? "text-danger [&_svg]:fill-current" : ""}
+              >
+                {t(product.inWishlist ? "cart.wishlist.remove" : "cart.wishlist.add")}
+              </Button>
+            )}
           </div>
           {variant?.cartQuantity > 0 && (
             <p className="text-xs font-semibold text-primary">

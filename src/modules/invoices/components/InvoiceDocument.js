@@ -74,6 +74,11 @@ export default function InvoiceDocument({ invoice }) {
               {i.variantName}
               {i.sku && <span className="font-mono"> · {i.sku}</span>}
             </p>
+            {i.batches?.length > 0 && (
+              <p className="text-xs text-muted">
+                {i.batches.map((b) => `${t("invoices.doc.batch")} ${b.batchNumber}${b.expiryDate ? ` (${t("invoices.doc.exp", { date: formatDate(b.expiryDate, locale) })})` : ""}`).join(", ")}
+              </p>
+            )}
             <p className="text-xs">
               {i.quantity} × {money(i.unitPrice)}
               {i.taxInclusive && ` (${t("invoices.doc.inclGst")})`}
@@ -117,6 +122,11 @@ export default function InvoiceDocument({ invoice }) {
                     {i.variantName}
                     {i.sku && <span className="font-mono"> · {i.sku}</span>}
                   </p>
+                  {i.batches?.length > 0 && (
+                    <p className="text-xs text-muted">
+                      {i.batches.map((b) => `${t("invoices.doc.batch")} ${b.batchNumber}${b.expiryDate ? ` (${t("invoices.doc.exp", { date: formatDate(b.expiryDate, locale) })})` : ""}`).join(", ")}
+                    </p>
+                  )}
                 </td>
                 <td className="px-3 py-2 text-right tabular-nums">{i.quantity}</td>
                 <td className="px-3 py-2 text-right font-mono tabular-nums">

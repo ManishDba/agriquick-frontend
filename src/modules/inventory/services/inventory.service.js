@@ -19,3 +19,9 @@ export const setMinStock = (variantId, data) => api.patch(`/inventory/stock/${va
 export const listMovements = (params) => api.get(`/inventory/movements${query(params)}`);
 export const getInventorySettings = (shopId) => api.get(`/inventory/settings${query({ shopId })}`);
 export const updateInventorySettings = (data) => api.put("/inventory/settings", data);
+
+// Batch + expiry
+export const listBatches = (params) => api.get(`/inventory/batches${query(params)}`);
+export const getBatchSummary = (shopId) => api.get(`/inventory/batches/summary${query({ shopId })}`);
+export const createBatch = (variantId, data) => api.post(`/inventory/stock/${variantId}/batches`, data);
+export const updateBatch = (id, data) => api.patch(`/inventory/batches/${id}`, data);

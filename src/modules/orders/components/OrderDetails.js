@@ -16,6 +16,7 @@ import { CancelDialog, DiscountDialog, StatusDialog } from "./OrderDialogs";
 import { isFeatureEnabled } from "@/config/features";
 import { OrderInvoiceCard } from "@/modules/invoices";
 import { OrderPaymentsCard } from "@/modules/payments";
+import { RelatedReturnsCard } from "@/modules/returns";
 import { OrderDeliveryCard } from "@/modules/delivery";
 import { reviewsHref } from "@/modules/reviews";
 
@@ -61,6 +62,7 @@ function OrderDetails({ orderId, placed, autoPay }) {
           <p className="mt-1 text-sm text-muted">
             {t("orders.detail.placedOn", { date: formatDate(order.createdAt, locale, true) })}
             {order.shop && ` · ${order.shop.name}`}
+            {order.channel === "pos" && ` · ${t("orders.detail.counter")}`}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -110,6 +112,12 @@ function OrderDetails({ orderId, placed, autoPay }) {
                       {i.discount > 0 && ` · ${t("orders.detail.lineDiscount", { amount: money(i.discount) })}`}
                       {i.sku && <span className="font-mono"> · {i.sku}</span>}
                     </p>
+                    {!isCustomer && i.batches?.length > 0 && (
+                      <p className="text-xs text-muted">
+                        {t("orders.detail.batch")}:{" "}
+                        {i.batches.map((b) => `${b.batchNumber}${b.expiryDate ? ` (${t("orders.detail.exp", { date: formatDate(b.expiryDate, locale) })})` : ""} × ${b.quantity}`).join(", ")}
+                      </p>
+                    )}
                   </div>
                   <span className="font-mono font-semibold tabular-nums">{money(i.lineTotal)}</span>
                 </li>
@@ -170,6 +178,8 @@ function OrderDetails({ orderId, placed, autoPay }) {
               </p>
             </DetailCard>
           )}
+
+          {!isCustomer && order.status === "DELIVERED" && <RelatedReturnsCard type="sales" from={{ orderId: order.id }} />}
 
           {!isCustomer && (
             <DetailCard title={t("orders.detail.customer")} icon="user">

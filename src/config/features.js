@@ -23,6 +23,8 @@ export const features = {
   orders: flag(process.env.NEXT_PUBLIC_FEATURE_ORDERS), // cart se order, status, tracking
   invoices: flag(process.env.NEXT_PUBLIC_FEATURE_INVOICES), // GST bill + PDF
   payments: flag(process.env.NEXT_PUBLIC_FEATURE_PAYMENTS), // payments, refund, online gateway, receipt
+  pos: flag(process.env.NEXT_PUBLIC_FEATURE_POS), // counter billing (barcode scan)
+  returns: flag(process.env.NEXT_PUBLIC_FEATURE_RETURNS), // maal wapsi: grahak se + supplier ko
   khata: flag(process.env.NEXT_PUBLIC_FEATURE_KHATA), // customer khata / udhar
   collections: flag(process.env.NEXT_PUBLIC_FEATURE_COLLECTIONS), // payment history + due reminders
   delivery: flag(process.env.NEXT_PUBLIC_FEATURE_DELIVERY), // delivery partners + order assign
@@ -39,11 +41,16 @@ export const features = {
 // Server (super admin ka runtime switch): /api/modules mein jo nahi, wo band (env chalu ho tab bhi).
 // "auth" frontend ka naam hai (backend: authentication) - hamesha chalu.
 let serverOff = new Set();
-export const applyServerModules = (enabledOnServer) => {
+let hiddenForCustomer = new Set(); // shop ne grahak ke app mein chhupaya (staff ke liye hamesha khaali)
+export const applyServerModules = (enabledOnServer, hidden = []) => {
+  hiddenForCustomer = new Set(hidden);
   const on = new Set(enabledOnServer || []);
   serverOff = new Set(Object.keys(features).filter((k) => k !== "auth" && k !== "health" && !on.has(k)));
 };
 
 export const isFeatureEnabled = (name) => features[name] === true && !serverOff.has(name);
+
+/** Grahak ko ye cheez dikhani hai? (jaise "wishlist"; keys backend ke CUSTOMER_FEATURES) */
+export const isVisible = (key) => !hiddenForCustomer.has(key);
 
 export { flag };

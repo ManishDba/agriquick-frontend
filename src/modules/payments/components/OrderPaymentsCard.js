@@ -47,6 +47,11 @@ export default function OrderPaymentsCard({ order, autoPay = false }) {
           <Amount label={t("payments.card.paid")} value={money(o.amountPaid)} />
           <Amount label={t("payments.card.due")} value={money(o.amountDue)} strong={o.amountDue > 0} />
         </dl>
+        {o.returnTotal > 0 && (
+          <p className="flex justify-between gap-2 text-sm text-muted">
+            {t("payments.card.returned")} <span className="font-mono tabular-nums">− {money(o.returnTotal)}</span>
+          </p>
+        )}
         <p className="flex flex-wrap items-center gap-2 text-sm">
           <Badge tone={ORDER_PAYMENT_TONE[o.paymentStatus]}>{t(`orders.paymentStatus.${o.paymentStatus}`)}</Badge>
           <span className="text-muted">{t(`payments.card.chosen.${o.paymentMethod}`)}</span>

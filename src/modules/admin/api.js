@@ -24,6 +24,9 @@ const useChange = (fn, extraKeys = []) => {
 export const useSaveGeneral = () => useChange((body) => api.put("/platform/settings", body));
 // Module switch badla -> poore app ka menu / pages bhi (ServerModules)
 export const useSetModule = () => useChange(({ name, enabled }) => api.put(`/platform/modules/${name}`, { enabled }), [SERVER_MODULES_KEY]);
+// Ek shop ke modules (kis shop ko kya diya)
+export const useShopModules = (shopId) => useQuery({ queryKey: ["platform", "shop-modules", String(shopId)], queryFn: () => api.get(`/platform/shops/${shopId}/modules`) });
+export const useSetShopModule = (shopId) => useChange(({ name, enabled }) => api.put(`/platform/shops/${shopId}/modules/${name}`, { enabled }), [["cart"], ["payments"], ["shops"]]);
 export const useSetPlan = () => useChange(({ shopId, ...body }) => api.patch(`/platform/shops/${shopId}/plan`, body), [["shops"]]);
 export const useAnnounce = () => useChange((body) => api.post("/platform/announcements", body));
 

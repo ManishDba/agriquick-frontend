@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { BackLink, Badge, Button, DetailCard, DetailItem, EmptyState, ErrorBanner, Icon, SkeletonRows, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
+import { RelatedReturnsCard } from "@/modules/returns";
 import { useI18n } from "@/i18n";
 import { formatDate, formatMoney, formatQty } from "@/lib/format";
 import { useMarkOrdered, usePurchase } from "../hooks/usePurchaseQueries";
@@ -131,6 +132,12 @@ function PurchaseDetails({ purchaseId }) {
               <dt>{t("purchases.detail.receivedValue")}</dt>
               <dd className="font-mono tabular-nums">{money(po.totals.receivedValue)}</dd>
             </div>
+            {po.totals.returnedValue > 0 && (
+              <div className="flex justify-between text-muted">
+                <dt>{t("purchases.detail.returnedValue")}</dt>
+                <dd className="font-mono tabular-nums">− {money(po.totals.returnedValue)}</dd>
+              </div>
+            )}
             <div className="flex justify-between text-muted">
               <dt>{t("purchases.detail.paid")}</dt>
               <dd className="font-mono tabular-nums">{money(po.amountPaid)}</dd>
@@ -204,8 +211,15 @@ function PurchaseDetails({ purchaseId }) {
                   </div>
                   <ul className="mt-1 text-xs text-muted">
                     {r.items.map((ri) => (
-                      <li key={ri.itemId}>
+                      <li key={`${ri.itemId}:${ri.batchNumber || ""}`}>
                         + {qty(ri.quantity)} · {ri.name}
+                        {ri.batchNumber && (
+                          <span>
+                            {" "}
+                            · {t("purchases.receiveForm.batch")} <span className="font-mono">{ri.batchNumber}</span>
+                            {ri.expiryDate && ` (${t("purchases.receiveForm.exp", { date: formatDate(ri.expiryDate, locale) })})`}
+                          </span>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -237,6 +251,8 @@ function PurchaseDetails({ purchaseId }) {
           )}
         </DetailCard>
       </div>
+
+      {["PARTIALLY_RECEIVED", "RECEIVED"].includes(po.status) && <RelatedReturnsCard type="purchases" from={{ purchaseId: po.id }} />}
 
       <ReceiveDialog po={po} open={dialog === "receive"} onClose={() => setDialog(null)} />
       <PaymentDialog po={po} open={dialog === "pay"} onClose={() => setDialog(null)} />

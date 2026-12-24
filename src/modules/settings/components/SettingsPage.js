@@ -5,7 +5,7 @@ import { Icon, PageHeader } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { useI18n } from "@/i18n";
 import { canSee } from "@/config/navigation";
-import { settingsGroups, settingsItemId } from "@/config/settings";
+import { getSettingsGroups, settingsItemId } from "@/config/settings";
 
 // Settings: ek jagah se sab (pehle sidebar mein alag-alag the): profile, notification pasand, users / roles / permissions, shop, theme, notification templates / message log.
 // Har card tabhi jab permission + feature ho (sidebar wala hi niyam: canSee).
@@ -14,7 +14,7 @@ export default function SettingsPage() {
   const { t } = useI18n();
   const { user, can } = useAuth();
   const scope = user?.role?.scope;
-  const groups = settingsGroups.map((g) => ({ ...g, items: g.items.filter((i) => canSee(i, can, scope, user?.role?.key)) })).filter((g) => g.items.length);
+  const groups = getSettingsGroups().map((g) => ({ ...g, items: g.items.filter((i) => canSee(i, can, scope, user?.role?.key)) })).filter((g) => g.items.length);
 
   return (
     <div className="space-y-8">

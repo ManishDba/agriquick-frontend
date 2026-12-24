@@ -124,6 +124,9 @@ const ordersMessages = {
         carryOnline: "Order ID #{number}. Payment is online.",
       },
       detail: {
+        batch: "Batch",
+        exp: "exp {date}",
+        counter: "Counter sale",
         placedOn: "Placed on {date}",
         tracking: "Order tracking",
         cancelledInfo: "Cancelled by {by} on {date}",
@@ -298,6 +301,9 @@ const ordersMessages = {
         carryOnline: "ऑर्डर ID #{number}। भुगतान ऑनलाइन है।",
       },
       detail: {
+        batch: "बैच",
+        exp: "एक्सपायरी {date}",
+        counter: "काउंटर बिक्री",
         placedOn: "{date} को दिया",
         tracking: "ऑर्डर कहाँ तक पहुँचा",
         cancelledInfo: "{by} ने {date} को रद्द किया",

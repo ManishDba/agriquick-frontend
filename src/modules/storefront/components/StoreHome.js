@@ -20,6 +20,7 @@ export default function StoreHome() {
   const { theme } = useTheme();
   // Admin ne banner lagaye (Settings > Theme) -> hero mein wahi; nahi to apna hara hero
   const hasBanners = activeThemeBanners(theme).length > 0;
+  const show = (key) => !store.data.hidden?.includes(key); // shop ne kaunse hisse dikhane chune
 
   return (
     <StoreShell>
@@ -32,7 +33,9 @@ export default function StoreHome() {
           <EmptyState icon="store" title={t("cart.shop.noneTitle")} message={t("cart.shop.noneMessage")} />
         ) : (
           <>
-            {hasBanners ? (
+            {!show("home_banner") ? (
+              <h1 className="sr-only">{t("store.hero.title")}</h1>
+            ) : hasBanners ? (
               <>
                 <h1 className="sr-only">{t("store.hero.title")}</h1>
                 <ThemeBanners imageClassName="aspect-[16/9] sm:aspect-[2/1] lg:aspect-[3/1]" />
@@ -40,11 +43,18 @@ export default function StoreHome() {
             ) : (
               <Hero categories={store.data.categories.length} />
             )}
-            <Categories items={store.data.categories} />
-            <Trust />
+            {show("home_categories") && <Categories items={store.data.categories} />}
+            {show("home_trust") && <Trust />}
             <OffersStrip shopId={shopId} />
-            <ProductSection id="featured" title={t("store.featured.title")} badge={t("store.featured.badge")} hint={t("store.featured.hint")} products={store.data.featured} shopId={shopId} />
-            <ProductSection title={t("store.seasonal.title")} hint={t("store.seasonal.hint")} products={store.data.seasonal} shopId={shopId} />
+            {show("home_featured") && <ProductSection id="featured" title={t("store.featured.title")} badge={t("store.featured.badge")} hint={t("store.featured.hint")} products={store.data.featured} shopId={shopId} />}
+            {show("home_seasonal") && <ProductSection title={t("store.seasonal.title")} hint={t("store.seasonal.hint")} products={store.data.seasonal} shopId={shopId} />}
+            {/* Dono product hisse band: home se saaman tak ka raasta bana rahe */}
+            {!show("home_featured") && !show("home_seasonal") && (
+              <Link href={catalogHref()} className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-theme bg-primary px-6 py-2.5 text-sm font-semibold text-primary-foreground">
+                <Icon name="store" />
+                {t("store.nav.allProducts")}
+              </Link>
+            )}
             {!store.data.featured.length && !store.data.seasonal.length && <EmptyState icon="package" title={t("store.empty.title")} message={t("store.empty.message")} />}
           </>
         )}

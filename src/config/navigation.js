@@ -1,10 +1,12 @@
-import { isFeatureEnabled } from "./features";
+import { isFeatureEnabled, isVisible } from "./features";
 import { categoriesNavigation } from "@/modules/categories/config/navigation";
 import { brandsNavigation } from "@/modules/brands/config/navigation";
 import { suppliersNavigation } from "@/modules/suppliers/config/navigation";
 import { productsNavigation } from "@/modules/products/config/navigation";
 import { inventoryNavigation } from "@/modules/inventory/config/navigation";
 import { purchasesNavigation } from "@/modules/purchases/config/navigation";
+import { posNavigation } from "@/modules/pos/config/navigation";
+import { returnsNavigation } from "@/modules/returns/config/navigation";
 import { cartNavigation } from "@/modules/cart/config/navigation";
 import { ordersNavigation } from "@/modules/orders/config/navigation";
 import { invoicesNavigation } from "@/modules/invoices/config/navigation";
@@ -14,7 +16,7 @@ import { collectionsNavigation } from "@/modules/collections/config/navigation";
 import { deliveryNavigation } from "@/modules/delivery/config/navigation";
 import { reviewsNavigation } from "@/modules/reviews/config/navigation";
 import { reportsNavigation } from "@/modules/reports/config/navigation";
-import { settingsGroups, settingsHref } from "./settings";
+import { getSettingsGroups, settingsHref } from "./settings";
 import { adminNavigation } from "@/modules/admin/config/panel";
 import { offersNavigation } from "@/modules/offers/config/navigation";
 import { complaintsNavigation } from "@/modules/complaints/config/options";
@@ -42,9 +44,11 @@ const sections = [
   { group: "stock", feature: "purchases", items: purchasesNavigation },
   { group: "stock", feature: "inventory", items: inventoryNavigation },
   // 3. Bikri + paisa (customer ki khareedari bhi yahin)
+  { group: "sell", feature: "pos", items: posNavigation }, // counter billing
   { group: "sell", feature: "cart", items: cartNavigation },
   { group: "sell", feature: "orders", items: ordersNavigation },
   { group: "sell", feature: "invoices", items: invoicesNavigation },
+  { group: "sell", feature: "returns", items: returnsNavigation }, // grahak se / supplier ko wapsi
   // collections chalu ho to "Payment history" (orders + khata) hi dikhe; purana payments page URL se khulta rahe
   { group: "sell", feature: "payments", items: paymentsNavigation, unless: "collections" },
   { group: "sell", feature: "collections", items: collectionsNavigation },
@@ -63,6 +67,7 @@ const sections = [
 /** Item is user ko dikhe? (permission + role scope) - sidebar aur settings page dono */
 export const canSee = (item, can, scope, roleKey) =>
   (!item.hideForRoles || !item.hideForRoles.includes(roleKey)) &&
+  (!item.customerKey || isVisible(item.customerKey)) &&
   (!item.permission || can(item.permission)) &&
   (!item.anyPermission || item.anyPermission.some(can)) &&
   (!item.unlessPermission || !can(item.unlessPermission)) &&
@@ -75,7 +80,7 @@ export const getNavigation = (can, scope, roleKey) => {
     .flatMap((s) => s.items.map((item) => ({ ...item, group: s.group })))
     .filter((item) => canSee(item, can, scope, roleKey));
   // Settings: in pages par bhi sidebar mein "Settings" chuna dikhe
-  const activePaths = settingsGroups.flatMap((g) => g.items.map((i) => i.href));
+  const activePaths = getSettingsGroups().flatMap((g) => g.items.map((i) => i.href));
   return [...items, { href: settingsHref, labelKey: "settings.nav", icon: "settings", activePaths }];
 };
 
@@ -100,7 +105,7 @@ export const backTarget = (pathname, navItems, scope) => {
 
   const setting = closest(
     pathname,
-    settingsGroups.flatMap((g) => g.items),
+    getSettingsGroups().flatMap((g) => g.items),
   );
   if (setting) return pathname === pathOf(setting.href) ? { href: settingsHref, labelKey: "settings.nav" } : { href: pathOf(setting.href), labelKey: label(setting) };
 

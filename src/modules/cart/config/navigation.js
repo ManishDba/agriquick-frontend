@@ -3,7 +3,7 @@
 export const cartNavigation = [
   { href: "/dashboard/catalog", labelKey: "cart.nav.catalog", icon: "store", permission: "cart.manage", scopes: ["self"] },
   { href: "/dashboard/cart", labelKey: "cart.nav.cart", icon: "cart", permission: "cart.manage", scopes: ["self"] },
-  { href: "/dashboard/wishlist", labelKey: "cart.nav.wishlist", icon: "heart", permission: "cart.manage", scopes: ["self"] },
+  { href: "/dashboard/wishlist", labelKey: "cart.nav.wishlist", icon: "heart", customerKey: "wishlist", permission: "cart.manage", scopes: ["self"] },
 ];
 
 // checkout ka page orders module deta hai (cart -> order)

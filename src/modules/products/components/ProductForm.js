@@ -18,6 +18,7 @@ import { OwnerSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
 import { formErrors } from "@/lib/format";
 import { useAddProductImage, useProduct, useSaveProduct } from "../hooks/useProductQueries";
+import { isFeatureEnabled } from "@/config/features";
 import useCatalogOptions from "../hooks/useCatalogOptions";
 import { GST_RATES, UNITS } from "../config/productOptions";
 import { productHref } from "../config/navigation";
@@ -172,15 +173,17 @@ function ProductForm({ product }) {
             options={options.categories}
             error={fields.categoryId}
           />
-          <SelectField
-            label={t("products.form.brand")}
-            value={form.brandId}
-            onChange={set("brandId")}
-            placeholder={t("products.form.brandNone")}
-            options={options.brands}
-            error={fields.brandId}
-          />
-          {targetShopId ? (
+          {isFeatureEnabled("brands") && (
+            <SelectField
+              label={t("products.form.brand")}
+              value={form.brandId}
+              onChange={set("brandId")}
+              placeholder={t("products.form.brandNone")}
+              options={options.brands}
+              error={fields.brandId}
+            />
+          )}
+          {!isFeatureEnabled("suppliers") ? null : targetShopId ? (
             <SelectField
               label={t("products.form.supplier")}
               value={form.supplierId}

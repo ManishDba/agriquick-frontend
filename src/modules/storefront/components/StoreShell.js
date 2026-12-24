@@ -8,6 +8,7 @@ import { useAuth, LOGIN_PATH, UserMenu, dashboardFor } from "@/modules/auth";
 import { useShoppingShop, useCart, useStorefront, cartHref, GuestCartSync } from "@/modules/cart";
 import { NotificationBell } from "@/modules/notifications";
 import { getNavigation } from "@/config/navigation";
+import { isFeatureEnabled } from "@/config/features";
 import { LanguageToggle, useI18n } from "@/i18n";
 import BrandLogo from "@/theme/components/BrandLogo";
 import BottomTabBar from "@/components/mobile/BottomTabBar";
@@ -477,7 +478,7 @@ function StoreFooter({ shop, categories }) {
           <ul className="flex flex-col gap-1.5 text-sm text-primary-container">
             <li>{t("store.footer.payCash")}</li>
             <li>{t("store.footer.payUpi")}</li>
-            <li>{t("store.footer.payKhata")}</li>
+            {isFeatureEnabled("khata") && <li>{t("store.footer.payKhata")}</li>}
           </ul>
         </div>
         <div className="flex flex-col gap-2">

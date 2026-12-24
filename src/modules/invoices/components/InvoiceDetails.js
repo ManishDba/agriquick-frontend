@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { BackLink, Badge, EmptyState, ErrorBanner, SkeletonRows } from "@/components/ui";
+import { BackLink, Badge, EmptyState, ErrorBanner, Icon, SkeletonRows } from "@/components/ui";
+import { isFeatureEnabled } from "@/config/features";
 import { useAuth } from "@/modules/auth";
 import { orderHref } from "@/modules/orders/config/navigation";
+import { returnHref } from "@/modules/returns/config/navigation";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { useInvoice } from "../hooks/useInvoiceQueries";
@@ -23,13 +25,14 @@ export default function InvoiceDetailsPage() {
 
 function InvoiceDetails({ invoiceId }) {
   const { t, locale } = useI18n();
-  const { user: me } = useAuth();
+  const { user: me, can } = useAuth();
   const { data: invoice, error, isPending, refetch } = useInvoice(invoiceId);
 
   if (isPending) return <SkeletonRows rows={6} />;
   if (error) return <ErrorBanner error={error} onRetry={() => refetch()} />;
 
   const isCustomer = me.role.scope === "self";
+  const canReturn = !isCustomer && isFeatureEnabled("returns") && can("return.manage") && invoice.status === "ISSUED" && invoice.order.status === "DELIVERED";
   return (
     <div className="space-y-6">
       <BackLink href={invoiceHref.list}>{t(isCustomer ? "invoices.titleMine" : "invoices.title")}</BackLink>
@@ -48,7 +51,15 @@ function InvoiceDetails({ invoiceId }) {
             {invoice.order.paymentStatus && ` · ${t("invoices.payment")}: ${t(`orders.paymentStatus.${invoice.order.paymentStatus}`)}`}
           </p>
         </div>
-        <InvoiceActions invoice={invoice} />
+        <div className="flex flex-wrap gap-2">
+          <InvoiceActions invoice={invoice} />
+          {canReturn && (
+            <Link href={returnHref.create("sales", { invoiceId: invoice.id })} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-theme border border-border bg-surface px-4 py-2.5 text-sm font-semibold transition-colors hover:border-primary hover:text-primary">
+              <Icon name="undo" size={18} />
+              {t("returns.sales.start")}
+            </Link>
+          )}
+        </div>
       </header>
 
       {invoice.status === "CANCELLED" && (

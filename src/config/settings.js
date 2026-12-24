@@ -33,7 +33,8 @@ const ALL_GROUPS = [
   },
 ];
 
-export const settingsGroups = ALL_GROUPS.filter((g) => !g.feature || isFeatureEnabled(g.feature)).map((g) => ({
+/** Function (constant nahi): module ka switch app chalte hue badal sakta hai */
+export const getSettingsGroups = () => ALL_GROUPS.filter((g) => !g.feature || isFeatureEnabled(g.feature)).map((g) => ({
   ...g,
   items: g.items.filter((i) => !i.feature || isFeatureEnabled(i.feature)),
 }));

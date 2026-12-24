@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { useShoppingShop } from "@/modules/cart";
+import { isFeatureEnabled } from "@/config/features";
 import { useI18n } from "@/i18n";
 import { initials } from "@/lib/format";
 import { useAddresses, useOrders } from "../hooks/useOrderQueries";
@@ -23,7 +24,7 @@ export default function CustomerProfileCard({ className = "" }) {
 
   const rows = [
     { icon: "mapPin", label: t("orders.profileCard.village"), value: home ? [home.address, home.city].filter(Boolean).join(", ") : null, empty: t("orders.profileCard.noAddress") },
-    { icon: "store", label: t("orders.profileCard.shop"), value: shop?.name },
+    { icon: "store", label: t("orders.profileCard.shop"), value: isFeatureEnabled("cart") ? shop?.name : user?.shop?.name },
     { icon: "receipt", label: t("orders.profileCard.orders"), value: total == null ? null : String(total), href: orderHref.list },
   ];
 

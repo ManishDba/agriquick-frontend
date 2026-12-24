@@ -205,11 +205,11 @@ function ProductDetails({ productId }) {
   );
 }
 
-/** Asli catalog ki jaankari: specs, source, tasveer ka license (sab manufacturer page se; khaali ho to kuch nahi) */
+/** Asli catalog ki jaankari: specs, tasveer ka license (sab manufacturer page se; khaali ho to kuch nahi) */
 export function ProductFacts({ product: p, showManufacturer = false }) {
   const { t } = useI18n();
   const img = p.images?.[0];
-  if (!p.specifications?.length && !p.sourceUrl && !img?.license) return null;
+  if (!p.specifications?.length && !img?.license) return null;
   const rows = [...(showManufacturer && p.manufacturer ? [{ label: t("products.detail.manufacturer"), value: p.manufacturer }] : []), ...(p.specifications || [])];
   return (
     <DetailCard title={t("products.detail.specs")} icon="fileText">
@@ -224,14 +224,6 @@ export function ProductFacts({ product: p, showManufacturer = false }) {
         </dl>
       )}
       <div className="mt-3 space-y-1 text-xs text-muted">
-        {p.sourceUrl && (
-          <p>
-            {t("products.detail.source")}{" "}
-            <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer" className="break-all font-semibold text-primary hover:underline">
-              {p.sourceUrl.replace(/^https?:\/\//, "").slice(0, 70)}
-            </a>
-          </p>
-        )}
         <p>{t("products.detail.labelNote")}</p>
         {img?.license && (
           <p>

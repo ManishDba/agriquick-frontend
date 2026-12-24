@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SearchSelect, SkeletonRows, controlClass, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
+import { isFeatureEnabled } from "@/config/features";
 import { useKhataCustomers } from "@/modules/khata";
 import { khataHref } from "@/modules/khata/config/navigation";
 import { orderHref } from "@/modules/orders/config/navigation";
@@ -105,7 +106,7 @@ export default function HistoryPage() {
           </label>
           <CollapsibleFilters>
           {isPlatform && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
-          {!isCustomer && can("khata.manage") && (!isPlatform || filters.shopId) && (
+          {!isCustomer && isFeatureEnabled("khata") && can("khata.manage") && (!isPlatform || filters.shopId) && (
             <div className="lg:w-64">
               <CustomerFilter shopId={isPlatform ? filters.shopId : ""} value={customer} onChange={(c) => { setCustomer(c); setPage(1); }} />
             </div>

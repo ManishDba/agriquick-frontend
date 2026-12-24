@@ -1,6 +1,6 @@
 // Super Admin panel ke shabd
-const MODULES_EN = { health: "Health", shops: "Shops", authentication: "Login", access: "Users & roles", theme: "Theme", categories: "Categories", brands: "Brands", suppliers: "Suppliers", products: "Products", inventory: "Stock", purchases: "Purchases", cart: "Cart & wishlist", orders: "Orders", invoices: "Invoices", payments: "Payments", khata: "Khata", collections: "Payment history & reminders", notifications: "Notifications", delivery: "Delivery", reviews: "Reviews", reports: "Reports", dashboard: "Dashboard widgets", audit: "Activity log", offers: "Offers", complaints: "Complaints", platform: "Admin panel" };
-const MODULES_HI = { health: "हेल्थ", shops: "दुकानें", authentication: "लॉगिन", access: "उपयोगकर्ता और भूमिका", theme: "थीम", categories: "श्रेणियाँ", brands: "ब्रांड", suppliers: "सप्लायर", products: "सामान", inventory: "स्टॉक", purchases: "खरीद", cart: "कार्ट और विशलिस्ट", orders: "ऑर्डर", invoices: "बिल", payments: "भुगतान", khata: "खाता", collections: "भुगतान इतिहास और याद", notifications: "सूचनाएँ", delivery: "डिलीवरी", reviews: "रिव्यू", reports: "रिपोर्ट", dashboard: "डैशबोर्ड विजेट", audit: "गतिविधि लॉग", offers: "ऑफ़र", complaints: "शिकायतें", platform: "एडमिन पैनल" };
+const MODULES_EN = { health: "Health", shops: "Shops", authentication: "Login", access: "Users & roles", theme: "Theme", categories: "Categories", brands: "Brands", suppliers: "Suppliers", products: "Products", inventory: "Stock", purchases: "Purchases", cart: "Online shop", orders: "Orders", invoices: "Invoices", payments: "Payments", pos: "Counter billing", returns: "Returns", khata: "Khata", collections: "Payment history & reminders", notifications: "Notifications", delivery: "Delivery", reviews: "Reviews", reports: "Reports", dashboard: "Dashboard widgets", audit: "Activity log", offers: "Offers", complaints: "Complaints", platform: "Admin panel" };
+const MODULES_HI = { health: "हेल्थ", shops: "दुकानें", authentication: "लॉगिन", access: "उपयोगकर्ता और भूमिका", theme: "थीम", categories: "श्रेणियाँ", brands: "ब्रांड", suppliers: "सप्लायर", products: "सामान", inventory: "स्टॉक", purchases: "खरीद", cart: "ऑनलाइन दुकान", orders: "ऑर्डर", invoices: "बिल", payments: "भुगतान", pos: "काउंटर बिलिंग", returns: "वापसी", khata: "खाता", collections: "भुगतान इतिहास और याद", notifications: "सूचनाएँ", delivery: "डिलीवरी", reviews: "रिव्यू", reports: "रिपोर्ट", dashboard: "डैशबोर्ड विजेट", audit: "गतिविधि लॉग", offers: "ऑफ़र", complaints: "शिकायतें", platform: "एडमिन पैनल" };
 
 const ITEMS_EN = {
   shops: { title: "Shops", desc: "Add shops, activate, deactivate or suspend" },
@@ -122,6 +122,30 @@ const adminMessages = {
         off: "Off",
         turnedOn: "{name} turned on",
         turnedOff: "{name} turned off",
+      },
+      shopModules: {
+        title: "Modules for this shop",
+        hint: "Choose what this shop can use. A module that is off disappears for its staff and customers. Nothing is deleted, and it comes back when you turn it on.",
+        always: "Every shop always has products, categories, stock, orders and payments.",
+        offEverywhere: "Turned off for all shops in Platform settings",
+        needs: "Needs {names}. Turning this on turns that on too.",
+        about: {
+          cart: "Customers can browse and order online",
+          pos: "Bill at the counter with barcode scanning",
+          invoices: "GST invoices and PDF",
+          returns: "Goods back from customers and to suppliers",
+          khata: "Customer credit (udhaar) accounts",
+          collections: "Payment history, dues and reminders",
+          suppliers: "Supplier list and balances",
+          purchases: "Purchase orders and receiving goods",
+          brands: "Shop's own brands",
+          delivery: "Delivery partners and tracking",
+          reviews: "Ratings and reviews from customers",
+          offers: "Offers shown to customers",
+          complaints: "Customer complaints",
+          reports: "Sales, profit and customer reports",
+          theme: "Shop's own colours and banners",
+        },
       },
       plans: {
         hint: "Subscriptions are ready for the future: set a shop's plan from its details page. Billing is not active yet.",
@@ -259,6 +283,30 @@ const adminMessages = {
         off: "बंद",
         turnedOn: "{name} चालू किया",
         turnedOff: "{name} बंद किया",
+      },
+      shopModules: {
+        title: "इस दुकान के मॉड्यूल",
+        hint: "चुनें कि यह दुकान क्या इस्तेमाल कर सकती है। बंद मॉड्यूल दुकान के स्टाफ और ग्राहकों को नहीं दिखेगा। कोई डेटा नहीं मिटता, चालू करते ही सब वापस आ जाता है।",
+        always: "सामान, श्रेणियाँ, स्टॉक, ऑर्डर और भुगतान हर दुकान को हमेशा मिलते हैं।",
+        offEverywhere: "प्लेटफ़ॉर्म सेटिंग में सभी दुकानों के लिए बंद है",
+        needs: "इसके लिए {names} चाहिए। इसे चालू करने पर वह भी चालू होगा।",
+        about: {
+          cart: "ग्राहक ऑनलाइन सामान देखें और ऑर्डर करें",
+          pos: "काउंटर पर बारकोड स्कैन करके बिल",
+          invoices: "GST बिल और PDF",
+          returns: "ग्राहक से और सप्लायर को माल वापसी",
+          khata: "ग्राहकों का उधार खाता",
+          collections: "भुगतान इतिहास, बाकी और याद दिलाना",
+          suppliers: "सप्लायर की सूची और बाकी",
+          purchases: "खरीद ऑर्डर और माल लेना",
+          brands: "दुकान के अपने ब्रांड",
+          delivery: "डिलीवरी पार्टनर और ट्रैकिंग",
+          reviews: "ग्राहकों की रेटिंग और रिव्यू",
+          offers: "ग्राहकों को दिखने वाले ऑफ़र",
+          complaints: "ग्राहकों की शिकायतें",
+          reports: "बिक्री, मुनाफ़ा और ग्राहक रिपोर्ट",
+          theme: "दुकान के अपने रंग और बैनर",
+        },
       },
       plans: {
         hint: "सब्सक्रिप्शन आगे के लिए तैयार है: दुकान का प्लान उसकी जानकारी वाले पेज से लगाएँ। बिलिंग अभी चालू नहीं।",

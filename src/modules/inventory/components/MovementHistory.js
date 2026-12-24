@@ -171,6 +171,11 @@ function HistoryList({ shopId }) {
                   </td>
                   <td className="max-w-64 px-4 py-3">
                     <span className="block font-medium">{t(`inventory.reasons.${m.reason}`)}</span>
+                    {m.batch && (
+                      <span className="block truncate text-xs text-muted">
+                        {t("inventory.batches.batch")}: <span className="font-mono">{m.batch.batchNumber}</span>
+                      </span>
+                    )}
                     {m.note && <span className="block truncate text-xs text-muted" title={m.note}>{m.note}</span>}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-xs">{m.user?.name || t("inventory.historyList.system")}</td>

@@ -15,8 +15,9 @@ import { CollapsibleFilters, Badge,
 import { useAuth } from "@/modules/auth";
 import { parentOptions, useCategoryTree } from "@/modules/categories";
 import { useBrands } from "@/modules/brands";
+import { isFeatureEnabled } from "@/config/features";
 import { useI18n } from "@/i18n";
-import { formatQty } from "@/lib/format";
+import { formatDate, formatQty } from "@/lib/format";
 import { useStock, useStockSummary } from "../hooks/useInventoryQueries";
 import { STOCK_SORTS } from "../config/inventoryOptions";
 import { inventoryHref } from "../config/navigation";
@@ -80,7 +81,7 @@ function StockList({ shopId, summary, canManage }) {
 
   const filterShop = isPlatform ? Number(shopId) : Number(me.shopId);
   const tree = useCategoryTree(isPlatform ? filterShop : null);
-  const brands = useBrands({ status: "active", limit: 100, shopId: isPlatform ? filterShop : "" });
+  const brands = useBrands({ status: "active", limit: 100, shopId: isPlatform ? filterShop : "" }, { enabled: isFeatureEnabled("brands") });
   const stock = useStock({ shopId, search, ...filters, sort, page, limit: PAGE_SIZE });
   const list = stock.data?.items || [];
   const s = summary.data;
@@ -159,19 +160,21 @@ function StockList({ shopId, summary, canManage }) {
               </option>
             ))}
           </select>
-          <select
-            aria-label={t("inventory.allBrands")}
-            value={filters.brandId}
-            onChange={(e) => setFilter("brandId")(e.target.value)}
-            className={`${controlClass} border-border lg:w-44`}
-          >
-            <option value="">{t("inventory.allBrands")}</option>
-            {(brands.data?.brands || []).map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name}
-              </option>
-            ))}
-          </select>
+          {isFeatureEnabled("brands") && (
+            <select
+              aria-label={t("inventory.allBrands")}
+              value={filters.brandId}
+              onChange={(e) => setFilter("brandId")(e.target.value)}
+              className={`${controlClass} border-border lg:w-44`}
+            >
+              <option value="">{t("inventory.allBrands")}</option>
+              {(brands.data?.brands || []).map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          )}
           <label className="flex items-center gap-2 text-sm">
             <span className="font-semibold text-muted">{t("inventory.sort")}</span>
             <select
@@ -236,7 +239,10 @@ function StockList({ shopId, summary, canManage }) {
                       <td className="max-w-80 px-4 py-3">
                         <ProductCell item={i} />
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums">{fmt(i.quantity)}</td>
+                      <td className="px-4 py-3 text-right font-mono tabular-nums">
+                        {fmt(i.quantity)}
+                        <ExpiryNote item={i} />
+                      </td>
                       <td className="px-4 py-3 text-right font-mono tabular-nums text-muted">{fmt(i.reserved)}</td>
                       <td className={`px-4 py-3 text-right font-mono font-semibold tabular-nums ${i.available <= 0 ? "text-danger" : ""}`}>
                         {fmt(i.available)}
@@ -279,6 +285,7 @@ function StockList({ shopId, summary, canManage }) {
                       </span>
                     )}
                     <Badge tone={STATUS_TONE[i.stockStatus]}>{t(`inventory.status.${i.stockStatus}`)}</Badge>
+                    <ExpiryNote item={i} />
                   </div>
                   <div className="pl-[52px]">
                     <RowActions item={i} shopId={shopId} canManage={canManage} onAdjust={() => setAdjusting(i)} />
@@ -318,6 +325,14 @@ function ProductCell({ item }) {
   );
 }
 
+/** Batch se: kitna expired pada hai (bikta nahi), warna agli expiry */
+function ExpiryNote({ item }) {
+  const { t, locale } = useI18n();
+  if (item.expired > 0) return <span className="block whitespace-nowrap font-sans text-[11px] font-semibold text-danger">{t("inventory.batches.expiredQty", { value: formatQty(item.expired, locale) })}</span>;
+  if (item.nextExpiry) return <span className="block whitespace-nowrap font-sans text-[11px] text-muted">{t("inventory.batches.nextExpiry", { date: formatDate(item.nextExpiry, locale) })}</span>;
+  return null;
+}
+
 function RowActions({ item, shopId, canManage, onAdjust }) {
   const { t } = useI18n();
   return (
@@ -327,6 +342,13 @@ function RowActions({ item, shopId, canManage, onAdjust }) {
           {t("inventory.adjust")}
         </Button>
       )}
+      <Link
+        href={inventoryHref.batches({ shopId, variantId: item.variantId })}
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-theme px-2.5 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-muted hover:text-text sm:min-h-0"
+      >
+        <Icon name="calendar" size={14} />
+        {t("inventory.tabs.batches")}
+      </Link>
       <Link
         href={inventoryHref.history({ shopId, variantId: item.variantId })}
         className="inline-flex items-center gap-1.5 rounded-theme px-2.5 py-1.5 text-xs font-semibold text-muted transition-colors hover:bg-surface-muted hover:text-text"

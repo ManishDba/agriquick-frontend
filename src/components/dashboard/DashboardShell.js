@@ -19,10 +19,10 @@ import { InstallBanner } from "@/components/pwa";
 
 // Mobile / tablet tab bar (ui/pwa_mobile_admin_*): Home, Orders, Khata, Payments, Menu. Jo permission mein na ho
 // uski jagah menu ka agla item; "Menu" poora drawer kholta hai.
-// Role ke hisaab se neeche ke tabs (pehle jo permission mein ho): shop = Dashboard, Products, Orders, Khata, More;
+// Role ke hisaab se neeche ke tabs (pehle jo permission mein ho): shop = Dashboard, Quick billing, Orders, Khata, More;
 // super admin = Dashboard, Shops, Users, Orders/Reports, More. Delivery partner ke alag (DELIVERY_TABS).
 const TAB_PREFERRED = {
-  shop: ["/dashboard/products", "/dashboard/orders", "/dashboard/khata", "/dashboard/collections", "/dashboard/payments"],
+  shop: ["/dashboard/pos", "/dashboard/orders", "/dashboard/khata", "/dashboard/products", "/dashboard/collections", "/dashboard/payments"],
   platform: ["/dashboard/admin/panel", "/dashboard/orders", "/dashboard/reports", "/dashboard/shops", "/dashboard/users"],
 };
 const DELIVERY_TABS = [
@@ -31,7 +31,7 @@ const DELIVERY_TABS = [
   { href: "/dashboard/profile", labelKey: "common.profile", icon: "user" },
 ];
 const TAB_SLOTS = 3;
-const TAB_SHORT_LABEL = { "/dashboard/collections": "payments.nav", "/dashboard/admin/panel": "common.adminShort" }; // chhoti jagah: "Payment history" -> "Payments"
+const TAB_SHORT_LABEL = { "/dashboard/pos": "pos.navShort", "/dashboard/collections": "payments.nav", "/dashboard/admin/panel": "common.adminShort" }; // chhoti jagah: "Payment history" -> "Payments"
 import { NotificationBell } from "@/modules/notifications";
 
 /**

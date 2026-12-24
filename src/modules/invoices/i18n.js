@@ -28,6 +28,8 @@ const invoicesMessages = {
       print: "Print",
       download: "Download PDF",
       doc: {
+        batch: "Batch",
+        exp: "exp {date}",
         taxInvoice: "Tax invoice",
         invoice: "Invoice",
         noGstin: "Not registered",
@@ -96,6 +98,8 @@ const invoicesMessages = {
       print: "प्रिंट",
       download: "PDF डाउनलोड",
       doc: {
+        batch: "बैच",
+        exp: "एक्सपायरी {date}",
         taxInvoice: "टैक्स इनवॉइस",
         invoice: "इनवॉइस",
         noGstin: "पंजीकृत नहीं",

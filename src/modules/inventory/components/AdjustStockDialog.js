@@ -3,18 +3,19 @@
 import { useState } from "react";
 import { Button, Dialog, ErrorBanner, SegmentedControl, SelectField, TextAreaField, TextField, useNotify } from "@/components/ui";
 import { useI18n } from "@/i18n";
-import { formErrors, formatQty } from "@/lib/format";
-import { useRecordMovement, useSetMinStock } from "../hooks/useInventoryQueries";
+import { formErrors, formatDate, formatQty } from "@/lib/format";
+import { usePackBatches, useRecordMovement, useSetMinStock } from "../hooks/useInventoryQueries";
 import { MOVEMENT_REASONS } from "../config/inventoryOptions";
+import BatchFields, { emptyBatch } from "./BatchFields";
 
 const DEFAULT_REASON = { add: "purchase", remove: "sale", set: "stock_count" };
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 /**
  * Ek pack ka stock badlo: Stock in / Stock out / Count + uska low stock alert level.
- *   item = stock list ki row; shopId = platform admin ki chuni shop ("" shop admin)
+ *   item = stock list ki row; batchId = pehle se chuna batch, preset = { reason, quantity } (batch list se); shopId = platform admin ki chuni shop ("" shop admin)
  */
-export default function AdjustStockDialog({ item, shopId, defaultMin, onClose }) {
+export default function AdjustStockDialog({ item, shopId, defaultMin, batchId = null, preset, onClose }) {
   const { t } = useI18n();
   return (
     <Dialog
@@ -23,36 +24,43 @@ export default function AdjustStockDialog({ item, shopId, defaultMin, onClose })
       title={t("inventory.adjustForm.title")}
       description={item && `${item.product.name} · ${item.variant.name} · ${item.variant.sku}`}
     >
-      {item && <AdjustForm key={item.variantId} item={item} shopId={shopId} defaultMin={defaultMin} onClose={onClose} />}
+      {item && <AdjustForm key={`${item.variantId}:${batchId}`} item={item} initialBatchId={batchId} preset={preset} shopId={shopId} defaultMin={defaultMin} onClose={onClose} />}
     </Dialog>
   );
 }
 
-function AdjustForm({ item, shopId, defaultMin, onClose }) {
+function AdjustForm({ item, shopId, initialBatchId, preset, defaultMin, onClose }) {
   const { t, locale } = useI18n();
   const notify = useNotify();
   const record = useRecordMovement();
   const setMin = useSetMinStock();
-  const [form, setForm] = useState({ type: "add", reason: "purchase", quantity: "", movementDate: todayIso(), note: "" });
+  const [form, setForm] = useState({ type: initialBatchId ? "remove" : "add", reason: preset?.reason || "purchase", quantity: preset?.quantity || "", movementDate: todayIso(), note: "" });
   const [minStock, setMinStock] = useState(item.minStock == null ? "" : String(item.minStock));
   const { fields, rest } = formErrors(record.error, t);
+  // "" = bina batch / apne aap; "new" = naya batch (sirf maal jodte waqt); warna batch id
+  const batches = usePackBatches(item.variantId, shopId);
+  const [batchChoice, setBatchChoice] = useState(initialBatchId ? String(initialBatchId) : "");
+  const [newBatch, setNewBatch] = useState(emptyBatch);
+  const chosen = (batches.data || []).find((b) => String(b.id) === batchChoice);
+  const isNewBatch = batchChoice === "new";
   const minErrors = formErrors(setMin.error, t);
 
   const set = (field) => (e) => {
     let value = e?.target ? e.target.value : e;
     if (field === "quantity") value = value.replace(/[^\d.,]/g, "");
     setForm((f) => ({ ...f, [field]: value, ...(field === "type" ? { reason: DEFAULT_REASON[value] } : {}) }));
+    if (field === "type" && value !== "add" && batchChoice === "new") setBatchChoice("");
     if (record.error) record.reset();
   };
 
   // Save ke baad kitna (sirf dikhane ke liye; asli hisaab backend)
   const n = Number(form.quantity.replace(/,/g, ""));
-  const after = !form.quantity || Number.isNaN(n) ? null : form.type === "add" ? item.quantity + n : form.type === "remove" ? item.quantity - n : n;
+  const after = !form.quantity || Number.isNaN(n) ? null : form.type === "add" ? item.quantity + n : form.type === "remove" ? item.quantity - n : chosen ? item.quantity - chosen.quantity + n : n;
 
   const submit = (e) => {
     e.preventDefault();
     record.mutate(
-      { variantId: item.variantId, data: { ...form, shopId } },
+      { variantId: item.variantId, data: { ...form, shopId, ...(isNewBatch ? { batch: newBatch } : batchChoice ? { batchId: Number(batchChoice) } : {}) } },
       {
         onSuccess: () => {
           notify.success(t("inventory.adjustForm.saved"));
@@ -89,6 +97,36 @@ function AdjustForm({ item, shopId, defaultMin, onClose }) {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-4 sm:col-span-2">
+            <SelectField
+              label={t("inventory.batches.batch")}
+              value={batchChoice}
+              onChange={(e) => {
+                setBatchChoice(e.target.value);
+                if (record.error) record.reset();
+              }}
+              error={fields.batchId}
+              hint={t(`inventory.batches.adjustHint.${form.type}`)}
+              options={[
+                { value: "", label: t(`inventory.batches.adjustNone.${form.type}`) },
+                ...(batches.data || []).map((b) => ({
+                  value: String(b.id),
+                  label: [b.batchNumber, b.expiryDate && t("inventory.batches.expShort", { date: formatDate(b.expiryDate, locale) }), t("inventory.batches.packs", { value: formatQty(b.quantity, locale) })].filter(Boolean).join(" · "),
+                })),
+                ...(form.type === "add" ? [{ value: "new", label: t("inventory.batches.newOption") }] : []),
+              ]}
+            />
+            {isNewBatch && (
+              <BatchFields
+                value={newBatch}
+                onChange={(next) => {
+                  setNewBatch(next);
+                  if (record.error) record.reset();
+                }}
+                errors={Object.fromEntries(Object.entries(fields).filter(([k]) => k.startsWith("batch.")).map(([k, v]) => [k.slice(6), v]))}
+              />
+            )}
+          </div>
           <TextField
             label={form.type === "set" ? t("inventory.adjustForm.countQuantity") : t("inventory.adjustForm.quantity")}
             required

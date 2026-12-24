@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Dialog, ErrorBanner, SelectField, TextAreaField, TextField, controlClass, useNotify } from "@/components/ui";
+import { Button, Dialog, ErrorBanner, Icon, SelectField, TextAreaField, TextField, controlClass, useNotify } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formErrors, formatMoney, formatQty } from "@/lib/format";
 import { useCancelPurchase, useReceivePurchase, useRecordPayment } from "../hooks/usePurchaseQueries";
+import { BatchFields, emptyBatch } from "@/modules/inventory";
 import { PAYMENT_METHODS } from "../config/purchaseOptions";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
@@ -25,15 +26,38 @@ function ReceiveForm({ po, onClose }) {
   const receive = useReceivePurchase();
   const pendingLines = po.items.filter((i) => i.pendingQuantity > 0);
   const [qty, setQty] = useState(() => Object.fromEntries(pendingLines.map((i) => [i.id, String(i.pendingQuantity)])));
+  // { [lineId]: [{ key, quantity, ...batch }] } - khaali = bina batch (pehle jaisa)
+  const [batches, setBatches] = useState({});
   const [form, setForm] = useState({ receivedDate: todayIso(), supplierInvoiceNo: po.supplierInvoiceNo || "", note: "" });
   const { fields, rest } = formErrors(receive.error, t);
   // Backend errors "items.<i>" = pendingLines ka kram (poori list bheji jaati hai)
-  const lineError = (lineId) => fields[`items.${pendingLines.findIndex((l) => l.id === lineId)}.quantity`];
+  const pathOf = (lineId) => `items.${pendingLines.findIndex((l) => l.id === lineId)}`;
+  const lineError = (lineId) => fields[`${pathOf(lineId)}.quantity`];
+  const num = (v) => Number(String(v || "").replace(/,/g, "")) || 0;
+  const batchTotal = (list) => Math.round(list.reduce((s, b) => s + num(b.quantity), 0) * 1000) / 1000;
+
+  // Batch daale hon to line ki maatra = batches ka jod (haath se milana nahi padta)
+  const changeBatches = (lineId, list) => {
+    setBatches((all) => ({ ...all, [lineId]: list }));
+    if (list.length) setQty((q) => ({ ...q, [lineId]: String(batchTotal(list) || "") }));
+    if (receive.error) receive.reset();
+  };
+  const addBatch = (line) => {
+    const list = batches[line.id] || [];
+    const left = Math.max(0, Math.round((line.pendingQuantity - batchTotal(list)) * 1000) / 1000);
+    // Pehla batch: jo maatra likhi hai wahi; agla: jitna baaki
+    const quantity = list.length ? String(left || "") : qty[line.id];
+    changeBatches(line.id, [...list, { ...emptyBatch, key: `${Date.now()}-${list.length}`, quantity }]);
+  };
+  const setAll = (value) => {
+    setBatches({});
+    setQty(Object.fromEntries(pendingLines.map((i) => [i.id, value(i)])));
+  };
 
   const submit = (e) => {
     e.preventDefault();
     receive.mutate(
-      { id: po.id, data: { ...form, items: pendingLines.map((l) => ({ itemId: l.id, quantity: qty[l.id] || "0" })) } },
+      { id: po.id, data: { ...form, items: pendingLines.map((l) => ({ itemId: l.id, quantity: qty[l.id] || "0", batches: batches[l.id]?.length ? batches[l.id].map(({ key, purchasePrice, ...b }) => b) : undefined })) } },
       {
         onSuccess: () => {
           notify.success(t("purchases.receiveForm.saved"));
@@ -48,18 +72,20 @@ function ReceiveForm({ po, onClose }) {
       <ErrorBanner error={rest} />
       {fields.items && <p className="text-xs text-danger">{fields.items}</p>}
       <div className="flex justify-end gap-2">
-        <Button size="sm" variant="ghost" onClick={() => setQty(Object.fromEntries(pendingLines.map((i) => [i.id, String(i.pendingQuantity)])))}>
+        <Button size="sm" variant="ghost" onClick={() => setAll((i) => String(i.pendingQuantity))}>
           {t("purchases.receiveForm.fillAll")}
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => setQty(Object.fromEntries(pendingLines.map((i) => [i.id, ""])))}>
+        <Button size="sm" variant="ghost" onClick={() => setAll(() => "")}>
           {t("purchases.receiveForm.clear")}
         </Button>
       </div>
       <ul className="divide-y divide-border rounded-theme border border-border">
         {pendingLines.map((l) => {
           const error = lineError(l.id);
+          const list = batches[l.id] || [];
           return (
-            <li key={l.id} className="grid grid-cols-[minmax(0,1fr)_auto_120px] items-center gap-3 px-3 py-2">
+            <li key={l.id} className="space-y-3 px-3 py-3">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto_96px] items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto_120px]">
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold">
                   {l.product.name} · {l.variant.name}
@@ -76,6 +102,7 @@ function ReceiveForm({ po, onClose }) {
                   aria-invalid={Boolean(error)}
                   inputMode="decimal"
                   value={qty[l.id]}
+                  readOnly={list.length > 0}
                   onChange={(e) => {
                     setQty((q) => ({ ...q, [l.id]: e.target.value.replace(/[^\d.,]/g, "") }));
                     if (receive.error) receive.reset();
@@ -84,6 +111,40 @@ function ReceiveForm({ po, onClose }) {
                 />
                 {error && <p className="mt-1 text-[11px] text-danger">{error}</p>}
               </div>
+              </div>
+              {list.map((b, i) => {
+                const path = `${pathOf(l.id)}.batches.${i}.`;
+                const errors = Object.fromEntries(Object.entries(fields).filter(([k]) => k.startsWith(path)).map(([k, v]) => [k.slice(path.length), v]));
+                const update = (next) => changeBatches(l.id, list.map((x, j) => (j === i ? next : x)));
+                return (
+                  <fieldset key={b.key} className="space-y-4 rounded-theme border border-border bg-surface-muted/50 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <legend className="contents text-xs font-semibold text-muted">{t("purchases.receiveForm.batchNo", { number: i + 1 })}</legend>
+                      <button
+                        type="button"
+                        onClick={() => changeBatches(l.id, list.filter((_, j) => j !== i))}
+                        aria-label={t("purchases.receiveForm.removeBatch", { number: i + 1 })}
+                        className="flex h-11 w-11 items-center justify-center rounded-theme text-muted hover:bg-surface-muted hover:text-danger sm:h-8 sm:w-8"
+                      >
+                        <Icon name="trash" size={16} />
+                      </button>
+                    </div>
+                    <TextField
+                      label={t("purchases.receiveForm.batchQuantity")}
+                      required
+                      inputMode="decimal"
+                      value={b.quantity}
+                      onChange={(e) => update({ ...b, quantity: e.target.value.replace(/[^\d.,]/g, "") })}
+                      error={errors.quantity}
+                      className="font-mono"
+                    />
+                    <BatchFields value={b} onChange={update} errors={errors} showPurchasePrice={false} />
+                  </fieldset>
+                );
+              })}
+              <Button size="sm" variant="secondary" icon="plus" onClick={() => addBatch(l)}>
+                {t(list.length ? "purchases.receiveForm.addAnotherBatch" : "purchases.receiveForm.addBatch")}
+              </Button>
             </li>
           );
         })}

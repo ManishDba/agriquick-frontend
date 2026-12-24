@@ -30,7 +30,7 @@ export function useInventoryShop() {
   return { isPlatform, shopId, setShopId, ready: !isPlatform || Boolean(shopId) };
 }
 
-/** Heading + Stock/History tabs + (platform) shop chunna */
+/** Heading + Stock/Batches/History tabs + (platform) shop chunna */
 export default function InventoryHeader({ active, title, description, actions, shop }) {
   const { t } = useI18n();
   const tab = (key, href) => (
@@ -51,6 +51,7 @@ export default function InventoryHeader({ active, title, description, actions, s
       <div className="flex flex-wrap items-center gap-3">
         <nav className="inline-flex gap-1 rounded-theme bg-surface-muted p-1" aria-label={t("inventory.nav")}>
           {tab("stock", inventoryHref.stock(shop.shopId))}
+          {tab("batches", inventoryHref.batches({ shopId: shop.shopId }))}
           {tab("history", inventoryHref.history({ shopId: shop.shopId }))}
         </nav>
         {shop.isPlatform && <ShopFilterSelect value={shop.shopId} onChange={shop.setShopId} />}

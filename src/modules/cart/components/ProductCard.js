@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Badge, Button, Icon, useNotify } from "@/components/ui";
 import { RatingBadge } from "@/modules/reviews/components/Stars";
+import { isVisible } from "@/config/features";
 import { useI18n } from "@/i18n";
 import { formatMoney, formatQty } from "@/lib/format";
 import { useAddToCart, useToggleWishlist } from "../hooks/useCartQueries";
@@ -61,6 +62,7 @@ export default function ProductCard({ product, shopId, rating }) {
               </span>
             )}
           </Link>
+          {isVisible("wishlist") && (
           <button
             type="button"
             onClick={toggleWish}
@@ -72,6 +74,7 @@ export default function ProductCard({ product, shopId, rating }) {
           >
             <Heart filled={product.inWishlist} />
           </button>
+          )}
           {variant && <span className="absolute right-1 top-1 max-w-[60%] truncate rounded-full border border-border bg-surface/95 px-2 py-0.5 text-xs font-semibold sm:right-2 sm:top-2 sm:px-2.5 sm:text-xs">{variant.name}</span>}
         </div>
 

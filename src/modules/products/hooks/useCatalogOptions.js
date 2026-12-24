@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { parentOptions, useCategoryTree } from "@/modules/categories";
 import { useBrands } from "@/modules/brands";
 import { useSuppliers } from "@/modules/suppliers";
+import { isFeatureEnabled } from "@/config/features";
 
 /**
  * Product form / filter ke options: category (ped, aage khiski hui), brand, supplier.
@@ -13,15 +14,19 @@ import { useSuppliers } from "@/modules/suppliers";
  */
 export default function useCatalogOptions({ targetShopId, isPlatform }) {
   const tree = useCategoryTree(isPlatform ? targetShopId : null);
-  const brands = useBrands({
-    status: "active",
-    limit: 100,
-    scope: targetShopId ? "all" : "global",
-    shopId: isPlatform && targetShopId ? targetShopId : "",
-  });
+  const brandsOn = isFeatureEnabled("brands");
+  const brands = useBrands(
+    {
+      status: "active",
+      limit: 100,
+      scope: targetShopId ? "all" : "global",
+      shopId: isPlatform && targetShopId ? targetShopId : "",
+    },
+    { enabled: brandsOn }
+  );
   const suppliers = useSuppliers(
     { status: "active", limit: 100, shopId: isPlatform && targetShopId ? targetShopId : "" },
-    { enabled: Boolean(targetShopId) }
+    { enabled: Boolean(targetShopId) && isFeatureEnabled("suppliers") }
   );
 
   const categories = useMemo(
@@ -33,6 +38,6 @@ export default function useCatalogOptions({ targetShopId, isPlatform }) {
     categories,
     brands: (brands.data?.brands || []).map((b) => ({ value: String(b.id), label: b.name })),
     suppliers: targetShopId ? (suppliers.data?.suppliers || []).map((s) => ({ value: String(s.id), label: s.name })) : [],
-    loading: tree.isPending || brands.isPending,
+    loading: tree.isPending || (brandsOn && brands.isPending),
   };
 }

@@ -9,11 +9,14 @@ import { isFeatureEnabled } from "@/config/features";
 import { useI18n } from "@/i18n";
 import { formatDate, formErrors } from "@/lib/format";
 import { useSetPlan } from "@/modules/admin/api";
+import ShopModulesCard from "@/modules/admin/components/ShopModulesCard";
 import { useSetShopStatus, useShop } from "../hooks/useShopQueries";
+import CustomerAppCard from "./CustomerAppCard";
 import ShopAvatar from "./ShopAvatar";
 import ShopFormDialog from "./ShopFormDialog";
 import LogoUploader from "./LogoUploader";
 import { ShopPaymentSettingsCard } from "@/modules/payments";
+import { ShopRulesCard } from "@/modules/returns";
 
 const STATUS_TONE = { active: "success", inactive: "neutral", suspended: "danger", blocked: "danger" };
 
@@ -129,11 +132,18 @@ export default function ShopDetails({ shopId, showBack = false }) {
             )}
           </Card>
 
+          {me.role.key === "SUPER_ADMIN" && <ShopModulesCard shopId={shop.id} />}
+
+          {/* Grahak ke app mein kya dikhe: shop admin (apni) + super admin */}
+          {canEdit && <CustomerAppCard shopId={shop.id} />}
+
           <ShopTeam shop={shop} />
         </div>
 
         <div className="space-y-6">
           {canToggle && <PlanCard key={`${shop.plan}-${shop.planStatus}-${shop.planExpiresAt}`} shop={shop} />}
+          {/* Cash on delivery + maal wapsi chalu / band: Super Admin (koi bhi shop) / shop admin (apni) */}
+          {(isPlatform || Number(me.shopId) === Number(shop.id)) && <ShopRulesCard shopId={shop.id} />}
           {/* Bhugtan ke tareeke + apna gateway: Super Admin (koi bhi shop) / shop admin (apni) */}
           {isFeatureEnabled("payments") && (me.role.key === "SUPER_ADMIN" || (me.role.scope === "shop" && Number(me.shopId) === Number(shop.id) && can("payment.manage"))) && (
             <ShopPaymentSettingsCard shopId={shop.id} />

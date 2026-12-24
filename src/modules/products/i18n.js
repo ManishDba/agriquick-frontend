@@ -99,7 +99,6 @@ const productsMessages = {
       detail: {
         manufacturer: "Manufacturer",
         specs: "Specifications",
-        source: "Source:",
         labelNote: "Information from the manufacturer's public page. Always read the product label before use.",
         imageLicense: "Image: {license}",
         edit: "Edit product",
@@ -323,7 +322,6 @@ const productsMessages = {
       detail: {
         manufacturer: "निर्माता",
         specs: "विवरण (स्पेसिफ़िकेशन)",
-        source: "स्रोत:",
         labelNote: "जानकारी निर्माता के सार्वजनिक पेज से। इस्तेमाल से पहले हमेशा लेबल पढ़ें।",
         imageLicense: "तस्वीर: {license}",
         edit: "उत्पाद बदलें",

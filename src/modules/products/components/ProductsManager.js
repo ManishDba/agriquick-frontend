@@ -153,7 +153,7 @@ export default function ProductsManager() {
               t("products.allCategories"),
               options.categories.map(({ value, label }) => ({ value, label })),
             )}
-            {select("brandId", t("products.allBrands"), options.brands)}
+            {options.brands.length > 0 && select("brandId", t("products.allBrands"), options.brands)}
             {options.suppliers.length > 0 && select("supplierId", t("products.allSuppliers"), options.suppliers)}
             {select("status", t("common.allStatuses"), [
               { value: "active", label: t("common.active") },
