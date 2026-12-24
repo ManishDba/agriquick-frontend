@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Badge, Icon, SegmentedControl } from "@/components/ui";
+import { AppLogo } from "@/theme/components/BrandLogo";
 import { useI18n } from "@/i18n";
 import { cssVarsFor } from "@/theme/buildTheme";
 import { useTheme } from "@/theme/ThemeProvider";
@@ -98,13 +99,7 @@ function MiniLogo({ theme }) {
         // eslint-disable-next-line @next/next/no-img-element -- upload kiya hua logo
         <img src={theme.brand.logoUrl} alt="" className="h-6 w-6 rounded-theme object-contain" />
       ) : (
-        <span
-          className={`flex h-6 w-6 items-center justify-center rounded-theme ${
-            inverse ? "bg-accent text-accent-foreground" : "bg-primary text-primary-foreground"
-          }`}
-        >
-          <Icon name="tractor" size={14} />
-        </span>
+        <AppLogo size={24} inverse={inverse} />
       )}
       <span className="truncate font-heading text-xs font-bold">{theme.brand.name}</span>
     </span>

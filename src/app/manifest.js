@@ -9,7 +9,7 @@ export default function manifest() {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#F7F9F5",
+    background_color: "#FFFFFF", // Android ka apna splash: logo safed par, phir hamara (components/pwa/splash.js)
     theme_color: "#176B3A",
     lang: "hi-IN",
     categories: ["shopping", "business"],

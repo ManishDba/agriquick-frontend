@@ -1,12 +1,12 @@
 // AgriQuick service worker (sirf production mein register: src/components/pwa/PwaSetup.js).
 // Suraksha: /api, login, user ke pages ka HTML kabhi cache nahi - sirf build ki static files (naam mein hash) + icons.
 // Net na ho to page ki jagah /offline.html.
-const VERSION = "aq-v1";
+const VERSION = "aq-v2"; // icon / logo badle to badhayein: purana cache hat jaata hai
 const STATIC = `${VERSION}-static`;
 const OFFLINE = "/offline.html";
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(STATIC).then((c) => c.addAll([OFFLINE, "/icons/icon-192.png"])));
+  event.waitUntil(caches.open(STATIC).then((c) => c.addAll([OFFLINE, "/icons/icon-192.png", "/brand/logo.png", "/brand/splash.webp"])));
   self.skipWaiting();
 });
 
@@ -36,5 +36,5 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(fetch(request).catch(() => caches.match(OFFLINE)));
     return;
   }
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) event.respondWith(cacheFirst(request));
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/brand/")) event.respondWith(cacheFirst(request));
 });

@@ -3,6 +3,7 @@ import "./globals.css";
 import Providers from "./providers";
 import { noFlashScript } from "@/theme/modeStore";
 import { INSTALL_CAPTURE_SCRIPT } from "@/components/pwa/installStore";
+import { splashScript } from "@/components/pwa/splash";
 
 // Design system fonts (ui/agriquick_design_system.md)
 const heading = Wix_Madefor_Display({
@@ -70,10 +71,15 @@ export default function RootLayout({ children }) {
     <html lang="en" suppressHydrationWarning className={`${fontVariables} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: noFlashScript }} />
+        <script dangerouslySetInnerHTML={{ __html: splashScript }} />
         {/* "Install" ka event React se pehle aa sakta hai - pakad ke rakho */}
         <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
       </head>
       <body className="min-h-full flex flex-col">
+        {/* Phone par app khulte hi poora logo (components/pwa/splash.js) */}
+        <div id="aq-splash" aria-hidden="true">
+          <span />
+        </div>
         <Providers>{children}</Providers>
       </body>
     </html>

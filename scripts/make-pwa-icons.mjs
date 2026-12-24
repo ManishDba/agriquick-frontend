@@ -1,33 +1,48 @@
-// PWA icons (public/icons): hare tile par peela tractor - BrandLogo jaisa. Logo badle to dobara chalayein:
+// Logo se saare icons + splash ki image. Logo badle to scripts/brand/ ki files badal kar dobara chalayein:
 //   node scripts/make-pwa-icons.mjs
-import React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { Tractor } from "lucide-react";
+//   scripts/brand/logo.png   = app ka logo (transparent)        -> icons, favicon, public/brand/logo.png
+//   scripts/brand/splash.jpg = naam wala poora logo (safed par) -> public/brand/splash.webp
+// Icons badlein to public/sw.js ka VERSION bhi badhayein (purane icon phone ke cache mein rehte hain).
+import { mkdir, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 
-const GREEN = "#176B3A";
-const GOLD = "#F5B82E";
-const glyph = renderToStaticMarkup(React.createElement(Tractor, { size: 24, color: GOLD, strokeWidth: 2 }))
-  .replace(/<svg[^>]*>/, "")
-  .replace("</svg>", "");
+const WHITE = "#FFFFFF";
+await mkdir("public/brand", { recursive: true });
+await mkdir("public/icons", { recursive: true });
+const logo = await sharp("scripts/brand/logo.png").trim().png().toBuffer();
 
-// maskable: Android gol / chaukor kaat sakta hai -> icon beech ke 60% mein (safe zone)
-const svg = (size, { maskable = false, radius = 0.22 } = {}) => {
-  const scale = maskable ? 0.5 : 0.62;
-  const g = size * scale;
-  const off = (size - g) / 2;
-  const r = maskable ? 0 : size * radius;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
-<rect width="${size}" height="${size}" rx="${r}" fill="${GREEN}"/>
-<g transform="translate(${off} ${off}) scale(${g / 24})" fill="none" stroke="${GOLD}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${glyph}</g>
-</svg>`;
+/** Safed tile par logo. scale = tile ka kitna hissa; radius = kone ki golai */
+const tile = async (size, { scale = 0.78, radius = 0 } = {}) => {
+  const inner = Math.round(size * scale);
+  const mark = await sharp(logo).resize(inner, inner, { fit: "contain", background: "#0000" }).png().toBuffer();
+  const base = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${size * radius}" fill="${WHITE}"/></svg>`;
+  return sharp(Buffer.from(base)).composite([{ input: mark, gravity: "center" }]).png({ compressionLevel: 9 }).toBuffer();
 };
 
-const out = [
-  ["icon-192.png", svg(192)],
-  ["icon-512.png", svg(512)],
-  ["maskable-512.png", svg(512, { maskable: true })],
-  ["apple-touch-icon.png", svg(180, { maskable: true })], // iOS khud kone gol karta hai
-];
-for (const [name, s] of out) await sharp(Buffer.from(s)).png().toFile(`public/icons/${name}`);
-console.log("icons:", out.map(([n]) => n).join(", "));
+await writeFile("public/icons/icon-192.png", await tile(192, { radius: 0.22 }));
+await writeFile("public/icons/icon-512.png", await tile(512, { radius: 0.22 }));
+await writeFile("public/icons/maskable-512.png", await tile(512, { scale: 0.58 })); // Android gol kaat sakta hai: logo beech mein
+await writeFile("public/icons/apple-touch-icon.png", await tile(180, { scale: 0.74 })); // iOS khud kone gol karta hai
+
+// Header / login ka logo (transparent)
+await sharp(logo).resize(256, 256, { fit: "contain", background: "#0000" }).png({ compressionLevel: 9 }).toFile("public/brand/logo.png");
+
+// favicon.ico = ek 48px PNG, ICO ke khol mein
+const png = await sharp(logo).resize(48, 48, { fit: "contain", background: "#0000" }).png().toBuffer();
+const head = Buffer.alloc(22);
+head.writeUInt16LE(1, 2);
+head.writeUInt16LE(1, 4);
+head.writeUInt8(48, 6);
+head.writeUInt8(48, 7);
+head.writeUInt16LE(1, 10);
+head.writeUInt16LE(32, 12);
+head.writeUInt32LE(png.length, 14);
+head.writeUInt32LE(22, 18);
+await writeFile("src/app/favicon.ico", Buffer.concat([head, png]));
+
+// Splash: JPG ka halka daana (251-254) -> poora safed, taaki screen ke safed mein jod na dikhe
+const { data, info } = await sharp("scripts/brand/splash.jpg").removeAlpha().raw().toBuffer({ resolveWithObject: true });
+for (let i = 0; i < data.length; i += 3) if (Math.min(data[i], data[i + 1], data[i + 2]) >= 246) data.fill(255, i, i + 3);
+const clean = await sharp(data, { raw: info }).png().toBuffer();
+await sharp(clean).trim({ background: WHITE, threshold: 12 }).resize({ width: 1200 }).webp({ quality: 86 }).toFile("public/brand/splash.webp");
+console.log("icons, favicon, logo, splash taiyaar");
