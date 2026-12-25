@@ -17,13 +17,14 @@ import SetupGuide from "./SetupGuide";
 
 const SIZE_CLASS = { sm: "md:col-span-1 lg:col-span-2", md: "md:col-span-1 lg:col-span-3", lg: "md:col-span-2 lg:col-span-6" };
 
-export default function Dashboard() {
+/** setupGuide: "dukaan shuru kaise karein" steps - sirf shop dashboard par (delivery partner ko nahi) */
+export default function Dashboard({ setupGuide = false }) {
   const { user } = useAuth();
   const isCustomer = user?.role?.scope === "self";
   if (!isFeatureEnabled("dashboard")) return null; // FEATURE_DASHBOARD band: sirf account summary
   if (isCustomer && isFeatureEnabled("cart")) return <CustomerDashboard />;
-  // Shop staff: sabse upar "shuru kaise karein" steps
-  if (user?.role?.scope === "shop") {
+  // Shop dashboard: sabse upar "shuru kaise karein" steps
+  if (setupGuide && user?.role?.scope === "shop") {
     return (
       <div className="space-y-5">
         <SetupGuide />

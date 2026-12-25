@@ -4,6 +4,7 @@ export { default as LoginFlow } from "./components/LoginFlow";
 export { default as ProtectedRoute } from "./components/ProtectedRoute";
 export { default as Can } from "./components/Can";
 export { default as UserMenu } from "./components/UserMenu";
+export { default as LogoutButton } from "./components/LogoutButton";
 export { default as DashboardUserMenu } from "./components/DashboardUserMenu";
 export { default as Spinner } from "./components/Spinner";
 export { default as AccountSummary } from "./components/AccountSummary";

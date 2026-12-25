@@ -10,7 +10,7 @@ export default function ShopDashboard() {
       titleKey="auth.dashboard.shop.title"
       descriptionKey="auth.dashboard.shop.description"
     >
-      <Dashboard />
+      <Dashboard setupGuide />
     </RoleDashboard>
   );
 }

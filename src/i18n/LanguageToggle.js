@@ -27,7 +27,7 @@ export default function LanguageToggle({ onChange, className = "" }) {
               setLocale(l.code);
               onChange?.(l.code);
             }}
-            className={`rounded-theme px-2.5 py-1 font-semibold transition-colors duration-150 ${
+            className={`rounded-theme px-2.5 py-1 max-sm:py-1.5 font-semibold transition-colors duration-150 ${
               active ? "bg-surface text-text shadow-card" : "text-muted hover:text-text"
             }`}
           >

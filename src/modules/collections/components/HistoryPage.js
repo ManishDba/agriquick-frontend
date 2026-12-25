@@ -115,8 +115,8 @@ export default function HistoryPage() {
           {select("method", t("collections.history.allMethods"), HISTORY_METHODS.map((v) => ({ value: v, label: t(`collections.method.${v}`) })))}
           {select("source", t("collections.history.allSources"), HISTORY_SOURCES.map((v) => ({ value: v, label: t(`collections.source.${v}`) })))}
           {["from", "to"].map((k) => (
-            <label key={k} className="flex flex-col gap-1 text-xs font-semibold">
-              {t(`orders.${k}`)}
+            <label key={k} className="aq-field">
+              <span className="aq-field-label">{t(`orders.${k}`)}</span>
               <input type="date" max={today} value={filters[k]} onChange={(e) => setFilter(k)(e.target.value)} className={`${controlClass} border-border`} />
             </label>
           ))}

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Badge, Button, EmptyState, ErrorBanner, Icon, SkeletonRows, useNotify } from "@/components/ui";
 import { isFeatureEnabled, isVisible } from "@/config/features";
 import { ProductReviews } from "@/modules/reviews";
@@ -43,6 +43,7 @@ export default function ProductPage() {
 function ProductBody({ id, shopId }) {
   const { t, locale } = useI18n();
   const notify = useNotify();
+  const router = useRouter();
   const query = useCatalogProduct(id, shopId);
   const ratings = useRatingSummaries([id]).data || {};
   const add = useAddToCart();
@@ -194,7 +195,7 @@ function ProductBody({ id, shopId }) {
           <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
             {canAdd && <QuantityStepper value={quantity} max={maxQty} onChange={setQty} label={t("cart.product.quantity")} />}
             <span className="hidden min-w-48 flex-1 lg:flex">
-              <Button icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="flex-1 py-3">
+              <Button icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="flex-1 sm:py-3">
                 {t("cart.product.addToCart")}
               </Button>
             </span>
@@ -232,9 +233,15 @@ function ProductBody({ id, shopId }) {
             <span className="block truncate text-xs text-muted">{variant.name}</span>
             <span className="block truncate font-heading text-base font-bold tabular-nums">{formatMoney(variant.price, locale)}</span>
           </span>
-          <Button size="bar" icon="cart" onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="flex-1">
+          <Button size="bar" variant={variant.cartQuantity > 0 ? "secondary" : "primary"} icon={variant.cartQuantity > 0 ? undefined : "cart"} onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="flex-1 whitespace-nowrap max-sm:px-2">
             {t("cart.product.addToCart")}
           </Button>
+          {/* Ye pack cart mein aa gaya: seedha cart */}
+          {variant.cartQuantity > 0 && (
+            <Button size="bar" icon="cart" onClick={() => router.push(cartHref.cart)} className="flex-1 whitespace-nowrap max-sm:px-2">
+              {t("cart.product.goToCart")}
+            </Button>
+          )}
         </StickyActionBar>
       )}
     </div>

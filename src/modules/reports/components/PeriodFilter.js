@@ -39,8 +39,8 @@ export default function PeriodFilter({ value, onChange, showGroup = true }) {
   return (
     <>
       {/* Parent phone par 2 column grid (period + group ek line mein), lg par flex */}
-      <label className={`flex flex-col gap-1 text-xs font-semibold ${showGroup ? "" : "col-span-2"}`}>
-        {t("reports.filters.period")}
+      <label className={`aq-field ${showGroup ? "" : "col-span-2"}`}>
+        <span className="aq-field-label">{t("reports.filters.period")}</span>
         <select value={value.preset} onChange={(e) => choose(e.target.value)} className={`${controlClass} border-border lg:w-44`}>
           {PRESETS.map((p) => (
             <option key={p} value={p}>
@@ -52,16 +52,16 @@ export default function PeriodFilter({ value, onChange, showGroup = true }) {
       {value.preset === "custom" && (
         <div className="col-span-2 grid grid-cols-2 gap-2">
           {["from", "to"].map((k) => (
-            <label key={k} className="flex flex-col gap-1 text-xs font-semibold">
-              {t(`reports.filters.${k}`)}
+            <label key={k} className="aq-field">
+              <span className="aq-field-label">{t(`reports.filters.${k}`)}</span>
               <input type="date" value={value[k]} max={todayIst()} onChange={(e) => onChange({ ...value, [k]: e.target.value })} className={`${controlClass} border-border`} />
             </label>
           ))}
         </div>
       )}
       {showGroup && (
-        <label className="flex flex-col gap-1 text-xs font-semibold">
-          {t("reports.filters.groupBy")}
+        <label className="aq-field">
+          <span className="aq-field-label">{t("reports.filters.groupBy")}</span>
           <select value={value.groupBy || ""} onChange={(e) => onChange({ ...value, groupBy: e.target.value || null })} className={`${controlClass} border-border lg:w-36`}>
             <option value="">{t("reports.groupBy.auto", { group: t(`reports.groupBy.${autoGroup(value)}`) })}</option>
             {GROUP_BY.map((g) => (

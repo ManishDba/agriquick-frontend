@@ -125,7 +125,7 @@ function CartBody({ shopId }) {
         )}
         {/* Badi screen: yahan; phone: neeche chipki patti */}
         <span className="hidden lg:contents">
-          <Button onClick={checkout} loading={check.isPending} disabled={!ready} className="w-full py-3">
+          <Button onClick={checkout} loading={check.isPending} disabled={!ready} className="w-full sm:py-3">
             {isGuest ? t("cart.guest.checkout") : t("cart.checkout")}
             <Icon name="chevronRight" />
           </Button>

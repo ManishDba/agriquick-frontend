@@ -118,8 +118,8 @@ function AccountsDue({ filter, shopId, withinDays, setWithinDays, manage, isCust
             <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("khata.list.search")} className={`${controlClass} border-border pl-10`} />
           </label>
           {filter === "upcoming" && (
-            <label className="flex items-center gap-2 text-sm font-semibold">
-              {t("collections.dues.within")}
+            <label className="aq-field">
+              <span className="aq-field-label">{t("collections.dues.within")}</span>
               <select value={withinDays} onChange={(e) => setWithinDays(Number(e.target.value))} className={`${controlClass} w-28 border-border`}>
                 {[3, 7, 15, 30].map((d) => (
                   <option key={d} value={d}>

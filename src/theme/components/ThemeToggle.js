@@ -37,7 +37,7 @@ export default function ThemeToggle({ onChange, compact = false, alwaysLabel = f
               setMode(value);
               onChange?.(value);
             }}
-            className={`flex items-center gap-1.5 rounded-theme px-2 py-1 font-semibold transition-colors duration-150 ${
+            className={`flex items-center gap-1.5 rounded-theme px-2 py-1 max-sm:py-1.5 font-semibold transition-colors duration-150 ${
               active ? "bg-surface text-text shadow-card" : "text-muted hover:text-text"
             }`}
           >

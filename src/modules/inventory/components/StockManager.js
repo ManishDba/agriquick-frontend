@@ -175,8 +175,8 @@ function StockList({ shopId, summary, canManage }) {
               ))}
             </select>
           )}
-          <label className="flex items-center gap-2 text-sm">
-            <span className="font-semibold text-muted">{t("inventory.sort")}</span>
+          <label className="aq-field">
+            <span className="aq-field-label">{t("inventory.sort")}</span>
             <select
               value={sort}
               onChange={(e) => {

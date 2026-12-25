@@ -76,8 +76,8 @@ export default function SearchSelect({
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
 
   return (
-    <div ref={wrapRef} className="relative flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-semibold tracking-wide">
+    <div ref={wrapRef} className={`aq-field ${selected ? "[--aq-field-bg:var(--aq-surface-tint)]" : ""}`}>
+      <label htmlFor={id} className="aq-field-label">
         {label}
         {required && <span className="text-danger"> *</span>}
       </label>

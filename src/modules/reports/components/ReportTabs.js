@@ -116,8 +116,8 @@ export function ProductsTab({ filters, view, onView }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedControl label={t("reports.tabs.products")} value={view} onChange={onView} options={[{ value: "products", label: t("reports.view.products") }, { value: "categories", label: t("reports.view.categories") }]} />
         {view === "products" && (
-          <label className="flex items-center gap-2 text-xs font-semibold">
-            {t("reports.filters.sort")}
+          <label className="aq-field">
+            <span className="aq-field-label">{t("reports.filters.sort")}</span>
             <select value={sort} onChange={(e) => setSort(e.target.value)} className={`${controlClass} border-border py-1.5`}>
               {["revenue", "quantity", "profit"].map((s) => (
                 <option key={s} value={s}>

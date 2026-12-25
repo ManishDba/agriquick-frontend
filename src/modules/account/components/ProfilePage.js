@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Badge, Button, ConfirmDialog, Dialog, ErrorBanner, Icon, PageHeader, SkeletonRows, TextField, useNotify } from "@/components/ui";
-import { useAuth } from "@/modules/auth";
+import { LogoutButton, useAuth } from "@/modules/auth";
 import { NOTIFICATION_SETTINGS_HIDDEN_ROLES } from "@/modules/notifications";
 import { LanguageToggle, useI18n } from "@/i18n";
 import { isFeatureEnabled } from "@/config/features";
@@ -42,6 +42,7 @@ export default function ProfilePage() {
             </Link>
           ))}
       </section>
+      <LogoutButton className="w-full justify-center" />
     </div>
   );
 }

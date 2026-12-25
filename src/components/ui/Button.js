@@ -10,14 +10,14 @@ const VARIANTS = {
   dangerOutline: "border border-border bg-surface text-danger hover:border-danger",
 };
 
-// Phone (sm se neeche): app jaisa - md 48px, sm 44px, icon 44x44 (ungli ke liye). Badi screen: pehle jaisa.
+// Phone (sm se neeche): app jaisa - chhota par ungli se dabne layak. 1rem = 13px (globals.css): md 34px, sm 31px, icon 34x34. Badi screen: pehle jaisa.
 const SIZES = {
-  sm: "min-h-11 px-3 py-2 text-sm gap-1.5 sm:min-h-0 sm:px-2.5 sm:py-1.5 sm:text-xs",
-  md: "min-h-12 px-4 py-2.5 text-[15px] gap-2 sm:min-h-0 sm:text-sm",
-  icon: "min-h-11 min-w-11 p-2 sm:min-h-0 sm:min-w-0",
-  // Product card ka "Add" (ghani grid): 40px, chhota likha
+  sm: "min-h-9.5 px-3 py-1 text-sm gap-1.5 sm:min-h-0 sm:px-2.5 sm:py-1.5 sm:text-xs",
+  md: "min-h-10.5 px-3.5 py-1.5 text-sm gap-1.5 sm:min-h-0 sm:gap-2 sm:px-4 sm:py-2.5",
+  icon: "min-h-10.5 min-w-10.5 p-2 sm:min-h-0 sm:min-w-0",
+  // Product card ka "Add" (ghani grid): 33px, chhota likha
   compact: "min-h-10 px-3 py-1.5 text-sm gap-1.5",
-  // Neeche chipki patti (StickyActionBar) ka mukhya button: 44px (anguthe ke liye kaafi), chhota likha
+  // Neeche chipki patti (StickyActionBar) ka mukhya button: 36px (anguthe ke liye kaafi), chhota likha
   bar: "min-h-11 px-4 py-2 text-sm gap-1.5",
 };
 
@@ -43,7 +43,7 @@ export default function Button({
       {loading ? (
         <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
       ) : (
-        icon && <Icon name={icon} size={size === "sm" ? 14 : size === "compact" || size === "bar" ? 16 : 18} />
+        icon && <Icon name={icon} size={size === "sm" ? 14 : size === "compact" || size === "bar" ? 16 : 18} className="max-sm:h-3.5 max-sm:w-3.5" />
       )}
       {children}
     </button>

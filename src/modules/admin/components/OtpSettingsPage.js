@@ -30,8 +30,8 @@ export default function OtpSettingsPage() {
       <PageHeader title={t("admin.otp.title")} description={t("admin.otp.description")} />
 
       <section className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card sm:flex-row sm:items-end sm:justify-between sm:p-5">
-        <label className="flex flex-col gap-1.5 text-sm font-semibold sm:w-80">
-          {t("admin.otp.scope")}
+        <label className="aq-field sm:w-80">
+          <span className="aq-field-label">{t("admin.otp.scope")}</span>
           <select value={shopId} onChange={(e) => setShop(e.target.value)} className={`${controlClass} border-border`}>
             <option value="">{t("admin.otp.global")}</option>
             {(shops.data?.shops || []).map((s) => (

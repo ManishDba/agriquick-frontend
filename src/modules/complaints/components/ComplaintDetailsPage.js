@@ -64,8 +64,8 @@ function Details({ id }) {
 
             {staff && (
               <section className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-card sm:flex-row sm:flex-wrap sm:items-end">
-                <label className="flex flex-col gap-1 text-xs font-semibold">
-                  {t("complaints.statusLabel")}
+                <label className="aq-field">
+                  <span className="aq-field-label">{t("complaints.statusLabel")}</span>
                   <select value={c.status} disabled={update.isPending} onChange={(e) => change({ status: e.target.value }, "complaints.updated")} className={`${controlClass} border-border sm:w-44`}>
                     {STATUSES.map((s) => (
                       <option key={s} value={s}>
@@ -74,8 +74,8 @@ function Details({ id }) {
                     ))}
                   </select>
                 </label>
-                <label className="flex flex-col gap-1 text-xs font-semibold">
-                  {t("complaints.priority.label")}
+                <label className="aq-field">
+                  <span className="aq-field-label">{t("complaints.priority.label")}</span>
                   <select value={c.priority} disabled={update.isPending} onChange={(e) => change({ priority: e.target.value }, "complaints.updated")} className={`${controlClass} border-border sm:w-36`}>
                     {PRIORITIES.map((p) => (
                       <option key={p} value={p}>

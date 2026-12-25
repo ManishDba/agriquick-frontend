@@ -59,8 +59,8 @@ function GeneralForm({ initial, t }) {
     <form onSubmit={submit} className="grid max-w-3xl gap-4 rounded-card border border-border bg-surface p-4 shadow-card sm:grid-cols-2 sm:p-5" noValidate>
       {rest && <div className="sm:col-span-2"><ErrorBanner error={rest} /></div>}
       <TextField label={t("admin.platform.f.name")} value={v.platformName} maxLength={80} error={fields.platformName} onChange={set("platformName")} />
-      <label className="flex flex-col gap-1.5 text-sm font-semibold">
-        {t("admin.platform.f.language")}
+      <label className="aq-field">
+        <span className="aq-field-label">{t("admin.platform.f.language")}</span>
         <select value={v.defaultLanguage} onChange={set("defaultLanguage")} className="rounded-theme border border-border bg-surface px-3 py-2.5 text-sm">
           <option value="hi">हिंदी</option>
           <option value="en">English</option>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/ui";
-import { useAuth } from "@/modules/auth";
+import { LogoutButton, useAuth } from "@/modules/auth";
 import { useShoppingShop } from "@/modules/cart";
 import { isFeatureEnabled } from "@/config/features";
 import { useI18n } from "@/i18n";
@@ -67,6 +67,7 @@ export default function CustomerProfileCard({ className = "" }) {
         <Icon name="edit" size={16} />
         {t("orders.profileCard.edit")}
       </Link>
+      <LogoutButton className="mt-1 w-full justify-center" />
     </section>
   );
 }

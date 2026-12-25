@@ -12,6 +12,9 @@ export const requestOtp = ({ channel = "email", identifier, language }) =>
 export const verifyOtp = ({ channel = "email", identifier, code, language }) =>
   api.post("/auth/otp/verify", { channel, identifier, code, language });
 
+// "Sign in with Google": Google ke button ka ID token (sirf customers)
+export const googleLogin = ({ credential, language }) => api.post("/auth/google", { credential, language });
+
 export const getMe = () => api.get("/auth/me");
 
 export const logout = () => api.post("/auth/logout");

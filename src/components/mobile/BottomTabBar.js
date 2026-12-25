@@ -16,19 +16,19 @@ export default function BottomTabBar({ tabs, label }) {
           const body = (
             <>
               <span className="relative inline-flex">
-                <span className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors ${tab.active ? "bg-surface-tint" : ""}`}>
-                  <Icon name={tab.icon} size={22} strokeWidth={tab.active ? 2.4 : 2} />
+                <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${tab.active ? "bg-surface-tint" : ""}`}>
+                  <Icon name={tab.icon} size={20} strokeWidth={tab.active ? 2.4 : 2} />
                 </span>
                 {tab.badge > 0 && (
-                  <span className="absolute right-1.5 -top-1 h-[18px] min-w-[18px] rounded-full bg-danger px-1 text-center text-[11px] font-bold leading-[18px] tabular-nums text-surface">
+                  <span className="absolute right-1.5 -top-1 h-4 min-w-4 rounded-full bg-danger px-1 text-center text-[10px] font-bold leading-4 tabular-nums text-surface">
                     {tab.badge > 9 ? "9+" : tab.badge}
                   </span>
                 )}
               </span>
-              <span className="max-w-full truncate text-xs font-semibold leading-tight">{tab.label}</span>
+              <span className="max-w-full truncate text-[11px] font-semibold leading-tight tracking-tight min-[420px]:text-xs min-[420px]:tracking-normal">{tab.label}</span>
             </>
           );
-          const cls = `flex min-h-14 w-full touch-manipulation flex-col items-center justify-center gap-0.5 px-1 py-1.5 transition-[color,transform] active:scale-95 ${tab.active ? "text-primary" : "text-muted hover:text-text"}`;
+          const cls = `flex min-h-14 w-full touch-manipulation flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 transition-[color,transform] active:scale-95 ${tab.active ? "text-primary" : "text-muted hover:text-text"}`;
           return (
             <li key={tab.key}>
               {tab.href ? (

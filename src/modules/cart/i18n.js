@@ -10,6 +10,7 @@ const cartMessages = {
         merged: "Your cart items are saved to your account",
         mergedSome: "{count} item(s) from your cart are no longer available and were left out",
       },
+      bar: { label: "Your cart", item: "1 item", items: "{count} items", view: "View cart", checkout: "Checkout" },
       nav: { catalog: "Shop", cart: "Cart", wishlist: "Wishlist" },
       shop: {
         label: "Buying from",
@@ -131,6 +132,7 @@ const cartMessages = {
         merged: "आपकी कार्ट का सामान आपके खाते में सेव हो गया",
         mergedSome: "कार्ट के {count} सामान अब उपलब्ध नहीं, वे छोड़ दिए गए",
       },
+      bar: { label: "आपका कार्ट", item: "1 सामान", items: "{count} सामान", view: "कार्ट देखें", checkout: "ऑर्डर करें" },
       nav: { catalog: "खरीदारी", cart: "कार्ट", wishlist: "विशलिस्ट" },
       shop: {
         label: "इस दुकान से खरीदारी",

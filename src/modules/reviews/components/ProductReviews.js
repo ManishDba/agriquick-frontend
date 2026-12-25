@@ -101,8 +101,8 @@ export default function ProductReviews({ productId }) {
                   </button>
                 )}
               </div>
-              <label className="flex items-center gap-2 text-xs font-semibold">
-                {t("reviews.filters.sort")}
+              <label className="aq-field">
+                <span className="aq-field-label">{t("reviews.filters.sort")}</span>
                 <select value={sort} onChange={(e) => set(setSort)(e.target.value)} className={`${controlClass} border-border py-1.5 sm:w-44`}>
                   {SORTS.map((s) => (
                     <option key={s} value={s}>

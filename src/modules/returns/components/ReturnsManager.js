@@ -109,8 +109,8 @@ function ReturnsList({ type }) {
               </select>
             )}
             {["from", "to"].map((key) => (
-              <label key={key} className="flex flex-col gap-1 text-xs font-semibold">
-                {t(`returns.${key}`)}
+              <label key={key} className="aq-field">
+                <span className="aq-field-label">{t(`returns.${key}`)}</span>
                 <input type="date" value={filters[key]} onChange={(e) => setFilter(key)(e.target.value)} className={`${controlClass} border-border`} />
               </label>
             ))}

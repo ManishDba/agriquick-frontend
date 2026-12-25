@@ -165,8 +165,8 @@ function Ledger({ account, manage, onReverse }) {
         </div>
         <div className="flex flex-wrap items-end gap-2">
           {["from", "to"].map((k) => (
-            <label key={k} className="flex flex-col gap-1 text-xs font-semibold">
-              {t(`khata.ledger.${k}`)}
+            <label key={k} className="aq-field">
+              <span className="aq-field-label">{t(`khata.ledger.${k}`)}</span>
               <input
                 type="date"
                 value={range[k]}

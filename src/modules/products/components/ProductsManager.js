@@ -159,8 +159,8 @@ export default function ProductsManager() {
               { value: "active", label: t("common.active") },
               { value: "inactive", label: t("common.inactive") },
             ])}
-            <label className="flex items-center gap-2 text-sm">
-              <span className="font-semibold text-muted">{t("products.sort")}</span>
+            <label className="aq-field">
+              <span className="aq-field-label">{t("products.sort")}</span>
               <select
                 value={sort}
                 onChange={(e) => {

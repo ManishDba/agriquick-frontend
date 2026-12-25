@@ -1,8 +1,8 @@
 import { useId } from "react";
 
-// Form fields: label + control + hint/error ek jaise har jagah.
+// Form fields: label (border ki line mein, .aq-field) + control + hint/error ek jaise har jagah.
 export const controlClass =
-  "w-full min-h-12 rounded-xl border bg-surface px-3.5 py-2.5 text-base text-text outline-none sm:min-h-0 sm:rounded-theme sm:text-sm transition-colors duration-150 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted";
+  "w-full min-h-10.5 rounded-xl border bg-surface px-3.5 py-2.5 text-base text-text outline-none max-sm:py-1.5 sm:min-h-0 sm:rounded-theme sm:text-sm transition-colors duration-150 focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted";
 
 const borderFor = (error) => (error ? "border-danger" : "border-border");
 
@@ -10,8 +10,8 @@ export function Field({ label, hint, error, required, children }) {
   const id = useId();
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-semibold tracking-wide">
+    <div className="aq-field">
+      <label htmlFor={id} title={typeof label === "string" ? label : undefined} className="aq-field-label">
         {label}
         {required && <span className="text-danger"> *</span>}
       </label>

@@ -95,7 +95,8 @@ function StaffShell({ user, isAuthenticated, can, children }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 border-b border-border bg-surface pt-[env(safe-area-inset-top)]">
+        {/* z: account / bell ki sheet isi header mein khulti hai - tab bar (z-30) aur install patti (z-40) ke upar rahe */}
+        <header className="sticky top-0 z-[45] border-b border-border bg-surface pt-[env(safe-area-inset-top)]">
           <div className="mx-auto flex max-w-(--aq-content-width) flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
             {hasNav && (
               <button

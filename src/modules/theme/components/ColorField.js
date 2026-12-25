@@ -18,9 +18,6 @@ export default function ColorField({ label, hint, value, fallback, onChange, err
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-xs font-semibold tracking-wide">
-        {label}
-      </label>
       <div className="flex items-center gap-2">
         <input
           type="color"
@@ -29,20 +26,25 @@ export default function ColorField({ label, hint, value, fallback, onChange, err
           onChange={(e) => onChange(e.target.value)}
           className="h-10 w-12 shrink-0 cursor-pointer rounded-theme border border-border bg-surface p-1"
         />
-        <input
-          id={id}
-          type="text"
-          spellCheck={false}
-          maxLength={7}
-          placeholder={fallback}
-          value={value}
-          onChange={(e) => {
-            const v = e.target.value.trim();
-            onChange(v && !v.startsWith("#") ? `#${v}` : v);
-          }}
-          aria-invalid={Boolean(error)}
-          className={`${controlClass} ${error ? "border-danger" : "border-border"} font-mono uppercase`}
-        />
+        <div className="aq-field flex-1">
+          <label htmlFor={id} className="aq-field-label">
+            {label}
+          </label>
+          <input
+            id={id}
+            type="text"
+            spellCheck={false}
+            maxLength={7}
+            placeholder={fallback}
+            value={value}
+            onChange={(e) => {
+              const v = e.target.value.trim();
+              onChange(v && !v.startsWith("#") ? `#${v}` : v);
+            }}
+            aria-invalid={Boolean(error)}
+            className={`${controlClass} ${error ? "border-danger" : "border-border"} font-mono uppercase`}
+          />
+        </div>
         {value && (
           <button type="button" onClick={() => onChange("")} className="shrink-0 text-xs font-semibold text-primary hover:underline">
             {t("themeSettings.useDefault")}

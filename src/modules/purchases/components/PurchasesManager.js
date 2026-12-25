@@ -100,12 +100,12 @@ export default function PurchasesManager() {
           {select("paymentStatus", t("purchases.allPayments"), PAYMENT_STATUSES.map((s) => ({ value: s, label: t(`purchases.payment.${s}`) })))}
           {(!isPlatform || filters.shopId) &&
             select("supplierId", t("purchases.allSuppliers"), (suppliers.data?.suppliers || []).map((s) => ({ value: String(s.id), label: s.name })))}
-          <label className="flex flex-col gap-1 text-xs font-semibold">
-            {t("purchases.from")}
+          <label className="aq-field">
+            <span className="aq-field-label">{t("purchases.from")}</span>
             <input type="date" max={today} value={filters.from} onChange={(e) => setFilter("from")(e.target.value)} className={`${controlClass} border-border`} />
           </label>
-          <label className="flex flex-col gap-1 text-xs font-semibold">
-            {t("purchases.to")}
+          <label className="aq-field">
+            <span className="aq-field-label">{t("purchases.to")}</span>
             <input type="date" max={today} value={filters.to} onChange={(e) => setFilter("to")(e.target.value)} className={`${controlClass} border-border`} />
           </label>
           </CollapsibleFilters>

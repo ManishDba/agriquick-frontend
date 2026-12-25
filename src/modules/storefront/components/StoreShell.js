@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Icon } from "@/components/ui";
-import { useAuth, LOGIN_PATH, UserMenu, dashboardFor } from "@/modules/auth";
-import { useShoppingShop, useCart, useStorefront, cartHref, GuestCartSync } from "@/modules/cart";
+import { useAuth, LOGIN_PATH, UserMenu, LogoutButton, dashboardFor } from "@/modules/auth";
+import { useShoppingShop, useCart, useStorefront, cartHref, GuestCartSync, CartBar } from "@/modules/cart";
 import { NotificationBell } from "@/modules/notifications";
 import { getNavigation } from "@/config/navigation";
 import { isFeatureEnabled } from "@/config/features";
@@ -40,6 +40,7 @@ export default function StoreShell({ children, wide = true }) {
   const store = useStorefront(shopId);
   const shop = store.data?.shop || shopRef;
   const pathname = usePathname();
+  const cartCount = useCart(shopId).data?.summary?.itemCount || 0;
   return (
     // Mobile / tablet: neeche tab bar - uske peeche content na chhupe (pb)
     <div className="flex min-h-dvh flex-col bg-background pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
@@ -49,9 +50,11 @@ export default function StoreShell({ children, wide = true }) {
       <StoreNav categories={store.data?.categories || []} />
       <main className={`mx-auto flex w-full flex-1 flex-col gap-5 px-4 py-4 pb-6 sm:gap-6 sm:py-6 lg:px-8 lg:pb-16 xl:px-12 ${wide ? "" : "max-w-5xl"}`}>{children}</main>
       <StoreFooter shop={shop} categories={store.data?.categories || []} />
+      <CartBar shopId={shopId} />
       <StoreTabBar shopId={shopId} />
-      {/* App install ka sujhav sirf home par (product / cart par neeche ka "Cart mein daalo" na dhake); menu mein hamesha */}
-      {pathname === "/" && <InstallBanner />}
+      {/* App install ka sujhav sirf home par (product / cart par neeche ka "Cart mein daalo" na dhake); cart mein saman ho to
+          wahan cart ki patti */}
+      {pathname === "/" && !cartCount && <InstallBanner />}
     </div>
   );
 }
@@ -99,7 +102,8 @@ function StoreHeader({ shopId, shop, categories }) {
 
   return (
     // Phone (design): hara header - menu, logo, cart ek line mein, neeche safed khoj. Tablet / PC: safed header.
-    <header className="sticky top-0 z-30 bg-primary pt-[env(safe-area-inset-top)] text-primary-foreground md:border-b md:border-border md:bg-surface md:text-text">
+    // z: menu (☰) isi header ke andar khulta hai - tab bar (z-30) aur install patti (z-40) ke upar rahe
+    <header className="sticky top-0 z-[45] bg-primary pt-[env(safe-area-inset-top)] text-primary-foreground md:border-b md:border-border md:bg-surface md:text-text">
       <div className="flex w-full items-center justify-between gap-2 px-4 py-2.5 sm:gap-3 md:py-2 lg:px-8 xl:px-12">
         <div className="flex min-w-0 items-center gap-1.5 max-sm:flex-1 md:gap-2.5">
           {/* Phone: andar ke page par "wapas" (app jaisa); home par menu. Tablet: hamesha menu */}
@@ -192,7 +196,7 @@ function StoreHeader({ shopId, shop, categories }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t("store.searchPlaceholder")}
-            className="w-full rounded-theme border border-transparent bg-surface py-2.5 pl-11 pr-4 text-sm text-text shadow-card outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
+            className="w-full rounded-theme border border-transparent bg-surface py-2 pl-10 pr-4 text-sm text-text shadow-card outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
           />
         </label>
       </form>
@@ -241,16 +245,16 @@ function StoreMenu({ shop, categories, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-label={t("common.mainNav")}
-        className="relative flex h-full w-80 max-w-[85vw] flex-col overflow-y-auto bg-surface shadow-raised outline-none motion-safe:animate-[aq-slide-in_200ms_ease-out]"
+        className="relative flex h-full w-80 max-w-[85vw] flex-col bg-surface shadow-raised outline-none motion-safe:animate-[aq-slide-in_200ms_ease-out]"
       >
-        <div className="flex items-center justify-between gap-2 bg-primary px-4 py-3 text-primary-foreground">
+        <div className="flex shrink-0 items-center justify-between gap-2 bg-primary px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] text-primary-foreground">
           <BrandLogo size={34} inverse />
           <button type="button" onClick={onClose} aria-label={t("common.close")} className="shrink-0 rounded-theme p-2 hover:bg-primary-foreground/10">
             <Icon name="close" size={20} />
           </button>
         </div>
         {shop && (
-          <div className="border-b border-border px-4 py-3 text-sm">
+          <div className="shrink-0 border-b border-border px-4 py-3 text-sm">
             <p className="flex items-center gap-2 font-semibold">
               <Icon name="mapPin" size={16} className="shrink-0 text-primary" />
               <span className="min-w-0 truncate">{shop.name}</span>
@@ -264,7 +268,8 @@ function StoreMenu({ shop, categories, onClose }) {
             )}
           </div>
         )}
-        <nav className="flex flex-col gap-4 p-3">
+        {/* Sirf list sarakti hai; neeche ki patti (logout) hamesha dikhti hai */}
+        <nav className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-3">
           <ul className="flex flex-col gap-0.5">
             {row("/", "home", t("store.nav.home"))}
             {row(cartHref.catalog, "store", t("store.nav.allProducts"))}
@@ -283,9 +288,16 @@ function StoreMenu({ shop, categories, onClose }) {
             </div>
           )}
         </nav>
-        <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border p-4">
-          <LanguageToggle />
-          <AppActions />
+        <div className="flex shrink-0 flex-wrap items-center gap-2 border-t border-border px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3">
+          {/* Login: sirf logout (bhasha profile mein). Guest: bhasha + install / share, warna phone par bhasha kahin nahi milti */}
+          {authed ? (
+            <LogoutButton className="-mx-1 w-full" />
+          ) : (
+            <>
+              <LanguageToggle />
+              <AppActions />
+            </>
+          )}
         </div>
       </aside>
     </div>

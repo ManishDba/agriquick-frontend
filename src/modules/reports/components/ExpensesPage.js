@@ -70,8 +70,8 @@ export default function ExpensesPage() {
             ))}
           </select>
           {["from", "to"].map((k) => (
-            <label key={k} className="flex flex-col gap-1 text-xs font-semibold">
-              {t(`reports.filters.${k}`)}
+            <label key={k} className="aq-field">
+              <span className="aq-field-label">{t(`reports.filters.${k}`)}</span>
               <input type="date" max={todayIst()} value={filters[k]} onChange={(e) => setFilter(k)(e.target.value)} className={`${controlClass} border-border`} />
             </label>
           ))}

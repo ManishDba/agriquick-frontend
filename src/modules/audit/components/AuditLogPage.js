@@ -96,8 +96,8 @@ export default function AuditLogPage() {
           {select("action", t("audit.allActions"), ACTIONS.map((a) => ({ value: a, label: t(`audit.action.${a}`) })))}
           {select("module", t("audit.allModules"), MODULES.map((m) => ({ value: m, label: t(`audit.module.${m}`) })))}
           {["from", "to"].map((k) => (
-            <label key={k} className="flex flex-col gap-1 text-xs font-semibold">
-              {t(`audit.${k}`)}
+            <label key={k} className="aq-field">
+              <span className="aq-field-label">{t(`audit.${k}`)}</span>
               <input type="date" max={todayIst()} value={filters[k]} onChange={(e) => setFilter(k)(e.target.value)} className={`${controlClass} border-border`} />
             </label>
           ))}

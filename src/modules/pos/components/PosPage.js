@@ -181,7 +181,7 @@ function Counter({ shopId, owner }) {
       {/* Phone: scan + khoj, phir cart, phir product. Badi screen: product baayen, cart daayen */}
       <div className="contents lg:block lg:space-y-4">
         <div className="order-1 flex flex-col gap-3 sm:flex-row">
-          <Button icon="scan" onClick={() => setCamera(true)} className="min-h-14 text-base sm:min-h-12 sm:shrink-0">
+          <Button icon="scan" onClick={() => setCamera(true)} className="min-h-11 text-sm sm:min-h-12 sm:shrink-0 sm:text-base">
             {t("pos.scan")}
           </Button>
           <form onSubmit={onSearchSubmit} className="relative min-w-0 flex-1" role="search">
@@ -198,7 +198,7 @@ function Counter({ shopId, owner }) {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder={t("pos.search")}
-              className={`${controlClass} min-h-14 border-border pl-10 sm:min-h-12`}
+              className={`${controlClass} min-h-11 border-border pl-10 sm:min-h-12`}
             />
           </form>
         </div>
@@ -276,7 +276,7 @@ function Counter({ shopId, owner }) {
               <span className="block text-xs text-muted">{t("pos.itemCount", { count })}</span>
               <span className={`block font-heading text-lg font-bold tabular-nums ${settled ? "" : "opacity-60"}`}>{money(total)}</span>
             </span>
-            <Button size="bar" icon="wallet" disabled={!canPay} onClick={openPayment} className="min-h-12 flex-1 text-base">
+            <Button size="bar" icon="wallet" disabled={!canPay} onClick={openPayment} className="flex-1 sm:min-h-12 sm:text-base">
               {t("pos.collectShort")}
             </Button>
           </StickyActionBar>

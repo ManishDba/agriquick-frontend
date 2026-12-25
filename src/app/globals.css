@@ -139,6 +139,31 @@
   font-size: 93.75%; /* 15px: rem par bani har cheez chhoti */
 }
 
+/* Phone (sm se neeche): poora app mobile app jaisa chhota - 1rem = 13px, to buttons, inputs, padding sab saath chhote.
+   Likhai alag se: chhota text padhne layak rahe (kam se kam 11px), bade heading zyada chhote. Tablet / PC par asar nahi. */
+@media (width < 40rem) {
+  :root,
+  :root[data-density="compact"] {
+    font-size: 81.25%;
+    --text-xs: 0.8462rem; /* 11px */
+    --text-sm: 0.9231rem; /* 12px */
+    --text-base: 1rem; /* 13px */
+    --text-lg: 1.0769rem; /* 14px */
+    --text-xl: 1.1539rem; /* 15px */
+    --text-2xl: 1.2308rem; /* 16px */
+    --text-3xl: 1.3847rem; /* 18px */
+    --text-4xl: 1.5385rem; /* 20px */
+  }
+  /* iPhone Safari 16px se chhote input par page zoom kar deta hai: sirf wahan 16px */
+  @supports (-webkit-touch-callout: none) {
+    input:not([type="checkbox"], [type="radio"], [type="range"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
 body {
   background: var(--aq-background);
   color: var(--aq-text);
@@ -175,6 +200,14 @@ html {
 }
 a, button, [role="button"], [role="tab"], [role="radio"], label, summary {
   touch-action: manipulation;
+}
+/* Cart ki patti (modules/cart CartBar): neeche se aati hai; khuli ho to toast uske upar */
+@keyframes aq-cart-bar-in {
+  from { opacity: 0; transform: translateY(120%); }
+  to { opacity: 1; transform: none; }
+}
+:root:has(.aq-cart-bar) {
+  --aq-cart-bar: 3.75rem;
 }
 /* Bottom sheet neeche se */
 @keyframes aq-sheet-up {
@@ -248,4 +281,52 @@ html[data-splash] #aq-splash > span {
   html[data-splash] #aq-splash {
     display: none;
   }
+}
+
+/*
+  Form box: label border ki line ke andar (outlined field).
+  <div class="aq-field"><label class="aq-field-label">Naam</label><input class={controlClass} /></div>
+  Label ka neeche ka aadha hissa box ke rang ka hai (border ki line chhupti hai), upar ka paardarshi: kisi bhi background par chale.
+*/
+@layer components {
+  .aq-field {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.375rem;
+  }
+  .aq-field-label {
+    position: absolute;
+    top: -0.5rem;
+    left: 0.625rem;
+    z-index: 1;
+    max-width: calc(100% - 1.25rem);
+    overflow: hidden;
+    padding-inline: 0.25rem;
+    background: linear-gradient(to bottom, transparent 45%, var(--aq-field-bg, var(--aq-surface)) 45%);
+    color: var(--aq-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .aq-field:has(> :disabled) {
+    --aq-field-bg: var(--aq-surface-muted);
+  }
+  .aq-field:focus-within > .aq-field-label {
+    color: var(--aq-primary);
+  }
+  .aq-field:has([aria-invalid="true"]) > .aq-field-label {
+    color: var(--aq-danger);
+  }
+}
+/* Focus: bahar ki ring label ke peeche dikhti, isliye andar ki moti line (utilities ke upar chale, isliye layer ke bahar) */
+.aq-field :is(input, select, textarea):focus {
+  box-shadow: inset 0 0 0 1px var(--aq-primary);
+}
+.aq-field :is(input, select, textarea)[aria-invalid="true"]:focus {
+  border-color: var(--aq-danger);
+  box-shadow: inset 0 0 0 1px var(--aq-danger);
 }

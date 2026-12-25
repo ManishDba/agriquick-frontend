@@ -73,21 +73,21 @@ function CatalogBody({ shopId }) {
     <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
       <aside className="hidden lg:col-span-3 lg:block">{filters}</aside>
 
-      <section className="space-y-6 lg:col-span-9" aria-labelledby="catalog-title">
+      <section className="space-y-4 sm:space-y-6 lg:col-span-9" aria-labelledby="catalog-title">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 id="catalog-title" className="font-heading text-3xl font-bold tracking-tight lg:text-4xl">
+            <h1 id="catalog-title" className="font-heading text-xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
               {search ? t("cart.catalog.resultsFor", { q: search }) : t("cart.catalog.allTitle")}
             </h1>
             <p className="mt-1 text-sm text-muted">{catalog.isPending ? " " : t("cart.catalog.showing", { count: total })}</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="secondary" size="sm" icon="menu" className="lg:hidden" onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen}>
+            <Button variant="secondary" size="sm" icon="menu" className="shrink-0 lg:hidden" onClick={() => setFiltersOpen((v) => !v)} aria-expanded={filtersOpen}>
               {t("cart.catalog.filters")}
             </Button>
-            <label className="flex items-center gap-2 text-sm">
-              <span className="sr-only whitespace-nowrap sm:not-sr-only sm:text-muted">{t("cart.catalog.sortLabel")}</span>
-              <select value={sort} onChange={(e) => setParams({ sort: e.target.value === "popular" ? "" : e.target.value })} className={`${controlClass} border-border w-44`}>
+            <label className="aq-field">
+              <span className="aq-field-label">{t("cart.catalog.sortLabel")}</span>
+              <select value={sort} onChange={(e) => setParams({ sort: e.target.value === "popular" ? "" : e.target.value })} className={`${controlClass} border-border w-36 max-sm:min-h-9.5 max-sm:py-1 max-sm:text-sm sm:w-44`}>
                 {CATALOG_SORTS.map((s) => (
                   <option key={s} value={s}>
                     {t(`cart.catalog.sort.${s}`)}

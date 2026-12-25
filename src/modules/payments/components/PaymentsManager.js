@@ -115,12 +115,12 @@ export default function PaymentsManager() {
             t("payments.allStatuses"),
             RECORD_STATUSES.map((v) => ({ value: v, label: t(`payments.status.payment.${v}`) })),
           )}
-          <label className="flex flex-col gap-1 text-xs font-semibold">
-            {t("orders.from")}
+          <label className="aq-field">
+            <span className="aq-field-label">{t("orders.from")}</span>
             <input type="date" max={today} value={filters.from} onChange={(e) => setFilter("from")(e.target.value)} className={`${controlClass} border-border`} />
           </label>
-          <label className="flex flex-col gap-1 text-xs font-semibold">
-            {t("orders.to")}
+          <label className="aq-field">
+            <span className="aq-field-label">{t("orders.to")}</span>
             <input type="date" max={today} value={filters.to} onChange={(e) => setFilter("to")(e.target.value)} className={`${controlClass} border-border`} />
           </label>
           </CollapsibleFilters>

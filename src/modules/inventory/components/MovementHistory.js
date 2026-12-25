@@ -103,12 +103,12 @@ function HistoryList({ shopId }) {
             </option>
           ))}
         </select>
-        <label className="flex flex-col gap-1 text-xs font-semibold">
-          {t("inventory.historyList.from")}
+        <label className="aq-field">
+          <span className="aq-field-label">{t("inventory.historyList.from")}</span>
           <input type="date" max={today} value={filters.from} onChange={setFilter("from")} className={`${controlClass} border-border`} />
         </label>
-        <label className="flex flex-col gap-1 text-xs font-semibold">
-          {t("inventory.historyList.to")}
+        <label className="aq-field">
+          <span className="aq-field-label">{t("inventory.historyList.to")}</span>
           <input type="date" max={today} value={filters.to} onChange={setFilter("to")} className={`${controlClass} border-border`} />
         </label>
         </CollapsibleFilters>

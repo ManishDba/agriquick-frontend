@@ -5,6 +5,7 @@ import * as authService from "../services/auth.service";
 import useCountdown from "../hooks/useCountdown";
 import { useI18n } from "@/i18n";
 import BrandLogo from "@/theme/components/BrandLogo";
+import GoogleSignIn from "./GoogleSignIn";
 import Spinner from "./Spinner";
 
 // Reference: ui/agriquick_otp_login_sign_up
@@ -59,6 +60,7 @@ export default function LoginCard({ onVerified }) {
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(null); // "send" | "verify" | "resend"
   const [locked, setLocked] = useState(false);
+  const [googleClientId, setGoogleClientId] = useState(null); // khaali = Google login band
   const [countdown, startCountdown] = useCountdown(0);
   const otpRef = useRef(null);
 
@@ -66,7 +68,8 @@ export default function LoginCard({ onVerified }) {
   useEffect(() => {
     authService
       .getOptions()
-      .then(({ channels: list, preferredChannel }) => {
+      .then(({ channels: list, preferredChannel, googleClientId: clientId }) => {
+        setGoogleClientId(clientId || null);
         const supported = (list || []).filter((c) => CHANNEL_FIELDS[c]);
         if (!supported.length) return;
         const first = supported.includes(preferredChannel) ? preferredChannel : supported[0];
@@ -189,16 +192,12 @@ export default function LoginCard({ onVerified }) {
           else verify();
         }}
       >
-        <label className="flex flex-col gap-1.5">
-          <span className="flex items-center justify-between text-xs font-semibold tracking-wide">
+        <div className={`aq-field ${phase === "otp" ? "[--aq-field-bg:var(--aq-surface-muted)]" : ""}`}>
+          <label htmlFor="login-identifier" className="aq-field-label">
             {t(field.labelKey)}
-            {phase === "otp" && (
-              <button type="button" onClick={changeIdentifier} className="font-semibold text-primary hover:underline">
-                {t("auth.login.change")}
-              </button>
-            )}
-          </span>
+          </label>
           <input
+            id="login-identifier"
             type={field.type}
             inputMode={field.inputMode}
             autoComplete={field.autoComplete}
@@ -211,13 +210,18 @@ export default function LoginCard({ onVerified }) {
               if (error) setError(null);
             }}
             aria-invalid={phase === "identifier" && Boolean(error)}
-            className={`${inputClass} ${phase === "identifier" && error ? "border-danger" : "border-border"}`}
+            className={`${inputClass} ${phase === "otp" ? "pr-20" : ""} ${phase === "identifier" && error ? "border-danger" : "border-border"}`}
           />
-        </label>
+          {phase === "otp" && (
+            <button type="button" onClick={changeIdentifier} className="absolute inset-y-0 right-0 px-3.5 text-xs font-semibold text-primary hover:underline">
+              {t("auth.login.change")}
+            </button>
+          )}
+        </div>
 
         {phase === "otp" && (
-          <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold tracking-wide">{t("auth.login.otpLabel")}</span>
+          <label className="aq-field">
+            <span className="aq-field-label">{t("auth.login.otpLabel")}</span>
             <input
               ref={otpRef}
               type="text"
@@ -282,6 +286,8 @@ export default function LoginCard({ onVerified }) {
           </div>
         )}
       </form>
+
+      {googleClientId && phase === "identifier" && <GoogleSignIn clientId={googleClientId} onVerified={onVerified} onError={setError} />}
 
       <p className="text-center text-sm text-muted">{phase === "identifier" ? t("auth.login.newUser") : t("auth.login.note")}</p>
     </div>
