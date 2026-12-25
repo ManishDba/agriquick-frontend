@@ -11,6 +11,7 @@ import { orderHref } from "@/modules/orders/config/navigation";
 import { ORDER_STATUSES } from "@/modules/orders/config/orderOptions";
 import { inventoryHref } from "@/modules/inventory/config/navigation";
 import { collectionsHref } from "@/modules/collections/config/navigation";
+import PayDuesButton from "@/modules/collections/components/PayDuesButton";
 import { cartHref } from "@/modules/cart/config/navigation";
 import { deliveryHref } from "@/modules/delivery/config/navigation";
 import { AVAILABILITY, AVAILABILITY_TONE } from "@/modules/delivery/config/deliveryOptions";
@@ -315,7 +316,7 @@ function CustomerSummary({ data }) {
       <StatTile tone={1} icon="cart" label={t("dashboard.kpi.myOrders")} value={data.total} />
       <StatTile tone={3} icon="truck" label={t("dashboard.kpi.active")} value={data.active} />
       <StatTile tone={2} icon="badgeCheck" label={t("dashboard.kpi.delivered")} value={data.delivered} />
-      {data.due !== null && <StatTile tone={4} icon="wallet" label={t("dashboard.kpi.toPay")} value={money(data.due)} warn={data.due > 0} />}
+      {data.due !== null && <StatTile tone={4} icon="wallet" label={t("dashboard.kpi.toPay")} value={money(data.due)} warn={data.due > 0} action={data.due > 0 && <PayDuesButton />} />}
     </TileRow>
   );
 }
@@ -334,7 +335,15 @@ function CustomerPendingPayments({ data }) {
   const money = useMoney();
   const nothing = !data.orders.length && !data.accounts.length;
   return (
-    <Panel title={t("dashboard.w.pendingPayments")} action={<MoreLink href={collectionsHref.dues}>{t("dashboard.all")}</MoreLink>}>
+    <Panel
+      title={t("dashboard.w.pendingPayments")}
+      action={
+        <span className="flex items-center gap-3">
+          {!nothing && <PayDuesButton />}
+          <MoreLink href={collectionsHref.dues}>{t("dashboard.all")}</MoreLink>
+        </span>
+      }
+    >
       {nothing ? (
         <p className="py-6 text-center text-sm text-muted">{t("dashboard.nothingDue")}</p>
       ) : (

@@ -11,6 +11,7 @@ import { useI18n } from "@/i18n";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useDues, useReminders } from "../hooks/useCollectionsQueries";
 import { CHANNELS, CHANNEL_ICON, REMINDER_STATUSES, REMINDER_TONE } from "../config/collectionsOptions";
+import PayDuesButton from "./PayDuesButton";
 import { ReminderSettingsDialog, SendReminderDialog } from "./ReminderDialogs";
 
 const TABS = ["overdue", "upcoming", "all", "orders", "reminders"];
@@ -38,7 +39,7 @@ export default function DuesPage() {
         title={t(isCustomer ? "collections.dues.titleMine" : "collections.dues.title")}
         description={t(isCustomer ? "collections.dues.descriptionMine" : "collections.dues.description")}
         actions={
-          manage && (
+          isCustomer ? t2 && t2.outstanding.amount + t2.orders.amount > 0 && <PayDuesButton /> : manage && (
             <Button size="sm" variant="secondary" icon="settings" disabled={needShop} onClick={() => setSettingsOpen(true)}>
               {t("collections.settings.open")}
             </Button>
@@ -164,6 +165,7 @@ function AccountsDue({ filter, shopId, withinDays, setWithinDays, manage, isCust
                   <span className="block font-mono text-sm font-bold tabular-nums text-danger">{money(a.balance.outstanding)}</span>
                   {a.balance.overdue > 0 && a.balance.overdue !== a.balance.outstanding && <span className="block text-xs text-muted">{t("collections.dues.ofWhichOverdue", { amount: money(a.balance.overdue) })}</span>}
                 </span>
+                {isCustomer && a.balance.outstanding > 0 && <PayDuesButton accountId={a.id} />}
                 {manage && (
                   <Button size="sm" icon="bell" onClick={() => setRemind(a)}>
                     {t("collections.send.action")}

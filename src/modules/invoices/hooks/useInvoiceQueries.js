@@ -2,6 +2,9 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { openFile } from "@/lib/files";
+import { printHtml } from "@/lib/printHtml";
+import { THERMAL_PAPERS } from "../config/thermalPaper";
+import { thermalReceiptHtml } from "../print/thermalReceipt";
 import * as invoicesService from "../services/invoices.service";
 
 // Invoices ka server data (TanStack Query) + PDF kholna / download.
@@ -48,4 +51,20 @@ export const useInvoicePdf = () =>
   useMutation({
     mutationFn: ({ invoice, mode }) =>
       openFile(() => invoicesService.getInvoicePdf(invoice.id), { mode, filename: `${invoice.invoiceNumber.replace(/\//g, "-")}.pdf` }),
+  });
+
+/** Filter ke saare bill ek PDF mein: "print" / "download" */
+export const useInvoicesPdf = () =>
+  useMutation({
+    mutationFn: ({ filters, mode }) => {
+      const range = [filters.from, filters.to].filter(Boolean).join("-to-") || new Date().toISOString().slice(0, 10);
+      return openFile(() => invoicesService.getInvoicesPdf(filters), { mode, filename: `invoices-${range}.pdf` });
+    },
+  });
+
+/** Thermal printer: poora bill hamesha taaza mangao (payment status badla ho sakta hai; list mein lines hoti bhi nahi) */
+export const useThermalPrint = () =>
+  useMutation({
+    mutationFn: ({ id, paper, t, locale }) =>
+      printHtml(async () => thermalReceiptHtml((await invoicesService.getInvoice(id)).invoice, { paper, t, locale }), { widthMm: THERMAL_PAPERS[paper].width }),
   });

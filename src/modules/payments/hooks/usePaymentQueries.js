@@ -43,6 +43,10 @@ export const useRefreshPayments = () => {
     queryClient.invalidateQueries({ queryKey: ["payments"] });
     queryClient.invalidateQueries({ queryKey: ["orders"] });
     queryClient.invalidateQueries({ queryKey: ["invoices"] });
+    // baaki paisa yahan bhi dikhta hai
+    queryClient.invalidateQueries({ queryKey: ["khata"] });
+    queryClient.invalidateQueries({ queryKey: ["collections"] });
+    queryClient.invalidateQueries({ queryKey: ["dashboard"] });
   };
 };
 

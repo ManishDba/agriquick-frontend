@@ -169,7 +169,7 @@ export function BarList({ title, subtitle, items, format, emptyText, action }) {
 }
 
 /** Ek aankda (KPI) */
-export function StatTile({ icon, label, value, sub, warn, tone }) {
+export function StatTile({ icon, label, value, sub, warn, tone, action }) {
   const hue = tone ? `var(--aq-cat-${tone})` : null;
   return (
     <div className="flex items-start gap-3 rounded-card border border-border bg-surface p-3 shadow-card sm:p-4">
@@ -184,6 +184,7 @@ export function StatTile({ icon, label, value, sub, warn, tone }) {
         <p className="truncate text-xs font-semibold text-muted">{label}</p>
         <p className="truncate font-heading text-lg font-bold tabular-nums sm:text-xl">{value}</p>
         {sub && <p className={`truncate text-xs ${warn ? "text-danger" : "text-muted"}`}>{sub}</p>}
+        {action && <div className="mt-1.5">{action}</div>}
       </div>
     </div>
   );

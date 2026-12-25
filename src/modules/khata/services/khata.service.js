@@ -20,4 +20,11 @@ export const updateAccount = (id, data) => api.patch(`/khata/accounts/${id}`, da
 export const listEntries = (id, params) => api.get(`/khata/accounts/${id}/entries${query(params)}`);
 export const addEntry = (id, data) => api.post(`/khata/accounts/${id}/entries`, data);
 export const reverseEntry = (entryId, data) => api.post(`/khata/entries/${entryId}/reverse`, data);
+// Grahak apna khata online chukaye (payments ka useOnlineCheckout isi se chalta hai)
+export const khataCheckout = {
+  start: ({ accountId, amount }) => api.post(`/khata/accounts/${accountId}/pay-online`, { amount }),
+  verify: (data) => api.post("/khata/online/verify", data),
+  fail: ({ id, reason }) => api.post(`/khata/online/${id}/fail`, { reason }),
+  mockComplete: (data) => api.post("/khata/online/mock-complete", data),
+};
 export const getStatement = (id, params) => api.blob(`/khata/accounts/${id}/statement${query(params)}`);

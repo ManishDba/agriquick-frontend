@@ -92,7 +92,7 @@ const khataMessages = {
       },
       statement: { print: "Print statement", download: "Download PDF" },
       kind: { opening: "Opening balance", udhar: "Udhar", payment: "Payment", adjustment: "Adjustment", reversal: "Reversal" },
-      method: { CASH: "Cash", UPI: "UPI", CARD: "Card", BANK_TRANSFER: "Bank transfer", OTHER: "Other" },
+      method: { CASH: "Cash", UPI: "UPI", CARD: "Card", ONLINE: "Paid online", BANK_TRANSFER: "Bank transfer", OTHER: "Other" },
       fields: {
         customer: "AgriQuick customer",
         name: "Customer name",
@@ -146,6 +146,7 @@ const khataMessages = {
     },
     errors: {
       KHATA_NOT_FOUND: "Khata not found",
+      KHATA_NOTHING_DUE: "Nothing is due on this khata",
       KHATA_CUSTOMER_EXISTS: "This customer already has a khata at this shop",
       CUSTOMER_INVALID: "Please choose a customer of this shop from the list",
       KHATA_PHONE_EXISTS: "A khata with this mobile number already exists",
@@ -255,7 +256,7 @@ const khataMessages = {
       },
       statement: { print: "स्टेटमेंट प्रिंट", download: "PDF डाउनलोड" },
       kind: { opening: "पुराना बाकी", udhar: "उधार", payment: "भुगतान", adjustment: "सुधार", reversal: "उलटी एंट्री" },
-      method: { CASH: "नकद", UPI: "UPI", CARD: "कार्ड", BANK_TRANSFER: "बैंक ट्रांसफ़र", OTHER: "अन्य" },
+      method: { CASH: "नकद", UPI: "UPI", CARD: "कार्ड", ONLINE: "ऑनलाइन चुकाया", BANK_TRANSFER: "बैंक ट्रांसफ़र", OTHER: "अन्य" },
       fields: {
         customer: "AgriQuick ग्राहक",
         name: "ग्राहक का नाम",
@@ -309,6 +310,7 @@ const khataMessages = {
     },
     errors: {
       KHATA_NOT_FOUND: "खाता नहीं मिला",
+      KHATA_NOTHING_DUE: "इस खाते पर कुछ बाकी नहीं है",
       KHATA_CUSTOMER_EXISTS: "इस ग्राहक का इस दुकान में पहले से खाता है",
       CUSTOMER_INVALID: "कृपया सूची से इस दुकान का ग्राहक चुनें",
       KHATA_PHONE_EXISTS: "इस मोबाइल नंबर का खाता पहले से है",

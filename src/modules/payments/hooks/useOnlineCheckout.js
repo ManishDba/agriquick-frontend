@@ -7,6 +7,7 @@ import { useRefreshPayments } from "./usePaymentQueries";
 // Online pay: backend se gateway order -> gateway ka checkout -> backend par verify.
 //   razorpay: unki checkout.js (card / UPI unke page par; hamare server tak kabhi nahi aata)
 //   mock (sirf dev): hamara test dialog (mock state)
+// Kiska paisa: default order. Doosra module apna "via" de sakta hai (jaise khata): { start(target), verify, fail, mockComplete }
 // Webhook bhi aata hai: browser band ho jaye to bhi payment pakka hota hai.
 
 const RAZORPAY_SRC = "https://checkout.razorpay.com/v1/checkout.js";
@@ -27,14 +28,16 @@ const loadRazorpay = () => {
   return razorpayScript;
 };
 
+const ORDER = { start: paymentsService.startOnline, verify: paymentsService.verifyOnline, fail: paymentsService.failOnline, mockComplete: paymentsService.mockComplete };
+
 export function useOnlineCheckout({ shopName, onSuccess, onFailure }) {
   const refresh = useRefreshPayments();
   const [busy, setBusy] = useState(false);
-  const [mock, setMock] = useState(null); // { paymentId, amount } -> MockGatewayDialog
+  const [mock, setMock] = useState(null); // { paymentId, amount, via } -> MockGatewayDialog
 
   const fail = useCallback(
-    async (paymentId, reason, error) => {
-      await paymentsService.failOnline({ id: paymentId, reason }).catch(() => {});
+    async (via, paymentId, reason, error) => {
+      await via.fail({ id: paymentId, reason }).catch(() => {});
       refresh();
       onFailure?.(error);
     },
@@ -42,12 +45,12 @@ export function useOnlineCheckout({ shopName, onSuccess, onFailure }) {
   );
 
   const start = useCallback(
-    async (orderId) => {
+    async (target, { via = ORDER, shopName: name = shopName } = {}) => {
       setBusy(true);
       try {
-        const { checkout } = await paymentsService.startOnline(orderId);
+        const { checkout } = await via.start(target);
         if (checkout.gateway === "mock") {
-          setMock({ paymentId: checkout.paymentId, amount: checkout.amount / 100 });
+          setMock({ paymentId: checkout.paymentId, amount: checkout.amount / 100, via });
           return;
         }
         await loadRazorpay();
@@ -56,12 +59,12 @@ export function useOnlineCheckout({ shopName, onSuccess, onFailure }) {
           order_id: checkout.gatewayOrderId,
           amount: checkout.amount,
           currency: checkout.currency,
-          name: shopName || "AgriQuick",
+          name: name || "AgriQuick",
           description: checkout.description,
           prefill: checkout.prefill,
           handler: async (r) => {
             try {
-              await paymentsService.verifyOnline({
+              await via.verify({
                 paymentId: checkout.paymentId,
                 gatewayOrderId: r.razorpay_order_id,
                 gatewayPaymentId: r.razorpay_payment_id,
@@ -74,9 +77,9 @@ export function useOnlineCheckout({ shopName, onSuccess, onFailure }) {
               onFailure?.(err);
             }
           },
-          modal: { ondismiss: () => fail(checkout.paymentId, "Checkout closed") },
+          modal: { ondismiss: () => fail(via, checkout.paymentId, "Checkout closed") },
         });
-        rzp.on("payment.failed", (r) => fail(checkout.paymentId, r?.error?.description || "Payment failed"));
+        rzp.on("payment.failed", (r) => fail(via, checkout.paymentId, r?.error?.description || "Payment failed"));
         rzp.open();
       } catch (err) {
         refresh();
@@ -94,7 +97,7 @@ export function useOnlineCheckout({ shopName, onSuccess, onFailure }) {
       if (!mock) return;
       setBusy(true);
       try {
-        const { payment } = await paymentsService.mockComplete({ paymentId: mock.paymentId, outcome });
+        const { payment } = await mock.via.mockComplete({ paymentId: mock.paymentId, outcome });
         refresh();
         if (payment.status === "SUCCESS") onSuccess?.();
         else onFailure?.(null);
@@ -109,7 +112,7 @@ export function useOnlineCheckout({ shopName, onSuccess, onFailure }) {
   );
 
   const closeMock = useCallback(() => {
-    if (mock) fail(mock.paymentId, "Checkout closed");
+    if (mock) fail(mock.via, mock.paymentId, "Checkout closed");
     setMock(null);
   }, [mock, fail]);
 

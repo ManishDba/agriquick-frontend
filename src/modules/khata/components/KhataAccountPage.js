@@ -8,6 +8,7 @@ import { useAuth } from "@/modules/auth";
 import { orderHref } from "@/modules/orders/config/navigation";
 import { useI18n } from "@/i18n";
 import { formatDate, formatMoney, initials } from "@/lib/format";
+import PayDuesButton from "@/modules/collections/components/PayDuesButton";
 import { useKhataAccount, useKhataEntries, useKhataStatement } from "../hooks/useKhataQueries";
 import { khataHref } from "../config/navigation";
 import { AccountFormDialog, EntryDialog, ReverseDialog } from "./KhataDialogs";
@@ -98,6 +99,7 @@ function AccountLedger({ accountId }) {
             value={money(b.advance > 0 ? b.advance : b.outstanding)}
             tone={b.outstanding > 0 ? "text-danger" : "text-success"}
             highlight={b.outstanding > 0}
+            action={isCustomer && b.outstanding > 0 && <PayDuesButton accountId={account.id} />}
             sub={b.nextDueDate ? t("khata.balance.nextDue", { date: formatDate(b.nextDueDate, locale) }) : null}
           />
           <Card
@@ -127,12 +129,13 @@ function Fact({ label, value }) {
   );
 }
 
-function Card({ label, value, sub, tone = "", highlight = false }) {
+function Card({ label, value, sub, tone = "", highlight = false, action }) {
   return (
     <div className={`flex flex-col justify-between gap-3 rounded-card border p-5 shadow-card ${highlight ? "border-accent/60 bg-accent/15" : "border-border bg-surface"}`}>
       <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</dt>
       <dd className={`font-heading text-2xl font-bold tabular-nums ${tone}`}>{value}</dd>
       {sub && <dd className="text-xs text-muted">{sub}</dd>}
+      {action && <dd>{action}</dd>}
     </div>
   );
 }

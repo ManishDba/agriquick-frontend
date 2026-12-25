@@ -27,6 +27,17 @@ const invoicesMessages = {
       cancelledInfo: "This invoice was cancelled on {date} because the order was cancelled.",
       print: "Print",
       download: "Download PDF",
+      thermal: { print: "Thermal print", paper: "Thermal paper width", customer: "Customer", mobile: "Mobile", thanks: "Thank you. Please visit again." },
+      bulk: {
+        all: "All invoices: {count}",
+        matching: "Invoices matching your filters: {count}",
+        hint: "Get them all in one PDF. Use the filters above to choose dates, status or shop.",
+        tooMany: "One PDF can have up to {max} invoices. Choose a shorter date range.",
+        making: "Making the PDF, please wait...",
+        print: "Print all",
+        download: "Download all (PDF)",
+        done: "PDF with {count} invoices downloaded",
+      },
       doc: {
         batch: "Batch",
         exp: "exp {date}",
@@ -67,6 +78,8 @@ const invoicesMessages = {
     },
     errors: {
       INVOICE_NOT_FOUND: "Invoice not found",
+      INVOICES_EMPTY: "No invoices match these filters",
+      INVOICES_TOO_MANY: "{count} invoices match. One PDF can have up to {max}, so choose a shorter date range",
       INVOICE_NOT_ALLOWED: "An invoice can be made only after the order is confirmed",
       ORDER_INVALID: "Please choose a valid order",
       SUPPLY_TYPE_INVALID: "Please choose a valid supply type",
@@ -97,6 +110,17 @@ const invoicesMessages = {
       cancelledInfo: "ऑर्डर रद्द होने से यह बिल {date} को रद्द हुआ।",
       print: "प्रिंट",
       download: "PDF डाउनलोड",
+      thermal: { print: "थर्मल प्रिंट", paper: "थर्मल काग़ज़ की चौड़ाई", customer: "ग्राहक", mobile: "मोबाइल", thanks: "धन्यवाद, फिर पधारें।" },
+      bulk: {
+        all: "कुल बिल: {count}",
+        matching: "फ़िल्टर के हिसाब से बिल: {count}",
+        hint: "सभी बिल एक ही PDF में लें। ऊपर फ़िल्टर से तारीख, स्थिति या दुकान चुनें।",
+        tooMany: "एक PDF में {max} बिल तक आ सकते हैं। कम दिनों की तारीख चुनें।",
+        making: "PDF बन रही है, कृपया रुकें...",
+        print: "सभी प्रिंट करें",
+        download: "सभी डाउनलोड करें (PDF)",
+        done: "{count} बिल की PDF डाउनलोड हो गई",
+      },
       doc: {
         batch: "बैच",
         exp: "एक्सपायरी {date}",
@@ -137,6 +161,8 @@ const invoicesMessages = {
     },
     errors: {
       INVOICE_NOT_FOUND: "बिल नहीं मिला",
+      INVOICES_EMPTY: "इन फ़िल्टर से कोई बिल नहीं मिला",
+      INVOICES_TOO_MANY: "{count} बिल मिले। एक PDF में {max} तक आ सकते हैं, इसलिए कम दिनों की तारीख चुनें",
       INVOICE_NOT_ALLOWED: "ऑर्डर पक्का होने के बाद ही बिल बन सकता है",
       ORDER_INVALID: "कृपया सही ऑर्डर चुनें",
       SUPPLY_TYPE_INVALID: "कृपया सही आपूर्ति प्रकार चुनें",

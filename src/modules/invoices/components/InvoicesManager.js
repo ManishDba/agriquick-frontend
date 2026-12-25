@@ -10,6 +10,7 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { useInvoices } from "../hooks/useInvoiceQueries";
 import { INVOICE_STATUSES, STATUS_TONE, SUPPLY_TYPES } from "../config/invoiceOptions";
 import { invoiceHref } from "../config/navigation";
+import BulkInvoiceActions from "./BulkInvoiceActions";
 import InvoiceActions from "./InvoiceActions";
 
 const PAGE_SIZE = 20;
@@ -93,6 +94,10 @@ export default function InvoicesManager() {
           </label>
           </CollapsibleFilters>
         </div>
+
+        {!isCustomer && list.length > 0 && (
+          <BulkInvoiceActions filters={{ search, ...filters }} count={invoices.data.pagination.total} filtered={hasFilters} disabled={invoices.isPlaceholderData || searchInput.trim() !== search} />
+        )}
 
         {invoices.error && (
           <div className="p-4">

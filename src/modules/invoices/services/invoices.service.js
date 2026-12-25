@@ -15,4 +15,6 @@ export const listInvoices = (params) => api.get(`/invoices${query(params)}`);
 export const getInvoice = (id) => api.get(`/invoices/${id}`);
 export const getOrderInvoice = (orderId) => api.get(`/invoices/order/${orderId}`);
 export const generateInvoice = (orderId) => api.post("/invoices", { orderId });
+/** Filter ke saare bill ek PDF mein (page / limit nahi) */
+export const getInvoicesPdf = (filters) => api.blob(`/invoices/pdf${query(filters)}`);
 export const getInvoicePdf = (id) => api.blob(`/invoices/${id}/pdf`);

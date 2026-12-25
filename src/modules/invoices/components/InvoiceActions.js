@@ -2,12 +2,15 @@
 
 import { Button, useNotify } from "@/components/ui";
 import { useI18n } from "@/i18n";
+import { useAuth } from "@/modules/auth";
 import { useInvoicePdf } from "../hooks/useInvoiceQueries";
+import ThermalPrint from "./ThermalPrint";
 
-/** Print (PDF naye tab mein) + Download PDF */
+/** Print (A4 PDF naye tab mein) + Download PDF + thermal (dukaan / platform; customer ko nahi) */
 export default function InvoiceActions({ invoice, size = "md" }) {
   const { t } = useI18n();
   const notify = useNotify();
+  const { user } = useAuth();
   const pdf = useInvoicePdf();
   const run = (mode) => pdf.mutate({ invoice, mode }, { onError: (err) => notify.error(err) });
   const busy = (mode) => pdf.isPending && pdf.variables?.mode === mode;
@@ -19,6 +22,7 @@ export default function InvoiceActions({ invoice, size = "md" }) {
       <Button size={size} icon="download" loading={busy("download")} disabled={pdf.isPending} onClick={() => run("download")}>
         {t("invoices.download")}
       </Button>
+      {user && user.role.scope !== "self" && <ThermalPrint invoice={invoice} size={size} />}
     </div>
   );
 }

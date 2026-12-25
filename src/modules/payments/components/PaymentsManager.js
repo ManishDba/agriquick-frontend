@@ -10,6 +10,7 @@ import { useI18n } from "@/i18n";
 import { formatDate, formatMoney } from "@/lib/format";
 import { usePayments } from "../hooks/usePaymentQueries";
 import { PAYMENT_METHODS, RECORD_STATUSES, RECORD_TONE, RECORD_TYPES } from "../config/paymentOptions";
+import PayDuesButton from "@/modules/collections/components/PayDuesButton";
 import ReceiptButtons from "./ReceiptButtons";
 
 const PAGE_SIZE = 20;
@@ -81,6 +82,7 @@ export default function PaymentsManager() {
             label={t(isCustomer ? "payments.summary.dueMine" : "payments.summary.due")}
             value={money(s.outstanding.amount)}
             sub={t("payments.summary.dueOrders", { count: s.outstanding.count })}
+            action={isCustomer && s.outstanding.amount > 0 && <PayDuesButton />}
           />
           <Stat
             icon="alert"
@@ -183,7 +185,7 @@ export default function PaymentsManager() {
   );
 }
 
-function Stat({ icon, label, value, sub }) {
+function Stat({ icon, label, value, sub, action }) {
   return (
     <div className="rounded-card border border-border bg-surface p-4 shadow-card">
       <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted">
@@ -192,6 +194,7 @@ function Stat({ icon, label, value, sub }) {
       </dt>
       <dd className="mt-1 font-heading text-lg font-bold tabular-nums">{value}</dd>
       {sub && <dd className="text-xs text-muted">{sub}</dd>}
+      {action && <dd className="mt-2">{action}</dd>}
     </div>
   );
 }
