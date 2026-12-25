@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CollapsibleFilters, Button, Dialog, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SelectField, SkeletonRows, TextAreaField, controlClass, useNotify } from "@/components/ui";
+import { CollapsibleFilters, Button, Dialog, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SelectField, SkeletonRows, TextAreaField, controlClass, useNotify, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { orderHref } from "@/modules/orders/config/navigation";
@@ -83,11 +83,7 @@ export default function ManageReviewsPage() {
 
       <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
         <div className="flex flex-col gap-3 border-b border-border bg-surface-muted/60 p-4 lg:flex-row lg:flex-wrap lg:items-center">
-          <label className="relative min-w-0 flex-1 lg:min-w-56">
-            <span className="sr-only">{t("common.search")}</span>
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("reviews.manage.search")} className={`${controlClass} border-border pl-10`} />
-          </label>
+          <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("reviews.manage.search")} className="min-w-0 flex-1 lg:min-w-56" />
           <CollapsibleFilters>
           {isPlatform && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
           {select("rating", t("reviews.filters.rating"), [{ value: "", label: t("reviews.filters.allRatings") }, ...RATINGS.map((r) => ({ value: String(r), label: t("reviews.filters.starsOnly", { rating: r }) }))])}

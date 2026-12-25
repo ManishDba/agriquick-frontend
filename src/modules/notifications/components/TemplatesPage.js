@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Badge, Button, ConfirmDialog, EmptyState, ErrorBanner, Icon, PageHeader, SegmentedControl, SkeletonRows, TextAreaField, TextField, controlClass, useNotify } from "@/components/ui";
+import { Badge, Button, ConfirmDialog, EmptyState, ErrorBanner, Icon, PageHeader, SegmentedControl, SkeletonRows, TextAreaField, TextField, controlClass, useNotify, SearchInput } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formErrors } from "@/lib/format";
 import { usePreviewTemplate, useResetTemplate, useSaveTemplate, useTemplateActive, useTemplates } from "../hooks/useNotifications";
@@ -28,11 +28,7 @@ export default function TemplatesPage() {
         <div className="grid gap-5 lg:grid-cols-[18rem_1fr]">
           <aside className="rounded-card border border-border bg-surface shadow-card">
             <div className="border-b border-border p-3">
-              <label className="relative block">
-                <span className="sr-only">{t("common.search")}</span>
-                <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-                <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("notifications.templates.search")} className={`${controlClass} border-border pl-10`} />
-              </label>
+              <SearchInput value={search} onChange={setSearch} placeholder={t("notifications.templates.search")} />
             </div>
             {/* Mobile: dropdown; badi screen: list */}
             <div className="p-3 lg:hidden">

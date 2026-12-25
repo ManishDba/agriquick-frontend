@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, ConfirmDialog, EmptyState, ErrorBanner, Icon, PageHeader, SkeletonRows, controlClass, useNotify } from "@/components/ui";
+import { Button, ConfirmDialog, EmptyState, ErrorBanner, Icon, PageHeader, SkeletonRows, controlClass, useNotify, VoiceSearchButton } from "@/components/ui";
 import StickyActionBar from "@/components/mobile/StickyActionBar";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
@@ -198,8 +198,9 @@ function Counter({ shopId, owner }) {
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder={t("pos.search")}
-              className={`${controlClass} min-h-11 border-border pl-10 sm:min-h-12`}
+              className={`${controlClass} min-h-11 border-border pl-10 pr-11 sm:min-h-12`}
             />
+            <VoiceSearchButton onResult={setSearchInput} />
           </form>
         </div>
         <p className="order-1 hidden items-center gap-2 text-xs text-muted lg:flex">

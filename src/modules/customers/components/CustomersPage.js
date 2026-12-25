@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass } from "@/components/ui";
+import { EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { useReport } from "@/modules/reports/hooks/useReports";
@@ -62,11 +62,7 @@ export default function CustomersPage() {
       )}
       <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
         <div className="flex flex-col gap-3 border-b border-border bg-surface-muted/60 p-4 lg:flex-row lg:items-center">
-          <label className="relative min-w-0 flex-1">
-            <span className="sr-only">{t("common.search")}</span>
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("reports.searchCustomer")} className={`${controlClass} border-border pl-10`} />
-          </label>
+          <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("reports.searchCustomer")} className="min-w-0 flex-1" />
           <select aria-label={t("reports.filters.sort")} value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} className={`${controlClass} border-border lg:w-48`}>
             {["purchases", "orders", "udhar"].map((s) => (
               <option key={s} value={s}>

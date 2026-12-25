@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
@@ -174,11 +174,7 @@ function AccountsList({ shopId, showShop }) {
         {t("khata.list.title")}
       </h2>
       <div className="flex flex-col gap-3 border-b border-border p-4 lg:flex-row lg:items-center">
-        <label className="relative min-w-0 flex-1">
-          <span className="sr-only">{t("common.search")}</span>
-          <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("khata.list.search")} className={`${controlClass} border-border pl-10`} />
-        </label>
+        <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("khata.list.search")} className="min-w-0 flex-1" />
         <CollapsibleFilters>
         <select aria-label={t("khata.list.allVillages")} value={filters.village} onChange={setFilter("village")} className={`${controlClass} border-border lg:w-44`}>
           <option value="">{t("khata.list.allVillages")}</option>

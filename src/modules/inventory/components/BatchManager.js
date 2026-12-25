@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Badge, Button, CollapsibleFilters, EmptyState, ErrorBanner, Icon, Pagination, SkeletonRows, controlClass } from "@/components/ui";
+import { Badge, Button, CollapsibleFilters, EmptyState, ErrorBanner, Icon, Pagination, SkeletonRows, controlClass, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { useI18n } from "@/i18n";
 import { formatDate, formatMoney, formatQty } from "@/lib/format";
@@ -125,11 +125,7 @@ function BatchList({ shopId, variantId, canManage, onAdd }) {
           </div>
         )}
         <div className="flex flex-col gap-3 border-b border-border bg-surface-muted/60 p-4 lg:flex-row lg:items-center">
-          <label className="relative min-w-0 flex-1">
-            <span className="sr-only">{t("common.search")}</span>
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("inventory.batches.searchPlaceholder")} className={`${controlClass} border-border pl-10`} />
-          </label>
+          <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("inventory.batches.searchPlaceholder")} className="min-w-0 flex-1" />
           <CollapsibleFilters active={(status ? 1 : 0) + (includeEmpty ? 1 : 0)}>
             <select aria-label={t("inventory.colStatus")} value={status} onChange={(e) => setParam("status", e.target.value)} className={`${controlClass} border-border lg:w-60`}>
               <option value="">{t("inventory.batches.filterAll")}</option>

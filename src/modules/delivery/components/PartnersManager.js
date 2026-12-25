@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
@@ -103,11 +103,7 @@ export default function PartnersManager() {
 
       <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
         <div className="flex flex-col gap-3 border-b border-border bg-surface-muted/60 p-4 lg:flex-row lg:flex-wrap lg:items-center">
-          <label className="relative min-w-0 flex-1 lg:min-w-56">
-            <span className="sr-only">{t("common.search")}</span>
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("delivery.search")} className={`${controlClass} border-border pl-10`} />
-          </label>
+          <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("delivery.search")} className="min-w-0 flex-1 lg:min-w-56" />
           <CollapsibleFilters>
           {isPlatform && <ShopFilterSelect value={filters.shopId} onChange={setFilter("shopId")} />}
           {select("verification", t("delivery.allVerification"), VERIFICATION.map((v) => ({ value: v, label: t(`delivery.verification.${v}`) })))}

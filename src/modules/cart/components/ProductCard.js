@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Badge, Button, Icon, useNotify } from "@/components/ui";
+import { Badge, Button, Icon, MrpStrike, OffBadge, useNotify } from "@/components/ui";
 import { RatingBadge } from "@/modules/reviews/components/Stars";
 import { isVisible } from "@/config/features";
 import { useI18n } from "@/i18n";
@@ -75,6 +75,7 @@ export default function ProductCard({ product, shopId, rating }) {
             <Heart filled={product.inWishlist} />
           </button>
           )}
+          {variant && <OffBadge percent={variant.offPercent} className="absolute bottom-1 left-1 sm:bottom-2 sm:left-2" />}
           {variant && <span className="absolute right-1 top-1 max-w-[60%] truncate rounded-full border border-border bg-surface/95 px-2 py-0.5 text-xs font-semibold sm:right-2 sm:top-2 sm:px-2.5 sm:text-xs">{variant.name}</span>}
         </div>
 
@@ -113,7 +114,10 @@ export default function ProductCard({ product, shopId, rating }) {
         <div className="min-w-0">
           {variant ? (
             <>
-              <p className="font-mono text-base font-semibold tabular-nums sm:text-lg">{formatMoney(variant.price, locale)}</p>
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span className="font-mono text-base font-semibold tabular-nums sm:text-lg">{formatMoney(variant.price, locale)}</span>
+                <MrpStrike mrp={variant.mrp} />
+              </p>
               <p className="text-xs text-muted">{product.taxInclusive ? t("cart.gstIncludedShort") : t("cart.gstExtraShort", { rate: product.gstRate })}</p>
             </>
           ) : (

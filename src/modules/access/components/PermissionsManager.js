@@ -1,18 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import {
-  Badge,
-  Button,
-  ConfirmDialog,
-  EmptyState,
-  ErrorBanner,
-  Icon,
-  PageHeader,
-  SkeletonRows,
-  controlClass,
-  useNotify,
-} from "@/components/ui";
+import { Badge, Button, ConfirmDialog, EmptyState, ErrorBanner, Icon, PageHeader, SkeletonRows, useNotify, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { useI18n } from "@/i18n";
 import { useDeletePermission, usePermissions } from "../hooks/useAccessQueries";
@@ -62,17 +51,7 @@ export default function PermissionsManager() {
 
       <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
         <div className="border-b border-border bg-surface-muted/60 p-4">
-          <label className="relative block max-w-md">
-            <span className="sr-only">{t("common.search")}</span>
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t("access.permissions.searchPlaceholder")}
-              className={`${controlClass} border-border pl-10`}
-            />
-          </label>
+          <SearchInput value={search} onChange={setSearch} placeholder={t("access.permissions.searchPlaceholder")} className="max-w-md" />
         </div>
 
         {permissions.error && (

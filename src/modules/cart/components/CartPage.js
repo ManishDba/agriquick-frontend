@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Badge, Button, ConfirmDialog, EmptyState, ErrorBanner, Icon, SkeletonRows, Thumb, useNotify } from "@/components/ui";
+import { Badge, Button, ConfirmDialog, EmptyState, ErrorBanner, Icon, SkeletonRows, Thumb, useNotify, MrpStrike, OffBadge } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { useAuth } from "@/modules/auth";
 import { formatMoney, formatQty } from "@/lib/format";
@@ -117,6 +117,7 @@ function CartBody({ shopId }) {
           <span className="font-semibold">{t("cart.summary.total")}</span>
           <span className="font-heading text-2xl font-bold tabular-nums">{formatMoney(summary.total, locale)}</span>
         </div>
+        {summary.mrpSaved > 0 && <p className="rounded-theme bg-success-container px-3 py-2 text-sm font-semibold text-success">{t("cart.mrpSaved", { amount: formatMoney(summary.mrpSaved, locale) })}</p>}
         {summary.issues > 0 && (
           <p role="status" className="flex items-start gap-2 rounded-theme bg-danger-container px-3 py-2 text-sm text-danger">
             <Icon name="alert" className="mt-0.5" />
@@ -187,6 +188,12 @@ function CartLine({ line, locale, busy, onQty, onRemove }) {
             <p className="text-sm text-muted">
               {t("cart.packEach", { pack: line.variantName, price: formatMoney(line.unitPrice, locale) })}
               {!line.taxInclusive && line.gstRate > 0 && ` · ${t("cart.gstExtraShort", { rate: line.gstRate })}`}
+            </p>
+          )}
+          {line.mrp != null && (
+            <p className="flex flex-wrap items-center gap-2">
+              <MrpStrike mrp={line.mrp} />
+              <OffBadge percent={line.offPercent} />
             </p>
           )}
           {line.priceChanged && <p className="text-xs text-muted">{t("cart.priceChanged", { price: formatMoney(line.addedPrice, locale) })}</p>}

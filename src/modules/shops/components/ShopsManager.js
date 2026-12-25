@@ -3,18 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Badge,
-  Button,
-  EmptyState,
-  ErrorBanner,
-  Icon,
-  PageHeader,
-  Pagination,
-  SkeletonRows,
-  controlClass,
-  useNotify,
-} from "@/components/ui";
+import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass, useNotify, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { useI18n } from "@/i18n";
 import { useShops } from "../hooks/useShopQueries";
@@ -83,17 +72,7 @@ function ShopsList() {
 
       <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
         <div className="grid gap-3 border-b border-border bg-surface-muted/60 p-4 sm:grid-cols-[minmax(0,1fr)_200px]">
-          <label className="relative">
-            <span className="sr-only">{t("common.search")}</span>
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={t("shops.list.searchPlaceholder")}
-              className={`${controlClass} border-border pl-10`}
-            />
-          </label>
+          <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("shops.list.searchPlaceholder")} />
           <select
             aria-label={t("shops.list.colStatus")}
             value={status}

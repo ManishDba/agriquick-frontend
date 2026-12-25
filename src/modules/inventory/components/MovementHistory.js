@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, Pagination, SkeletonRows, controlClass } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Pagination, SkeletonRows, controlClass, SearchInput } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formatDate, formatQty } from "@/lib/format";
 import { useMovements } from "../hooks/useInventoryQueries";
@@ -74,17 +74,7 @@ function HistoryList({ shopId }) {
       )}
       <div className="flex flex-col gap-3 border-b border-border bg-surface-muted/60 p-4 lg:flex-row lg:flex-wrap lg:items-end">
         {!variantId && (
-          <label className="relative min-w-0 flex-1 lg:min-w-56">
-            <span className="sr-only">{t("common.search")}</span>
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={t("inventory.searchPlaceholder")}
-              className={`${controlClass} border-border pl-10`}
-            />
-          </label>
+          <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("inventory.searchPlaceholder")} className="min-w-0 flex-1 lg:min-w-56" />
         )}
         <CollapsibleFilters>
         <select aria-label={t("inventory.historyList.allTypes")} value={filters.type} onChange={setFilter("type")} className={`${controlClass} border-border lg:w-40`}>

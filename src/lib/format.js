@@ -47,3 +47,11 @@ export const formErrors = (error, t, codeFields = {}) => {
   const handled = Object.keys(fields).length > 0;
   return { fields, rest: handled ? null : error };
 };
+
+/** Form mein "% OFF" ki jhalak (pakka hisaab backend: core/pricing.js). MRP mein tax shamil; neeche ki taraf gol */
+export const offPercentOf = (mrp, price, { gstRate = 0, taxInclusive = true } = {}) => {
+  const [m, p] = [mrp, price].map((v) => Number(String(v ?? "").replace(/,/g, "")));
+  if (!(m > 0) || !(p > 0)) return 0;
+  const pay = taxInclusive ? p : p * (1 + Number(gstRate || 0) / 100);
+  return pay < m ? Math.floor(((m - pay) * 100) / m + 1e-9) : 0;
+};

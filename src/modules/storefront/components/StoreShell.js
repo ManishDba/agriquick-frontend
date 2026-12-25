@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Icon } from "@/components/ui";
+import { Icon, VoiceSearchButton } from "@/components/ui";
 import { useAuth, LOGIN_PATH, UserMenu, LogoutButton, dashboardFor } from "@/modules/auth";
 import { useShoppingShop, useCart, useStorefront, cartHref, GuestCartSync, CartBar } from "@/modules/cart";
 import { NotificationBell } from "@/modules/notifications";
@@ -84,7 +84,7 @@ function TopBar({ shop }) {
 }
 
 function StoreHeader({ shopId, shop, categories }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const { status, user } = useAuth();
   const cart = useCart(shopId);
@@ -98,6 +98,12 @@ function StoreHeader({ shopId, shop, categories }) {
   const search = (e) => {
     e.preventDefault();
     router.push(catalogHref({ q: q.trim() }));
+  };
+
+  // Mic se: jo suna wahi khoj box mein, aur seedha nateeje
+  const onVoice = (text) => {
+    setQ(text);
+    router.push(catalogHref({ q: text }));
   };
 
   return (
@@ -132,7 +138,7 @@ function StoreHeader({ shopId, shop, categories }) {
             <span className="hidden text-xs font-semibold text-muted xl:inline">{t("store.tagline")}</span>
           </Link>
         </div>
-        <form onSubmit={search} role="search" className="hidden max-w-2xl flex-1 md:flex">
+        <form onSubmit={search} role="search" className="relative hidden max-w-2xl flex-1 md:flex">
           <label className="relative flex w-full items-center">
             <span className="sr-only">{t("common.search")}</span>
             <Icon name="search" size={18} className="pointer-events-none absolute left-4 text-muted" />
@@ -141,9 +147,10 @@ function StoreHeader({ shopId, shop, categories }) {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={t("store.searchPlaceholder")}
-              className="w-full rounded-full border border-border bg-background py-2 pl-11 pr-4 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="w-full rounded-full border border-border bg-background py-2 pl-11 pr-12 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </label>
+          <VoiceSearchButton lang={locale === "hi" ? "hi-IN" : "en-IN"} hint={t("store.voiceHint")} onResult={onVoice} />
         </form>
         <div className="flex shrink-0 items-center gap-2">
           <span className="hidden sm:block">
@@ -188,17 +195,20 @@ function StoreHeader({ shopId, shop, categories }) {
       </div>
       {/* Mobile: khoj neeche */}
       <form onSubmit={search} role="search" className="px-4 pb-3 md:hidden">
-        <label className="relative flex items-center">
-          <span className="sr-only">{t("common.search")}</span>
-          <Icon name="search" size={18} className="pointer-events-none absolute left-4 text-muted" />
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={t("store.searchPlaceholder")}
-            className="w-full rounded-theme border border-transparent bg-surface py-2 pl-10 pr-4 text-sm text-text shadow-card outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
-          />
-        </label>
+        <div className="relative">
+          <label className="relative flex items-center">
+            <span className="sr-only">{t("common.search")}</span>
+            <Icon name="search" size={18} className="pointer-events-none absolute left-4 text-muted" />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder={t("store.searchPlaceholder")}
+              className="w-full rounded-theme border border-transparent bg-surface py-2 pl-10 pr-12 text-sm text-text shadow-card outline-none placeholder:text-muted focus:ring-2 focus:ring-accent"
+            />
+          </label>
+          <VoiceSearchButton lang={locale === "hi" ? "hi-IN" : "en-IN"} hint={t("store.voiceHint")} onResult={onVoice} />
+        </div>
       </form>
       {menuOpen && <StoreMenu shop={shop} categories={categories} onClose={() => setMenuOpen(false)} />}
     </header>

@@ -1,6 +1,6 @@
 "use client";
 
-import { EmptyState, ErrorBanner, SkeletonRows, Thumb } from "@/components/ui";
+import { EmptyState, ErrorBanner, MrpStrike, OffBadge, SkeletonRows, Thumb } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formatMoney, formatQty } from "@/lib/format";
 
@@ -28,6 +28,12 @@ export default function ProductPicker({ query, searching, inCart, onPick }) {
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 text-sm font-semibold leading-snug">{p.name}</span>
                 <span className="block truncate text-xs text-muted">{p.pack}</span>
+                {p.mrp != null && (
+                  <span className="flex items-center gap-1.5">
+                    <MrpStrike mrp={p.mrp} />
+                    <OffBadge percent={p.offPercent} />
+                  </span>
+                )}
                 <span className="flex items-center justify-between gap-2 text-sm">
                   <span className="font-mono font-bold tabular-nums">{formatMoney(p.price, locale)}</span>
                   <span className={`whitespace-nowrap text-xs ${out ? "font-semibold text-danger" : "text-muted"}`}>{out ? t(p.expired > 0 ? "pos.onlyExpired" : "pos.outOfStock") : t("pos.left", { value: formatQty(p.available, locale) })}</span>

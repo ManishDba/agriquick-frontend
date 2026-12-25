@@ -1,18 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import {
-  Button,
-  ConfirmDialog,
-  EmptyState,
-  ErrorBanner,
-  Icon,
-  PageHeader,
-  Pagination,
-  SkeletonRows,
-  controlClass,
-  useNotify,
-} from "@/components/ui";
+import { Button, ConfirmDialog, EmptyState, ErrorBanner, PageHeader, Pagination, SkeletonRows, controlClass, useNotify, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopScopeFilter } from "@/modules/shops";
 import { useI18n } from "@/i18n";
@@ -105,17 +94,7 @@ export default function CategoriesManager() {
 
       <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
         <div className="flex flex-col gap-3 border-b border-border bg-surface-muted/60 p-4 lg:flex-row lg:flex-wrap lg:items-center">
-          <label className="relative min-w-0 flex-1 lg:min-w-64">
-            <span className="sr-only">{t("common.search")}</span>
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={t("categories.searchPlaceholder")}
-              className={`${controlClass} border-border pl-10`}
-            />
-          </label>
+          <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("categories.searchPlaceholder")} className="min-w-0 flex-1 lg:min-w-64" />
           <ShopScopeFilter
             scope={scope}
             onScopeChange={filter(setScope)}

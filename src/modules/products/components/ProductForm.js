@@ -220,7 +220,7 @@ function ProductForm({ product }) {
 
         <FormSection title={t("products.form.sectionVariants")}>
           <div className="sm:col-span-2">
-            <VariantsEditor rows={rows} onChange={setRows} unitLabel={unitLabel} errors={fields} />
+            <VariantsEditor rows={rows} onChange={setRows} unitLabel={unitLabel} errors={fields} tax={{ gstRate: form.gstRate, taxInclusive: form.taxInclusive }} />
           </div>
         </FormSection>
 

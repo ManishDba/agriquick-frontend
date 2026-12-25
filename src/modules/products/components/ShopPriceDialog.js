@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Dialog, ErrorBanner, TextField, useNotify } from "@/components/ui";
+import { Button, Dialog, ErrorBanner, OffBadge, TextField, useNotify } from "@/components/ui";
 import { useI18n } from "@/i18n";
-import { formErrors, formatMoney } from "@/lib/format";
+import { formErrors, formatMoney, offPercentOf } from "@/lib/format";
 import { useClearShopPrice, useSetShopPrice } from "../hooks/useProductQueries";
 
 /** Shop admin: global product ke ek pack size ka apni shop ka daam / bikta hai ya nahi */
@@ -30,6 +30,7 @@ function PriceForm({ product, variant, onClose }) {
   const own = variant.hasShopPrice;
   const [form, setForm] = useState({
     sellingPrice: own && variant.sellingPrice !== variant.catalogPrice.sellingPrice ? String(variant.sellingPrice) : "",
+    mrp: own && variant.mrp !== variant.catalogPrice.mrp ? String(variant.mrp) : "",
     purchasePrice: own && variant.purchasePrice !== variant.catalogPrice.purchasePrice ? String(variant.purchasePrice) : "",
     isAvailable: variant.available,
   });
@@ -58,6 +59,16 @@ function PriceForm({ product, variant, onClose }) {
     <form noValidate onSubmit={submit} className="space-y-4">
       <ErrorBanner error={rest} />
       <TextField
+        label={t("products.form.mrp")}
+        inputMode="decimal"
+        placeholder={variant.catalogPrice.mrp == null ? "" : String(variant.catalogPrice.mrp)}
+        value={form.mrp}
+        onChange={set("mrp")}
+        hint={variant.catalogPrice.mrp == null ? t("products.shopPrice.mrpHint") : t("products.shopPrice.catalogMrp", { price: formatMoney(variant.catalogPrice.mrp, locale) })}
+        error={fields.mrp}
+        className="font-mono"
+      />
+      <TextField
         label={t("products.shopPrice.sellingPrice")}
         inputMode="decimal"
         autoFocus
@@ -69,6 +80,7 @@ function PriceForm({ product, variant, onClose }) {
         error={fields.sellingPrice}
         className="font-mono"
       />
+      <OffBadge percent={offPercentOf(form.mrp || variant.catalogPrice.mrp, form.sellingPrice || variant.catalogPrice.sellingPrice, product)} />
       <TextField
         label={t("products.shopPrice.purchasePrice")}
         inputMode="decimal"

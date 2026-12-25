@@ -13,7 +13,7 @@ import { BackLink, Badge,
   OwnerBadge,
   SkeletonRows,
   StatusBadge,
-  useNotify, } from "@/components/ui";
+  useNotify, OffBadge } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { useI18n } from "@/i18n";
 import { formatMoney } from "@/lib/format";
@@ -149,8 +149,8 @@ function ProductDetails({ productId }) {
           <table className="w-full border-collapse text-sm">
             <thead className="border-b border-border bg-surface-muted">
               <tr>
-                {["colPack", "colSku", "colBuy", "colSell", "colAvailable"].map((k) => (
-                  <th key={k} scope="col" className={`px-4 py-3 text-xs font-semibold text-muted ${["colBuy", "colSell"].includes(k) ? "text-right" : "text-left"}`}>
+                {["colPack", "colSku", "colBuy", "colMrp", "colSell", "colAvailable"].map((k) => (
+                  <th key={k} scope="col" className={`px-4 py-3 text-xs font-semibold text-muted ${["colBuy", "colMrp", "colSell"].includes(k) ? "text-right" : "text-left"}`}>
                     {t(`products.detail.${k}`)}
                   </th>
                 ))}
@@ -166,8 +166,14 @@ function ProductDetails({ productId }) {
                     {v.barcode && <span className="block text-muted">{v.barcode}</span>}
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">{formatMoney(v.purchasePrice, locale)}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right font-mono tabular-nums">{formatMoney(v.mrp, locale)}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-right font-mono font-semibold tabular-nums">
                     {v.sellingPrice === null ? <span className="font-sans text-xs font-normal text-muted">{t("products.priceNotSet")}</span> : formatMoney(v.sellingPrice, locale)}
+                    {v.offPercent >= 1 && (
+                      <span className="mt-1 block">
+                        <OffBadge percent={v.offPercent} className="font-sans" />
+                      </span>
+                    )}
                     {v.hasShopPrice && v.sellingPrice !== v.catalogPrice.sellingPrice && (
                       <span className="block text-[11px] font-normal text-muted">
                         {t("products.detail.catalogPrice", { price: formatMoney(v.catalogPrice.sellingPrice, locale) })}

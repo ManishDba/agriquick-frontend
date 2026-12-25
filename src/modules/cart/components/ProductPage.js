@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Badge, Button, EmptyState, ErrorBanner, Icon, SkeletonRows, useNotify } from "@/components/ui";
+import { Badge, Button, EmptyState, ErrorBanner, Icon, SkeletonRows, useNotify, MrpStrike, OffBadge } from "@/components/ui";
 import { isFeatureEnabled, isVisible } from "@/config/features";
 import { ProductReviews } from "@/modules/reviews";
 import { ProductFacts } from "@/modules/products";
@@ -159,7 +159,10 @@ function ProductBody({ id, shopId }) {
           {variant ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-y border-border py-3 sm:gap-x-4 sm:py-4">
               <p className="font-mono text-2xl font-bold tabular-nums sm:text-4xl">{formatMoney(variant.price, locale)}</p>
+              <MrpStrike mrp={variant.mrp} className="sm:text-base" />
+              <OffBadge percent={variant.offPercent} className="sm:text-sm" />
               <span className="rounded-full bg-success-container px-3 py-1 text-xs font-semibold">{stockLine}</span>
+              {variant.saved > 0 && <p className="basis-full text-sm font-semibold text-success">{t("cart.youSave", { amount: formatMoney(variant.saved, locale) })}</p>}
               <p className="basis-full text-xs text-muted">{product.taxInclusive ? t("cart.gstIncludedShort") : t("cart.gstExtraShort", { rate: product.gstRate })}</p>
             </div>
           ) : (
@@ -185,7 +188,10 @@ function ProductBody({ id, shopId }) {
                     } ${v.state !== "ok" ? "text-muted line-through" : ""}`}
                   >
                     {v.name}
-                    <span className="block text-xs font-normal text-muted">{formatMoney(v.price, locale)}</span>
+                    <span className="block text-xs font-normal text-muted">
+                      {formatMoney(v.price, locale)}
+                      {v.offPercent >= 1 && <span className="ml-1 font-semibold text-success">{t("common.offPercent", { percent: v.offPercent })}</span>}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -230,7 +236,10 @@ function ProductBody({ id, shopId }) {
       {variant && (
         <StickyActionBar>
           <span className="min-w-0 max-w-[40%] shrink-0">
-            <span className="block truncate text-xs text-muted">{variant.name}</span>
+            <span className="block truncate text-xs text-muted">
+              {variant.name}
+              {variant.offPercent >= 1 && <span className="font-semibold text-success"> · {t("common.offPercent", { percent: variant.offPercent })}</span>}
+            </span>
             <span className="block truncate font-heading text-base font-bold tabular-nums">{formatMoney(variant.price, locale)}</span>
           </span>
           <Button size="bar" variant={variant.cartQuantity > 0 ? "secondary" : "primary"} icon={variant.cartQuantity > 0 ? undefined : "cart"} onClick={addToCart} loading={add.isPending} disabled={!canAdd} className="flex-1 whitespace-nowrap max-sm:px-2">

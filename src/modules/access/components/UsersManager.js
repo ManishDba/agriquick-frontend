@@ -2,18 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import {
-  Badge,
-  Button,
-  EmptyState,
-  ErrorBanner,
-  Icon,
-  PageHeader,
-  Pagination,
-  SkeletonRows,
-  controlClass,
-  useNotify,
-} from "@/components/ui";
+import { Badge, Button, EmptyState, ErrorBanner, PageHeader, Pagination, SkeletonRows, controlClass, useNotify, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { useI18n } from "@/i18n";
 import { useUserFormOptions, useUsers } from "../hooks/useAccessQueries";
@@ -94,17 +83,7 @@ export default function UsersManager() {
       <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
         {/* Filters */}
         <div className="grid gap-3 border-b border-border bg-surface-muted/60 p-4 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
-          <label className="relative">
-            <span className="sr-only">{t("common.search")}</span>
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={t("access.users.searchPlaceholder")}
-              className={`${controlClass} border-border pl-10`}
-            />
-          </label>
+          <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("access.users.searchPlaceholder")} />
           <FilterSelect
             label={t("access.users.filterRole")}
             value={filters.roleKey}

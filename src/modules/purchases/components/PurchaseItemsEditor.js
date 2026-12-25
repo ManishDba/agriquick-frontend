@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Button, Icon, controlClass } from "@/components/ui";
+import { Button, Icon, controlClass, VoiceSearchButton } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formatMoney } from "@/lib/format";
 import { GST_RATES } from "@/modules/products/config/productOptions";
@@ -158,7 +158,13 @@ function VariantSearch({ shopId, enabled, onPick, disabled }) {
         onBlur={() => setTimeout(() => setOpen(false), 150)} // click hone de
         placeholder={t("purchases.form.searchProducts")}
         aria-label={t("purchases.form.addItem")}
-        className={`${controlClass} border-border pl-10`}
+        className={`${controlClass} border-border pl-10 pr-11`}
+      />
+      <VoiceSearchButton
+        onResult={(text) => {
+          setInput(text);
+          setOpen(true);
+        }}
       />
       {open && search && (
         <ul className="absolute z-10 mt-1 max-h-72 w-full overflow-y-auto rounded-theme border border-border bg-surface shadow-raised">

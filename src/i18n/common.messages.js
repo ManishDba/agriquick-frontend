@@ -4,6 +4,22 @@
 const commonMessages = {
   en: {
     common: {
+      mrp: "MRP",
+      offPercent: "{percent}% OFF",
+      voice: {
+        button: "Search by voice",
+        listening: "Listening...",
+        hint: "Say what you want to find",
+        errorTitle: "Could not hear you",
+        retry: "Try again",
+        errors: {
+          denied: "Microphone is blocked. Allow it for this site in your browser settings.",
+          noMic: "No microphone was found on this device.",
+          noSpeech: "We did not hear anything. Speak a little louder and try again.",
+          network: "Voice search needs the internet. Check your connection and try again.",
+          failed: "Voice search did not work. Try again or type your search.",
+        },
+      },
       loading: "Loading...",
       clearSelection: "Remove {label}",
       checking: "Checking...",
@@ -78,6 +94,22 @@ const commonMessages = {
   },
   hi: {
     common: {
+      mrp: "MRP",
+      offPercent: "{percent}% छूट",
+      voice: {
+        button: "बोलकर खोजें",
+        listening: "सुन रहे हैं...",
+        hint: "जो खोजना है उसका नाम या नंबर बोलें",
+        errorTitle: "आवाज़ नहीं सुनाई दी",
+        retry: "दोबारा बोलें",
+        errors: {
+          denied: "माइक बंद है। ब्राउज़र की सेटिंग में इस साइट को माइक की अनुमति दें।",
+          noMic: "इस डिवाइस में माइक नहीं मिला।",
+          noSpeech: "कुछ सुनाई नहीं दिया। थोड़ा ज़ोर से बोलकर दोबारा कोशिश करें।",
+          network: "बोलकर खोजने के लिए इंटरनेट चाहिए। कनेक्शन देखकर दोबारा कोशिश करें।",
+          failed: "बोलकर खोज नहीं हो पाई। दोबारा कोशिश करें या लिखकर खोजें।",
+        },
+      },
       loading: "लोड हो रहा है...",
       clearSelection: "{label} हटाएँ",
       checking: "जाँच हो रही है...",

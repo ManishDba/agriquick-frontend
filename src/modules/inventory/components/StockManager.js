@@ -2,16 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CollapsibleFilters, Badge,
-  Button,
-  EmptyState,
-  ErrorBanner,
-  Icon,
-  Pagination,
-  SegmentedControl,
-  SkeletonRows,
-  Thumb,
-  controlClass, } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, EmptyState, ErrorBanner, Icon, Pagination, SegmentedControl, SkeletonRows, Thumb, controlClass, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { parentOptions, useCategoryTree } from "@/modules/categories";
 import { useBrands } from "@/modules/brands";
@@ -124,17 +115,7 @@ function StockList({ shopId, summary, canManage }) {
 
       <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
         <div className="flex flex-col gap-3 border-b border-border bg-surface-muted/60 p-4 lg:flex-row lg:flex-wrap lg:items-center">
-          <label className="relative min-w-0 flex-1 lg:min-w-64">
-            <span className="sr-only">{t("common.search")}</span>
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={t("inventory.searchPlaceholder")}
-              className={`${controlClass} border-border pl-10`}
-            />
-          </label>
+          <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("inventory.searchPlaceholder")} className="min-w-0 flex-1 lg:min-w-64" />
           <CollapsibleFilters>
           <SegmentedControl
             label={t("inventory.colStatus")}

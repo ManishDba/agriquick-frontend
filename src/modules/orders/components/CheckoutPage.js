@@ -330,6 +330,7 @@ function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
           <span className="font-semibold">{t("orders.totals.payable")}</span>
           <span className="font-heading text-2xl font-bold tabular-nums">{money(cart.summary.total + charge)}</span>
         </div>
+        {cart.summary.mrpSaved > 0 && <p className="rounded-theme bg-success-container px-3 py-2 text-sm font-semibold text-success">{t("cart.mrpSaved", { amount: money(cart.summary.mrpSaved) })}</p>}
         {!cart.ready && (
           <p role="status" className="flex items-start gap-2 rounded-theme bg-danger-container px-3 py-2 text-sm text-danger">
             <Icon name="alert" className="mt-0.5" />

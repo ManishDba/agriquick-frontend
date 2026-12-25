@@ -1,5 +1,7 @@
 import {
   Sprout,
+  Mic,
+  MicOff,
   Bug,
   Leaf,
   FlaskConical,
@@ -112,6 +114,8 @@ const ICONS = {
   edit: Pencil,
   trash: Trash2,
   search: Search,
+  mic: Mic,
+  micOff: MicOff,
   scan: ScanBarcode,
   undo: Undo2,
   torch: Flashlight,

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ErrorBanner, Icon, SegmentedControl, SkeletonRows, controlClass } from "@/components/ui";
+import { ErrorBanner, Icon, SegmentedControl, SkeletonRows, controlClass, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { useI18n } from "@/i18n";
 import { formatMoney, formatQty } from "@/lib/format";
@@ -277,11 +277,7 @@ export function CustomersTab({ filters, view, onView }) {
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <SegmentedControl label={t("reports.tabs.customers")} value={view} onChange={onView} options={[{ value: "customers", label: t("reports.view.customers") }, { value: "udhar", label: t("reports.view.udhar") }]} />
-        <label className="relative sm:w-72">
-          <span className="sr-only">{t("common.search")}</span>
-          <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-          <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("reports.searchCustomer")} className={`${controlClass} border-border pl-10`} />
-        </label>
+        <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("reports.searchCustomer")} className="sm:w-72" />
       </div>
       <Loader name={view} params={params}>
         {(d) =>

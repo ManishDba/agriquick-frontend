@@ -2,23 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  Badge,
-  Button,
-  EmptyState,
-  ErrorBanner,
-  Icon,
-  ImagePicker,
-  PageHeader,
-  Pagination,
-  SegmentedControl,
-  SelectField,
-  SkeletonRows,
-  TextField,
-  Thumb,
-  controlClass,
-  useNotify,
-} from "@/components/ui";
+import { Badge, Button, EmptyState, ErrorBanner, Icon, ImagePicker, PageHeader, Pagination, SegmentedControl, SelectField, SkeletonRows, TextField, Thumb, controlClass, useNotify, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { useI18n } from "@/i18n";
 import { useAddProductImage, useProducts } from "../hooks/useProductQueries";
@@ -290,17 +274,7 @@ export default function ProductPhotosPage() {
               { value: "all", label: t("products.photos.showAll"), icon: "package" },
             ]}
           />
-          <div className="relative sm:w-72">
-            <Icon name="search" size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input
-              type="search"
-              aria-label={t("products.photos.search")}
-              placeholder={t("products.photos.search")}
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              className={`${controlClass} border-border pl-9`}
-            />
-          </div>
+          <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("products.photos.search")} className="sm:w-72" />
         </div>
 
         {products.isError ? (

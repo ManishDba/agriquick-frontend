@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass } from "@/components/ui";
+import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SkeletonRows, controlClass, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { khataHref } from "@/modules/khata/config/navigation";
@@ -112,11 +112,7 @@ function AccountsDue({ filter, shopId, withinDays, setWithinDays, manage, isCust
     <>
       {!isCustomer && (
         <div className="flex flex-col gap-3 border-b border-border bg-surface-muted/60 p-4 sm:flex-row sm:items-center">
-          <label className="relative min-w-0 flex-1">
-            <span className="sr-only">{t("common.search")}</span>
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("khata.list.search")} className={`${controlClass} border-border pl-10`} />
-          </label>
+          <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("khata.list.search")} className="min-w-0 flex-1" />
           {filter === "upcoming" && (
             <label className="aq-field">
               <span className="aq-field-label">{t("collections.dues.within")}</span>

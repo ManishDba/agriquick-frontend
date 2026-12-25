@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CollapsibleFilters, Badge, Button, Dialog, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SelectField, SkeletonRows, TextAreaField, TextField, controlClass, useNotify } from "@/components/ui";
+import { CollapsibleFilters, Badge, Button, Dialog, EmptyState, ErrorBanner, Icon, PageHeader, Pagination, SelectField, SkeletonRows, TextAreaField, TextField, controlClass, useNotify, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
@@ -70,11 +70,7 @@ export default function ComplaintsPage() {
       )}
       <section className="overflow-hidden rounded-card border border-border bg-surface shadow-card">
         <div className="flex flex-col gap-3 border-b border-border bg-surface-muted/60 p-4 lg:flex-row lg:flex-wrap lg:items-center">
-          <label className="relative min-w-0 flex-1 lg:min-w-56">
-            <span className="sr-only">{t("common.search")}</span>
-            <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-            <input type="search" value={searchInput} onChange={(e) => setSearchInput(e.target.value)} placeholder={t("complaints.search")} className={`${controlClass} border-border pl-10`} />
-          </label>
+          <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t("complaints.search")} className="min-w-0 flex-1 lg:min-w-56" />
           <CollapsibleFilters>
           <select aria-label={t("complaints.category.label")} value={filters.category} onChange={(e) => setFilter("category")(e.target.value)} className={`${controlClass} border-border lg:w-40`}>
             <option value="">{t("complaints.category.all")}</option>

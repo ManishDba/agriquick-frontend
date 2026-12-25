@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Icon from "./Icon";
 import { controlClass } from "./Field";
+import VoiceSearchButton from "./VoiceSearchButton";
 import { useI18n } from "@/i18n";
 
 /**
@@ -130,9 +131,18 @@ export default function SearchSelect({
             }}
             onFocus={() => setOpen(true)}
             onKeyDown={onKeyDown}
-            className={`${controlClass} ${error ? "border-danger" : "border-border"} pl-10 pr-9`}
+            className={`${controlClass} ${error ? "border-danger" : "border-border"} pl-10 pr-11`}
           />
-          {loading && <span aria-hidden className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-primary border-t-transparent" />}
+          {loading && <span aria-hidden className="absolute right-11 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-primary border-t-transparent" />}
+          {!disabled && (
+            <VoiceSearchButton
+              onResult={(text) => {
+                onQueryChange(text);
+                setOpen(true);
+                setActive(-1);
+              }}
+            />
+          )}
         </div>
       )}
 
