@@ -21,4 +21,4 @@ export const syncRefund = (id) => api.post(`/returns/sales/${id}/refund/sync`, {
 // Shop ke niyam: wapsi (yahan) + cash on delivery (payments module ka)
 export const getSettings = (shopId) => api.get(`/returns/settings${query({ shopId })}`);
 export const saveSettings = (data) => api.patch("/returns/settings", data);
-export const setCod = ({ shopId, enabled }) => api.patch(`/payments/shops/${shopId}/cod`, { enabled });
+export const setCod = ({ shopId, enabled, advancePercent }) => api.patch(`/payments/shops/${shopId}/cod`, { enabled, advancePercent });

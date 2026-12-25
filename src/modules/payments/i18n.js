@@ -117,6 +117,8 @@ const paymentsMessages = {
         paid: "Paid",
         due: "Due",
         returned: "Goods returned",
+        advanceCustomer: "Pay {amount} online to confirm this order. The remaining {rest} is cash on delivery.",
+        advanceShop: "Advance of {amount} not received yet. You can confirm the order after it is paid.",
         chosen: { cod: "Customer chose to pay at shop / on delivery", online: "Customer chose online payment" },
       },
       fields: { account: "Received in account", method: "Method", amount: "Amount (₹)", transactionId: "Transaction / reference ID", date: "Payment date", note: "Note", reason: "Reason (optional)" },
@@ -143,6 +145,7 @@ const paymentsMessages = {
       },
       online: {
         pay: "Pay {amount} online",
+        payAdvance: "Pay advance {amount}",
         secure: "Card and UPI details are entered on the secure payment page and are never stored by AgriQuick.",
         success: "Payment successful",
         failed: "Payment was not completed. You can try again.",
@@ -309,6 +312,8 @@ const paymentsMessages = {
         paid: "चुकाया",
         due: "बाकी",
         returned: "वापस आया माल",
+        advanceCustomer: "ऑर्डर पक्का करने के लिए {amount} ऑनलाइन दें। बाकी {rest} डिलीवरी पर नकद।",
+        advanceShop: "{amount} एडवांस अभी नहीं आया। आने के बाद ऑर्डर पक्का कर सकते हैं।",
         chosen: { cod: "ग्राहक दुकान पर / डिलीवरी पर देगा", online: "ग्राहक ने ऑनलाइन भुगतान चुना" },
       },
       fields: { account: "किस खाते में आया", method: "तरीका", amount: "रकम (₹)", transactionId: "ट्रांज़ैक्शन / रेफ़रेंस ID", date: "भुगतान की तारीख", note: "नोट", reason: "कारण (ज़रूरी नहीं)" },
@@ -335,6 +340,7 @@ const paymentsMessages = {
       },
       online: {
         pay: "{amount} ऑनलाइन चुकाएँ",
+        payAdvance: "{amount} एडवांस दें",
         secure: "कार्ड और UPI की जानकारी सुरक्षित भुगतान पेज पर भरी जाती है, AgriQuick इसे कभी सेव नहीं करता।",
         success: "भुगतान सफल",
         failed: "भुगतान पूरा नहीं हुआ। आप फिर से कोशिश कर सकते हैं।",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Badge, Button, EmptyState, ErrorBanner, Icon, PageHeader, SegmentedControl, SkeletonRows, TextAreaField, Thumb, useNotify } from "@/components/ui";
@@ -50,7 +50,7 @@ function CheckoutLoader({ shopId, shopName }) {
   const cart = useCart(shopId);
   const info = useCheckoutInfo(shopId);
   // Online order: yahin Razorpay khulta hai (cart khaali ho jaati hai, isliye ye hissa upar - form hat jaye to bhi chale)
-  const [paying, setPaying] = useState(null); // { id, orderNumber, grandTotal }
+  const [paying, setPaying] = useState(null); // order (advanceDue > 0: COD ka pehla hissa)
   const payingRef = useRef(null);
   const online = useOnlineCheckout({
     shopName,
@@ -61,22 +61,24 @@ function CheckoutLoader({ shopId, shopName }) {
     // Band kiya / fail: isi screen par "abhi bharein" - dobara koshish
     onFailure: (err) => notify.error(err || t("payments.online.failed")),
   });
+  const target = (order) => (order.advanceDue > 0 ? { orderId: order.id, part: "advance" } : order.id);
   const payNow = (order) => {
     payingRef.current = order;
     setPaying(order);
-    online.start(order.id);
+    online.start(target(order));
   };
 
   if (paying) {
-    const amount = formatMoney(paying.grandTotal, locale);
+    const advance = paying.advanceDue > 0;
+    const amount = formatMoney(advance ? paying.advanceDue : paying.amountDue, locale);
     return (
       <div className="mx-auto max-w-lg space-y-4 rounded-card border border-border bg-surface p-5 text-center shadow-card sm:p-8">
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-surface-tint text-primary">
           <Icon name="shieldCheck" size={28} />
         </span>
         <h2 className="font-heading text-lg font-semibold">{t("orders.checkout.payTitle")}</h2>
-        <p className="text-sm text-muted">{t("orders.checkout.payText", { number: paying.orderNumber, amount })}</p>
-        <Button icon="shieldCheck" loading={online.busy} onClick={() => online.start(paying.id)} className="w-full py-3">
+        <p className="text-sm text-muted">{t(advance ? "orders.checkout.advanceText" : "orders.checkout.payText", { number: paying.orderNumber, amount, rest: formatMoney(paying.amountDue - paying.advanceDue, locale) })}</p>
+        <Button icon="shieldCheck" loading={online.busy} onClick={() => online.start(target(paying))} className="w-full py-3">
           {t("orders.checkout.payNow", { amount })}
         </Button>
         <Link href={orderHref.details(paying.id, { placed: true })} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
@@ -136,11 +138,14 @@ function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
   const [billing, setBilling] = useState(() => withProfile(toAddressForm(info.billingAddress)));
   const [sameAsDelivery, setSameAsDelivery] = useState(true);
   const [note, setNote] = useState("");
+  const [advanceChoice, setAdvanceChoice] = useState(null); // COD advance %; null = shop ka kam se kam
   const [paymentMethod, setPaymentMethod] = useState(null); // null = shop ka pehla (online ho to online)
   // Shop ke chalu tareeke (Super Admin > shop > Payment methods): COD / online, aur shop ka UPI
   const paymentConfig = usePaymentConfig(shopId);
   const onlineEnabled = isFeatureEnabled("payments") && Boolean(paymentConfig.data?.online.enabled);
-  const codEnabled = paymentConfig.data?.cod !== false;
+  // Ghar delivery + COD: shop ne advance rakha ho to pehle itna % online (online band ho to COD nahi)
+  const codAdvance = fulfillment === "delivery" ? paymentConfig.data?.codAdvance || null : null;
+  const codEnabled = paymentConfig.data?.cod !== false && (!codAdvance || onlineEnabled);
   const methods = [...(codEnabled ? ["cod"] : []), ...(onlineEnabled ? ["online"] : [])];
   const chosenMethod = methods.includes(paymentMethod) ? paymentMethod : methods.includes("online") ? "online" : methods[0] || "cod";
 
@@ -149,6 +154,10 @@ function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
   const isDelivery = fulfillment === "delivery";
   const charge = isDelivery ? info.deliveryCharge : 0;
   const money = (v) => formatMoney(v, locale);
+  const total = cart.summary.total + charge;
+  const advancePercent = chosenMethod === "cod" && codAdvance ? (codAdvance.options.includes(advanceChoice) ? advanceChoice : codAdvance.min) : 0;
+  const advanceOf = (percent) => Math.min(total, Math.ceil(Math.round(total * percent) / 100)); // backend jaisa: poora rupaya
+  const advance = advancePercent ? advanceOf(advancePercent) : 0;
   const pickup = info.pickupAddress;
   const showBilling = !isDelivery || !sameAsDelivery;
   // Sections ke number (1, 2, 3...): jo dikh rahe hain unhi ke
@@ -172,6 +181,7 @@ function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
         requestId,
         fulfillment,
         paymentMethod: chosenMethod,
+        codAdvancePercent: advancePercent || undefined,
         deliveryAddress: isDelivery ? delivery : undefined,
         billingSameAsDelivery: isDelivery ? sameAsDelivery : undefined,
         billingAddress: !isDelivery || !sameAsDelivery ? billing : undefined,
@@ -181,8 +191,8 @@ function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
         onSuccess: (data) => {
           notify.success(t("orders.checkout.placed", { number: data.order.orderNumber }));
           rememberDetails();
-          // Online chuna: yahin Razorpay khulta hai (CheckoutLoader); COD: order page
-          if (data.order.paymentMethod === "online") onPlacedOnline(data.order);
+          // Online chuna ya COD ka advance: yahin Razorpay khulta hai (CheckoutLoader); sirf COD: order page
+          if (data.order.paymentMethod === "online" || data.order.advanceDue > 0) onPlacedOnline(data.order);
           else router.replace(orderHref.details(data.order.id, { placed: true }));
         },
         onError: (err) => {
@@ -253,8 +263,8 @@ function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
             {methods.map((m) => {
               const active = chosenMethod === m;
               return (
+                <Fragment key={m}>
                 <button
-                  key={m}
                   type="button"
                   role="radio"
                   aria-checked={active}
@@ -272,10 +282,35 @@ function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
                       {t(`orders.paymentMethod.${m}.${fulfillment}`)}
                       <Badge tone={m === "online" ? "success" : "warning"}>{t(`orders.checkout.methodBadge.${m}.${fulfillment}`)}</Badge>
                     </span>
-                    <span className="mt-0.5 block text-sm text-muted">{t(`orders.paymentMethod.${m === "online" ? "onlineHint" : "codHint"}.${fulfillment}`)}</span>
+                    <span className="mt-0.5 block text-sm text-muted">{m === "cod" && codAdvance ? t("orders.checkout.advanceHint", { percent: codAdvance.min }) : t(`orders.paymentMethod.${m === "online" ? "onlineHint" : "codHint"}.${fulfillment}`)}</span>
                   </span>
                   <Icon name={m === "online" ? "smartphone" : "wallet"} size={22} className="shrink-0 text-primary" />
                 </button>
+                {m === "cod" && advancePercent > 0 && (
+                  <div className="space-y-3 rounded-theme bg-surface-tint p-3">
+                    <p id="cod-advance" className="text-sm font-semibold">{t("orders.checkout.advanceTitle")}</p>
+                    <div role="radiogroup" aria-labelledby="cod-advance" className="grid grid-cols-3 gap-2">
+                      {codAdvance.options.map((p) => {
+                        const active = p === advancePercent;
+                        return (
+                          <button
+                            key={p}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => setAdvanceChoice(p)}
+                            className={`rounded-theme border px-2 py-2 text-center transition-colors ${active ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface hover:border-primary"}`}
+                          >
+                            <span className="block text-sm font-bold">{p}%</span>
+                            <span className="block text-xs tabular-nums">{money(advanceOf(p))}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {fields.codAdvancePercent && <p className="text-xs text-danger">{fields.codAdvancePercent}</p>}
+                  </div>
+                )}
+                </Fragment>
               );
             })}
           </div>
@@ -328,8 +363,20 @@ function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
         </dl>
         <div className="flex items-center justify-between border-t border-border pt-3">
           <span className="font-semibold">{t("orders.totals.payable")}</span>
-          <span className="font-heading text-2xl font-bold tabular-nums">{money(cart.summary.total + charge)}</span>
+          <span className="font-heading text-2xl font-bold tabular-nums">{money(total)}</span>
         </div>
+        {advance > 0 && (
+          <dl className="space-y-1.5 rounded-theme bg-surface-tint px-3 py-2 text-sm">
+            <div className="flex justify-between gap-3">
+              <dt className="font-semibold">{t("orders.checkout.advanceNow")}</dt>
+              <dd className="font-mono font-semibold tabular-nums">{money(advance)}</dd>
+            </div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-muted">{t("orders.checkout.advanceRest")}</dt>
+              <dd className="font-mono tabular-nums">{money(total - advance)}</dd>
+            </div>
+          </dl>
+        )}
         {cart.summary.mrpSaved > 0 && <p className="rounded-theme bg-success-container px-3 py-2 text-sm font-semibold text-success">{t("cart.mrpSaved", { amount: money(cart.summary.mrpSaved) })}</p>}
         {!cart.ready && (
           <p role="status" className="flex items-start gap-2 rounded-theme bg-danger-container px-3 py-2 text-sm text-danger">
@@ -342,8 +389,8 @@ function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
             </span>
           </p>
         )}
-        <Button type="submit" icon={chosenMethod === "online" ? "shieldCheck" : "badgeCheck"} loading={place.isPending} disabled={!cart.ready} className="w-full py-3">
-          {t(chosenMethod === "online" ? "orders.checkout.payOnline" : "orders.checkout.place", { amount: money(cart.summary.total + charge) })}
+        <Button type="submit" icon={chosenMethod === "online" || advance > 0 ? "shieldCheck" : "badgeCheck"} loading={place.isPending} disabled={!cart.ready} className="w-full py-3">
+          {t(advance > 0 ? "orders.checkout.payAdvance" : chosenMethod === "online" ? "orders.checkout.payOnline" : "orders.checkout.place", { amount: money(advance || total) })}
         </Button>
         <p className="text-center text-xs text-muted">{t("cart.summary.note")}</p>
       </aside>

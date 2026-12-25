@@ -240,7 +240,9 @@ function PlacedHero({ order, money }) {
   const { t } = useI18n();
   const pickup = order.fulfillment === "pickup";
   const online = order.paymentMethod === "online";
-  const amount = money(order.totals.grandTotal);
+  const advancePending = order.advanceDue > 0;
+  // COD: grahak ko delivery par itna hi dena hai (pehle diya hua ghata kar)
+  const amount = money(online ? order.totals.grandTotal : order.amountDue - (order.advanceDue || 0));
   const place = order.pickupAddress;
   return (
     <section role="status" className="grid grid-cols-1 gap-4 lg:grid-cols-5">
@@ -251,7 +253,9 @@ function PlacedHero({ order, money }) {
         <p className="font-mono text-xs font-semibold uppercase tracking-wider text-primary">{t("orders.placed.orderId", { number: order.orderNumber })}</p>
         <h2 className="font-heading text-2xl font-bold tracking-tight sm:text-3xl">{t(pickup ? "orders.placed.headPickup" : "orders.placed.headDelivery")}</h2>
         <p className="max-w-xl text-sm text-muted sm:text-base">
-          {t(online ? "orders.placed.online" : pickup ? "orders.placed.pickup" : "orders.placed.delivery", { amount })}
+          {advancePending
+            ? t("orders.placed.advance", { advance: money(order.advanceDue), amount })
+            : t(online ? "orders.placed.online" : pickup ? "orders.placed.pickup" : "orders.placed.delivery", { amount })}
         </p>
         <div className="flex flex-wrap justify-center gap-2">
           <Badge tone="success">{t("orders.placed.method", { method: t(`orders.paymentMethod.${order.paymentMethod}.${order.fulfillment}`) })}</Badge>

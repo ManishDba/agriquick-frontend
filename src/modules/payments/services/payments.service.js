@@ -21,7 +21,8 @@ export const listPayments = (params) => api.get(`/payments${query(params)}`);
 export const getOrderPayments = (orderId) => api.get(`/payments/order/${orderId}`);
 export const recordPayment = (data) => api.post("/payments", data);
 export const refundPayment = ({ id, ...data }) => api.post(`/payments/${id}/refund`, data);
-export const startOnline = (orderId) => api.post("/payments/online", { orderId });
+/** orderId, ya { orderId, part: "advance" } (COD ka pehla hissa) */
+export const startOnline = (target) => api.post("/payments/online", typeof target === "object" ? target : { orderId: target });
 export const verifyOnline = (data) => api.post("/payments/online/verify", data);
 export const failOnline = ({ id, reason }) => api.post(`/payments/${id}/fail`, { reason });
 export const mockComplete = (data) => api.post("/payments/online/mock-complete", data);

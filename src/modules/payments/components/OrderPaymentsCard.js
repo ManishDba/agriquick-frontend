@@ -30,7 +30,7 @@ export default function OrderPaymentsCard({ order, autoPay = false }) {
   useEffect(() => {
     if (autoPay && info?.actions.payOnline && !autoStarted.current) {
       autoStarted.current = true;
-      checkout.start(order.id);
+      checkout.start(info.order.advanceDue > 0 ? { orderId: order.id, part: "advance" } : order.id);
     }
   }, [autoPay, info, checkout, order.id]);
 
@@ -56,6 +56,12 @@ export default function OrderPaymentsCard({ order, autoPay = false }) {
           <Badge tone={ORDER_PAYMENT_TONE[o.paymentStatus]}>{t(`orders.paymentStatus.${o.paymentStatus}`)}</Badge>
           <span className="text-muted">{t(`payments.card.chosen.${o.paymentMethod}`)}</span>
         </p>
+        {o.advanceDue > 0 && (
+          <p className="flex items-start gap-2 rounded-theme bg-accent/20 px-3 py-2 text-sm">
+            <Icon name="alert" size={16} className="mt-0.5 shrink-0" />
+            {t(actions.record ? "payments.card.advanceShop" : "payments.card.advanceCustomer", { amount: money(o.advanceDue), rest: money(o.amountDue - o.advanceDue) })}
+          </p>
+        )}
         {/* Shop ka UPI (Super Admin ne set kiya): baaki ho to grahak isi par bhej sake */}
         {info.upi && o.amountDue > 0 && o.status !== "CANCELLED" && (
           <p className="flex flex-wrap items-center gap-2 rounded-theme bg-surface-tint px-3 py-2 text-sm">
@@ -101,8 +107,13 @@ export default function OrderPaymentsCard({ order, autoPay = false }) {
         )}
 
         <div className="flex flex-wrap gap-2">
+          {actions.payOnline && o.advanceDue > 0 && o.advanceDue < o.amountDue && (
+            <Button icon="wallet" loading={checkout.busy} onClick={() => checkout.start({ orderId: o.id, part: "advance" })}>
+              {t("payments.online.payAdvance", { amount: money(o.advanceDue) })}
+            </Button>
+          )}
           {actions.payOnline && (
-            <Button icon="wallet" loading={checkout.busy} onClick={() => checkout.start(o.id)}>
+            <Button variant={o.advanceDue > 0 && o.advanceDue < o.amountDue ? "secondary" : "primary"} icon="wallet" loading={checkout.busy} onClick={() => checkout.start(o.id)}>
               {t("payments.online.pay", { amount: money(o.amountDue) })}
             </Button>
           )}
