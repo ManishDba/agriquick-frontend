@@ -4,6 +4,21 @@
 const commonMessages = {
   en: {
     common: {
+      gstFill: {
+        title: "Fill name and address from the GST portal (free)",
+        step1: "Open the GST portal, enter the GST number and the captcha, then search.",
+        step2: "On the result page, select everything and copy it.",
+        step3: "Come back and paste it below.",
+        open: "Open GST portal",
+        openCopied: "Copy GST number and open portal",
+        paste: "Paste the copied details here",
+        private: "Empty boxes are filled. What you already typed is not changed.",
+        filled: "{name}: {count} boxes filled. Please check them before saving.",
+        nothing: "{name}: these boxes were already filled, so nothing was changed.",
+        notFound: "No business name was found. Copy the full result page and paste again.",
+        mismatch: "These details are for a different GST number ({gst}).",
+        inactive: "Careful: the GST status is {status}.",
+      },
       mrp: "MRP",
       offPercent: "{percent}% OFF",
       voice: {
@@ -94,6 +109,21 @@ const commonMessages = {
   },
   hi: {
     common: {
+      gstFill: {
+        title: "GST पोर्टल से नाम और पता भरें (मुफ़्त)",
+        step1: "GST पोर्टल खोलें, GST नंबर और कैप्चा डालकर खोजें।",
+        step2: "जो जानकारी खुले, उसे पूरा चुनकर कॉपी करें।",
+        step3: "वापस आकर नीचे पेस्ट करें।",
+        open: "GST पोर्टल खोलें",
+        openCopied: "GST नंबर कॉपी करें और पोर्टल खोलें",
+        paste: "कॉपी की हुई जानकारी यहाँ पेस्ट करें",
+        private: "सिर्फ़ खाली बॉक्स भरेंगे। जो आपने लिखा है वह नहीं बदलेगा।",
+        filled: "{name}: {count} बॉक्स भर गए। सेव करने से पहले जाँच लें।",
+        nothing: "{name}: ये बॉक्स पहले से भरे थे, इसलिए कुछ नहीं बदला।",
+        notFound: "दुकान का नाम नहीं मिला। पूरा पेज कॉपी करके फिर से पेस्ट करें।",
+        mismatch: "यह जानकारी किसी दूसरे GST नंबर ({gst}) की है।",
+        inactive: "ध्यान दें: GST की स्थिति {status} है।",
+      },
       mrp: "MRP",
       offPercent: "{percent}% छूट",
       voice: {

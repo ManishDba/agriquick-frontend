@@ -159,7 +159,7 @@ function CustomerFields({ form, set, fields, required = false }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <TextField label={t("pos.pay.name")} required={required} maxLength={150} autoComplete="off" value={form.name} onChange={set("name")} error={fields["customer.name"]} />
-      <TextField label={t("pos.pay.phone")} required={required} type="tel" inputMode="tel" maxLength={16} autoComplete="off" value={form.phone} onChange={set("phone")} error={fields["customer.phone"]} className="font-mono" />
+      <TextField rule="phone" label={t("pos.pay.phone")} required={required} type="tel" inputMode="tel" maxLength={16} autoComplete="off" value={form.phone} onChange={set("phone")} error={fields["customer.phone"]} className="font-mono" />
       {required && <TextField label={t("pos.pay.village")} maxLength={100} autoComplete="off" value={form.village} onChange={set("village")} />}
     </div>
   );

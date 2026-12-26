@@ -41,12 +41,12 @@ export default function StoreHome() {
                 <ThemeBanners imageClassName="aspect-[16/9] sm:aspect-[2/1] lg:aspect-[3/1]" />
               </>
             ) : (
-              <Hero categories={store.data.categories.length} />
+              <Hero categories={store.data.categories.length} pickup={show("shop_pickup")} />
             )}
             {show("home_categories") && <Categories items={store.data.categories} />}
-            {show("home_trust") && <Trust />}
+            {show("home_trust") && <Trust pickup={show("shop_pickup")} />}
             <OffersStrip shopId={shopId} />
-            {show("home_featured") && <ProductSection id="featured" title={t("store.featured.title")} badge={t("store.featured.badge")} hint={t("store.featured.hint")} products={store.data.featured} shopId={shopId} />}
+            {show("home_featured") && <ProductSection id="featured" title={t("store.featured.title")} badge={t("store.featured.badge")} hint={show("shop_pickup") ? t("store.featured.hint") : null} products={store.data.featured} shopId={shopId} />}
             {show("home_seasonal") && <ProductSection title={t("store.seasonal.title")} hint={t("store.seasonal.hint")} products={store.data.seasonal} shopId={shopId} />}
             {/* Dono product hisse band: home se saaman tak ka raasta bana rahe */}
             {!show("home_featured") && !show("home_seasonal") && (
@@ -63,7 +63,7 @@ export default function StoreHome() {
   );
 }
 
-function Hero({ categories }) {
+function Hero({ categories, pickup }) {
   const { t } = useI18n();
   return (
     // Phone (design): chhota card - baayein likha + "Shop now", daayein khet ki tasveer. Tablet / PC: bada.
@@ -74,7 +74,7 @@ function Hero({ categories }) {
           {t("store.hero.badge")}
         </span>
         <h1 className="font-heading text-xl font-bold leading-tight text-balance sm:text-2xl md:text-3xl lg:text-[44px] lg:leading-[52px]">{t("store.hero.title")}</h1>
-        <p className="hidden max-w-prose text-base text-primary-container text-pretty md:block">{t("store.hero.text")}</p>
+        <p className="hidden max-w-prose text-base text-primary-container text-pretty md:block">{t(pickup ? "store.hero.text" : "store.hero.textDelivery")}</p>
         <div className="flex flex-wrap items-center gap-3 md:pt-1">
           <Link href={cartHref.catalog} className="inline-flex items-center gap-1.5 rounded-theme bg-accent px-4 py-2 text-sm font-semibold shadow-card md:gap-2 md:px-6 md:py-3 text-accent-foreground transition-opacity hover:opacity-90">
             {t("store.hero.shop")}
@@ -157,11 +157,12 @@ const TRUST = [
   { key: "pay", icon: "wallet" },
 ];
 
-function Trust() {
+function Trust({ pickup }) {
   const { t } = useI18n();
+  const items = pickup ? TRUST : TRUST.map((i) => (i.key === "pickup" ? { key: "delivery", icon: "truck" } : i)); // dukaan se lena band
   return (
     <section aria-label={t("store.trust.title")} className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-border bg-border lg:grid-cols-4">
-      {TRUST.map((item) => (
+      {items.map((item) => (
         <div key={item.key} className="flex items-center gap-2 bg-surface-tint p-2.5 sm:gap-3 sm:p-4">
           <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground sm:h-10 sm:w-10 [&_svg]:h-4 [&_svg]:w-4 sm:[&_svg]:h-5 sm:[&_svg]:w-5">
             <Icon name={item.icon} size={20} />

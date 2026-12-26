@@ -4,12 +4,13 @@ import { DetailCard, ErrorBanner, SelectField, Switch, useNotify } from "@/compo
 import { isFeatureEnabled } from "@/config/features";
 import { useAuth } from "@/modules/auth";
 import { usePaymentConfig } from "@/modules/payments";
+import { useCustomerApp, useSetCustomerFeature } from "@/modules/shops";
 import { useI18n } from "@/i18n";
 import { useReturnSettings, useSaveReturnSettings, useSetCod } from "../hooks/useReturnQueries";
 
 const ADVANCE = [25, 50, 75, 0];
 
-/** Shop ke chalu / band switch: cash on delivery, grahak se wapsi, supplier ko wapsi. Shop admin apni, super admin koi bhi shop. */
+/** Shop ke chalu / band switch: dukaan se lena, cash on delivery, grahak se wapsi, supplier ko wapsi. Shop admin apni, super admin koi bhi shop. */
 export default function ShopRulesCard({ shopId }) {
   const { t } = useI18n();
   const notify = useNotify();
@@ -20,7 +21,11 @@ export default function ShopRulesCard({ shopId }) {
   const config = usePaymentConfig(shopId);
   const save = useSaveReturnSettings();
   const cod = useSetCod();
-  if (!returnsOn && !codOn) return null;
+  const pickupOn = can("shop.update");
+  const app = useCustomerApp(shopId, { enabled: pickupOn });
+  const setApp = useSetCustomerFeature(shopId);
+  const pickup = app.data?.items.find((i) => i.key === "shop_pickup" && i.available); // online dukaan band / purana server: row nahi
+  if (!returnsOn && !codOn && !pickup) return null;
 
   const done = { onSuccess: () => notify.success(t("returns.rules.saved")), onError: notify.error };
   const pay = config.data;
@@ -28,6 +33,7 @@ export default function ShopRulesCard({ shopId }) {
   // COD chalu karte hi kam se kam 25% advance (online chalu ho to); neeche se badal sakte hain
   const advanceWhenOn = pay?.online.enabled ? pay.codAdvance?.min || 25 : 0;
   const rows = [
+    pickup && { key: "pickup", checked: pickup.visible, busy: setApp.isPending, onChange: (visible) => setApp.mutate({ key: "shop_pickup", visible }, done) },
     codOn && {
       key: "cod",
       checked: pay?.cod,

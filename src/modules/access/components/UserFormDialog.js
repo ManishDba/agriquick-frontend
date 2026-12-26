@@ -126,6 +126,7 @@ function UserForm({ user, defaults, me, onClose, onSaved }) {
         disabled={isEdit}
         hint={t("access.users.form.emailHint")}
         error={fields.email}
+            rule="email"
       />
 
       <TextField
@@ -138,6 +139,7 @@ function UserForm({ user, defaults, me, onClose, onSaved }) {
         onChange={set("phone")}
         hint={t("access.users.form.phoneHint")}
         error={fields.phone}
+            rule="phone"
         className="font-mono"
       />
 

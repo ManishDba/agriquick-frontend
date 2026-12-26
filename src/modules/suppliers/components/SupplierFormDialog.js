@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Dialog, ErrorBanner, FormSection, TextAreaField, TextField } from "@/components/ui";
+import { Button, Dialog, ErrorBanner, FormSection, TextAreaField, GstPortalFill, TextField } from "@/components/ui";
 import { OwnerSelect, StateField } from "@/modules/shops";
 import { useI18n } from "@/i18n";
 import { formErrors } from "@/lib/format";
+import { stateOfGst } from "@/lib/gst";
 import { useSaveSupplier } from "../hooks/useSupplierQueries";
 
 const FIELDS = ["name", "contactPerson", "phone", "email", "address", "city", "state", "pincode", "gstNumber", "notes", "upiId", "accountHolder", "bankName", "accountNumber", "ifsc"];
@@ -47,8 +48,18 @@ function SupplierForm({ supplier, me, onClose, onSaved }) {
     if (field === "ifsc") value = value.toUpperCase().replace(/\s/g, "").slice(0, 11);
     if (field === "upiId") value = value.trim();
     if (field === "openingBalance") value = value.replace(/[^\d.,]/g, "");
-    setForm((f) => ({ ...f, [field]: value }));
+    // GST number poora hote hi rajya apne aap (khaali ho to)
+    setForm((f) => ({ ...f, [field]: value, ...(field === "gstNumber" && !f.state ? { state: stateOfGst(value) } : {}) }));
     if (save.error) save.reset();
+  };
+
+  // GST portal se: sirf khaali box bharo
+  const fillFromGst = ({ gstNumber, name, owner, address, city, state, pincode }) => {
+    const found = { gstNumber, name, contactPerson: owner, address, city, state, pincode };
+    const next = Object.entries(found).filter(([k, v]) => v && !form[k].trim());
+    setForm((f) => ({ ...f, ...Object.fromEntries(next) }));
+    if (save.error) save.reset();
+    return next.length;
   };
 
   const submit = (e) => {
@@ -79,6 +90,7 @@ function SupplierForm({ supplier, me, onClose, onSaved }) {
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-6">
       <ErrorBanner error={rest} />
+      <GstPortalFill gst={form.gstNumber} onFill={fillFromGst} />
 
       <FormSection title={t("suppliers.form.sectionSupplier")}>
         <TextField {...field("name")} required autoFocus maxLength={150} placeholder={t("suppliers.form.namePlaceholder")} />
@@ -101,7 +113,7 @@ function SupplierForm({ supplier, me, onClose, onSaved }) {
 
       <FormSection title={t("suppliers.form.sectionContact")}>
         <TextField
-          {...field("phone")}
+          {...field("phone")} rule="phone"
           required
           type="tel"
           inputMode="tel"
@@ -109,7 +121,7 @@ function SupplierForm({ supplier, me, onClose, onSaved }) {
           hint={t("suppliers.form.phoneHint")}
           className="font-mono"
         />
-        <TextField {...field("email")} type="email" inputMode="email" maxLength={254} placeholder="dealer@example.com" />
+        <TextField {...field("email")} rule="email" type="email" inputMode="email" maxLength={254} placeholder="dealer@example.com" />
       </FormSection>
 
       <FormSection title={t("suppliers.form.sectionAddress")}>
@@ -118,22 +130,22 @@ function SupplierForm({ supplier, me, onClose, onSaved }) {
         </div>
         <TextField {...field("city")} maxLength={100} placeholder="Pune" />
         <StateField {...field("state")} placeholder={t("suppliers.form.statePlaceholder")} />
-        <TextField {...field("pincode")} inputMode="numeric" placeholder="411037" className="font-mono" />
+        <TextField {...field("pincode")} rule="pincode" inputMode="numeric" placeholder="411037" className="font-mono" />
       </FormSection>
 
       <FormSection title={t("suppliers.form.sectionPay")}>
         <div className="sm:col-span-2">
-          <TextField {...field("upiId")} maxLength={100} inputMode="email" autoCapitalize="none" placeholder="dealer@okaxis" hint={t("suppliers.form.upiIdHint")} className="font-mono" />
+          <TextField {...field("upiId")} rule="upi" maxLength={100} inputMode="email" autoCapitalize="none" placeholder="dealer@okaxis" hint={t("suppliers.form.upiIdHint")} className="font-mono" />
         </div>
         <TextField {...field("accountHolder")} maxLength={100} />
         <TextField {...field("bankName")} maxLength={100} placeholder="State Bank of India" />
-        <TextField {...field("accountNumber")} inputMode="numeric" className="font-mono" />
-        <TextField {...field("ifsc")} placeholder="SBIN0001234" className="font-mono uppercase" />
+        <TextField {...field("accountNumber")} rule="account" inputMode="numeric" className="font-mono" />
+        <TextField {...field("ifsc")} rule="ifsc" placeholder="SBIN0001234" className="font-mono uppercase" />
       </FormSection>
 
       <FormSection title={t("suppliers.form.sectionAccounts")}>
         <TextField
-          {...field("gstNumber", "gst")}
+          {...field("gstNumber", "gst")} rule="gst"
           maxLength={15}
           placeholder="27AAPFU0939F1ZV"
           hint={t("suppliers.form.gstHint")}

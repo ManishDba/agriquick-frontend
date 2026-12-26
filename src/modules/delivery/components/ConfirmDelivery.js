@@ -248,7 +248,7 @@ export default function ConfirmDeliveryPage() {
               options={RECEIVER_RELATIONS.map((r) => ({ value: r, label: t(`delivery.proof.relation.${r}`) }))}
               error={fields.receiverRelation}
             />
-            <TextField label={t("delivery.proof.receiverPhone")} type="tel" inputMode="tel" maxLength={15} value={values.receiverPhone} onChange={set("receiverPhone")} error={fields.receiverPhone} hint={t("delivery.proof.optional")} />
+            <TextField rule="phone" label={t("delivery.proof.receiverPhone")} type="tel" inputMode="tel" maxLength={15} value={values.receiverPhone} onChange={set("receiverPhone")} error={fields.receiverPhone} hint={t("delivery.proof.optional")} />
           </div>
           <TextAreaField label={t("delivery.proof.note")} maxLength={500} value={values.note} onChange={set("note")} error={fields.note} hint={t("delivery.proof.noteHint")} />
         </Section>

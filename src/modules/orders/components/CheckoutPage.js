@@ -9,13 +9,14 @@ import { useI18n } from "@/i18n";
 import { formErrors, formatMoney } from "@/lib/format";
 import { useCheckoutInfo, usePlaceOrder, useSaveAddress } from "../hooks/useOrderQueries";
 import { useAuth } from "@/modules/auth";
+import { OfferRow } from "@/modules/offers";
 import { MockGatewayDialog, useOnlineCheckout, usePaymentConfig } from "@/modules/payments";
 import { isFeatureEnabled } from "@/config/features";
 import { orderHref } from "../config/navigation";
 import AddressFields, { toAddressForm } from "./AddressFields";
 
 // Cart / stock se judi galtiyan: form ke upar dikhao + cart dekhne ka link
-const CART_PROBLEMS = ["CART_EMPTY", "CART_NOT_READY", "STOCK_INSUFFICIENT", "OUT_OF_STOCK", "PRODUCT_UNAVAILABLE"];
+const CART_PROBLEMS = ["CART_EMPTY", "CART_NOT_READY", "STOCK_INSUFFICIENT", "OUT_OF_STOCK", "PRODUCT_UNAVAILABLE", "OFFER_CHANGED"];
 
 /** Ek checkout = ek requestId: dobara click / retry par backend wahi order lautata hai */
 const newRequestId = () => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`);
@@ -130,7 +131,9 @@ function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
   const notify = useNotify();
   const place = usePlaceOrder();
   const [requestId] = useState(newRequestId);
-  const [fulfillment, setFulfillment] = useState("pickup");
+  const [howChoice, setFulfillment] = useState("pickup");
+  const pickupEnabled = info.pickupEnabled !== false; // shop ne band kiya ho to sirf ghar delivery
+  const fulfillment = pickupEnabled ? howChoice : "delivery";
   const { user, saveProfile } = useAuth();
   // Pehli baar: naam / mobile profile se pehle se bhare (badal sakte hain)
   const withProfile = (a) => ({ ...a, name: a.name || user?.name || "", phone: a.phone || user?.phone || "" });
@@ -182,6 +185,7 @@ function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
         fulfillment,
         paymentMethod: chosenMethod,
         codAdvancePercent: advancePercent || undefined,
+        offerDiscount: cart.summary.offer?.discount, // jo chhoot dikhi; badal gayi ho to server batata hai
         deliveryAddress: isDelivery ? delivery : undefined,
         billingSameAsDelivery: isDelivery ? sameAsDelivery : undefined,
         billingAddress: !isDelivery || !sameAsDelivery ? billing : undefined,
@@ -216,16 +220,17 @@ function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
           </div>
         )}
 
-        <Section step={steps.how} title={t("orders.checkout.howTitle")} description={t("orders.checkout.howHint")}>
+        <Section step={steps.how} title={t("orders.checkout.howTitle")} description={t(pickupEnabled ? "orders.checkout.howHint" : "orders.checkout.deliveryOnly")}>
           <SegmentedControl
             label={t("orders.checkout.howTitle")}
             value={fulfillment}
             onChange={setFulfillment}
             options={[
-              { value: "pickup", label: t("orders.fulfillment.pickup"), icon: "store" },
+              ...(pickupEnabled ? [{ value: "pickup", label: t("orders.fulfillment.pickup"), icon: "store" }] : []),
               { value: "delivery", label: t("orders.fulfillment.delivery"), icon: "truck" },
             ]}
           />
+          {fields.fulfillment && <p className="mt-2 text-xs text-danger">{fields.fulfillment}</p>}
           {isDelivery ? (
             <p className="mt-3 text-sm text-muted">{charge > 0 ? t("orders.checkout.deliveryCharge", { amount: money(charge) }) : t("orders.checkout.deliveryFree")}</p>
           ) : (
@@ -350,6 +355,7 @@ function CheckoutForm({ shopId, cart, info, onPlacedOnline }) {
             <dt className="text-muted">{t("cart.summary.subtotal")}</dt>
             <dd className="font-mono tabular-nums">{money(cart.summary.subtotal)}</dd>
           </div>
+          <OfferRow summary={cart.summary} />
           {cart.summary.gstExtra > 0 && (
             <div className="flex justify-between">
               <dt className="text-muted">{t("cart.summary.gstExtra")}</dt>

@@ -79,7 +79,7 @@ function ProfileForm() {
       )}
       <TextField label={t("account.name")} required value={v.name} maxLength={150} error={fields.name} autoComplete="name" onChange={(e) => setV((x) => ({ ...x, name: e.target.value }))} />
       <TextField
-        label={t("account.phone")}
+        rule="phone" label={t("account.phone")}
         type="tel"
         inputMode="tel"
         value={v.phone}

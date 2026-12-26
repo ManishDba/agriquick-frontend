@@ -35,6 +35,8 @@ export const usePlaceOrder = () => {
   return useMutation({
     mutationFn: ordersService.placeOrder,
     onSuccess: (data) => queryClient.setQueryData(orderKeys.detail(data.order.id), data),
+    // Checkout khula tha tabhi shop ne pickup band kiya: form ko nayi setting mile
+    onError: (err) => err.code === "PICKUP_DISABLED" && queryClient.invalidateQueries({ queryKey: ["orders", "checkout"] }),
     onSettled: () => refreshRelated(queryClient),
   });
 };

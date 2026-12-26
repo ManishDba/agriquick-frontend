@@ -18,7 +18,7 @@ export default function ColorField({ label, hint, value, fallback, onChange, err
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <input
           type="color"
           aria-label={label}
@@ -26,7 +26,7 @@ export default function ColorField({ label, hint, value, fallback, onChange, err
           onChange={(e) => onChange(e.target.value)}
           className="h-10 w-12 shrink-0 cursor-pointer rounded-theme border border-border bg-surface p-1"
         />
-        <div className="aq-field flex-1">
+        <div className="aq-field min-w-28 flex-1">
           <label htmlFor={id} className="aq-field-label">
             {label}
           </label>

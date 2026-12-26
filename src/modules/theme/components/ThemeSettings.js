@@ -27,6 +27,7 @@ import {
 } from "../hooks/useThemeQueries";
 import { draftToOverrides, layer, toDraft, toPayload } from "../utils";
 import ColorField from "./ColorField";
+import ThemePresets from "./ThemePresets";
 import BannerEditor from "./BannerEditor";
 import ThemePreview from "./ThemePreview";
 
@@ -260,6 +261,15 @@ function ThemeEditor({ target, settings, platformTheme }) {
             )}
           </Section>
 
+          {/* Taiyar themes (kheti ke rang) */}
+          <Section icon="sprout" title={t("themeSettings.presets.title")} hint={t("themeSettings.presets.hint")}>
+            <ThemePresets
+              colors={draft.colors}
+              fallback={fallback.colors.light}
+              onPick={(colors) => update("colors", { light: { ...colors.light }, dark: { ...colors.dark } })}
+            />
+          </Section>
+
           {/* Rang */}
           <Section icon="palette" title={t("themeSettings.colors.title")} hint={t("themeSettings.colors.hint")}>
             {["light", "dark"].map((mode) => (
@@ -396,9 +406,9 @@ function ThemeEditor({ target, settings, platformTheme }) {
         </div>
       </div>
 
-      {/* Save bar: sirf jab kuch badla ho */}
+      {/* Save bar: sirf jab kuch badla ho; phone par neeche ke tabs ke upar */}
       {dirty && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 shadow-raised backdrop-blur">
+        <div className="fixed inset-x-0 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] z-[45] border-t border-border bg-surface/95 shadow-raised backdrop-blur lg:bottom-0">
           <div className="mx-auto flex max-w-(--aq-content-width) flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <p className="text-sm font-semibold">{t("themeSettings.unsaved")}</p>
             <div className="flex gap-2">

@@ -153,7 +153,7 @@ export function AccountFormDialog({ account, onClose, onSaved }) {
       )}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <TextField label={t("khata.fields.name")} required maxLength={150} value={form.name} onChange={set("name")} error={fields.name} />
-        <TextField label={t("khata.fields.phone")} type="tel" inputMode="tel" maxLength={20} value={form.phone} onChange={set("phone")} error={fields.phone} hint={t("khata.form.phoneHint")} />
+        <TextField rule="phone" label={t("khata.fields.phone")} type="tel" inputMode="tel" maxLength={20} value={form.phone} onChange={set("phone")} error={fields.phone} hint={t("khata.form.phoneHint")} />
         <TextField label={t("khata.fields.village")} maxLength={100} value={form.village} onChange={set("village")} error={fields.village} />
         <TextField label={t("khata.fields.creditDays")} inputMode="numeric" value={form.creditDays} onChange={set("creditDays")} error={fields.creditDays} hint={t("khata.form.creditDaysHint")} />
         <div className="sm:col-span-2">

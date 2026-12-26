@@ -5,5 +5,5 @@ export { default as ShopAvatar } from "./components/ShopAvatar";
 export { default as LogoUploader } from "./components/LogoUploader";
 export { shopsNavigation } from "./config/navigation";
 // Doosre modules ke liye (jaise category form mein shop chunna)
-export { useShops } from "./hooks/useShopQueries";
+export { useShops, useCustomerApp, useSetCustomerFeature } from "./hooks/useShopQueries";
 export { ShopScopeFilter, ShopFilterSelect, OwnerSelect, StateField } from "./components/ShopScopeControls";

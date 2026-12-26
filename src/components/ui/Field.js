@@ -1,4 +1,8 @@
-import { useId } from "react";
+"use client";
+
+import { useId, useState } from "react";
+import { useI18n } from "@/i18n";
+import { FIELD_RULES, fieldProblem } from "@/lib/fieldRules";
 
 // Form fields: label (border ki line mein, .aq-field) + control + hint/error ek jaise har jagah.
 export const controlClass =
@@ -31,7 +35,41 @@ export function Field({ label, hint, error, required, children }) {
   );
 }
 
-export function TextField({ label, hint, error, required, className = "", ...props }) {
+/** rule = "phone" | "email" | "gst" | "pincode" | "upi" | "ifsc" | "account" | "vehicle" | "license": likhte waqt hi jaanch */
+export function TextField({ rule, ...props }) {
+  return rule && !props.disabled ? <RuleField rule={rule} {...props} /> : <PlainField {...props} />;
+}
+
+/** Galat akshar likhne hi nahi deta; box chhodte hi (ya poora bharte hi) galti turant batata hai. Backend phir bhi jaanchta hai */
+function RuleField({ rule, error, onChange, onBlur, maxLength, ...props }) { // maxLength: lambai niyam tay karta hai
+  const { t } = useI18n();
+  const [touched, setTouched] = useState(false);
+  const { clean, full, input } = FIELD_RULES[rule];
+  const problem = touched || (full && String(props.value ?? "").length >= full) ? fieldProblem(rule, props.value) : null;
+  return (
+    <PlainField
+      {...input}
+      {...props}
+      error={problem ? t(`errors.${problem}`) : error}
+      onBlur={(e) => {
+        setTouched(true);
+        onBlur?.(e);
+      }}
+      onChange={(e) => {
+        const el = e.target;
+        const next = clean ? clean(el.value) : el.value;
+        if (next !== el.value) {
+          const caret = clean(el.value.slice(0, el.selectionStart ?? el.value.length)).length; // beech mein likhte waqt cursor wahin rahe
+          el.value = next;
+          el.setSelectionRange?.(caret, caret);
+        }
+        onChange?.(e);
+      }}
+    />
+  );
+}
+
+function PlainField({ label, hint, error, required, className = "", ...props }) {
   return (
     <Field label={label} hint={hint} error={error} required={required}>
       {(a11y) => <input {...a11y} {...props} className={`${controlClass} ${borderFor(error)} ${className}`} />}

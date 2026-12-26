@@ -47,7 +47,7 @@ export const useSaveShop = () =>
 export const useSetShopStatus = () => useShopMutation(({ id, status, reason }) => shopsService.setShopStatus(id, status, reason));
 
 /** Grahak ke app mein kya dikhe (toggle) */
-export const useCustomerApp = (id) => useQuery({ queryKey: [...shopKeys.all, "customer-app", id], queryFn: () => shopsService.getCustomerApp(id) });
+export const useCustomerApp = (id, { enabled = true } = {}) => useQuery({ queryKey: [...shopKeys.all, "customer-app", id], queryFn: () => shopsService.getCustomerApp(id), enabled });
 export const useSetCustomerFeature = (id) => {
   const queryClient = useQueryClient();
   return useMutation({ mutationFn: ({ key, visible }) => shopsService.setCustomerFeature(id, key, visible), onSettled: () => queryClient.invalidateQueries({ queryKey: [...shopKeys.all, "customer-app"] }) });

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Dialog, ErrorBanner, FormSection as Section, TextField } from "@/components/ui";
+import { Button, Dialog, ErrorBanner, FormSection as Section, GstPortalFill, TextField } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { formErrors } from "@/lib/format";
+import { stateOfGst } from "@/lib/gst";
 import { useSaveShop } from "../hooks/useShopQueries";
 import { StateField } from "./ShopScopeControls";
 
@@ -41,8 +42,18 @@ function ShopForm({ shop, canEditSlug, onClose, onSaved }) {
     if (field === "pincode") value = value.replace(/\D/g, "").slice(0, 6);
     if (field === "gstNumber") value = value.toUpperCase().replace(/\s/g, "").slice(0, 15);
     if (field === "slug") value = value.toLowerCase().replace(/[^a-z0-9-]/g, "");
-    setForm((f) => ({ ...f, [field]: value }));
+    // GST number poora hote hi rajya apne aap (khaali ho to)
+    setForm((f) => ({ ...f, [field]: value, ...(field === "gstNumber" && !f.state ? { state: stateOfGst(value) } : {}) }));
     if (save.error) save.reset();
+  };
+
+  // GST portal se: sirf khaali box bharo
+  const fillFromGst = ({ gstNumber, name, owner, address, city, state, pincode }) => {
+    const found = { gstNumber, name, ownerName: owner, address, city, state, pincode };
+    const next = Object.entries(found).filter(([k, v]) => v && !form[k].trim());
+    setForm((f) => ({ ...f, ...Object.fromEntries(next) }));
+    if (save.error) save.reset();
+    return next.length;
   };
 
   const submit = (e) => {
@@ -71,6 +82,7 @@ function ShopForm({ shop, canEditSlug, onClose, onSaved }) {
   return (
     <form noValidate onSubmit={submit} className="flex flex-col gap-6">
       <ErrorBanner error={rest} />
+      <GstPortalFill gst={form.gstNumber} onFill={fillFromGst} />
 
       <Section title={t("shops.form.sectionShop")}>
         <TextField {...field("name")} required autoFocus maxLength={150} placeholder={t("shops.form.namePlaceholder")} />
@@ -90,7 +102,7 @@ function ShopForm({ shop, canEditSlug, onClose, onSaved }) {
 
       <Section title={t("shops.form.sectionContact")}>
         <TextField
-          {...field("phone")}
+          {...field("phone")} rule="phone"
           required
           type="tel"
           inputMode="tel"
@@ -98,7 +110,7 @@ function ShopForm({ shop, canEditSlug, onClose, onSaved }) {
           hint={t("shops.form.phoneHint")}
           className="font-mono"
         />
-        <TextField {...field("email")} type="email" inputMode="email" maxLength={254} placeholder="shop@example.com" />
+        <TextField {...field("email")} rule="email" type="email" inputMode="email" maxLength={254} placeholder="shop@example.com" />
       </Section>
 
       <Section title={t("shops.form.sectionAddress")}>
@@ -107,12 +119,12 @@ function ShopForm({ shop, canEditSlug, onClose, onSaved }) {
         </div>
         <TextField {...field("city")} required maxLength={100} placeholder={t("shops.form.cityPlaceholder")} />
         <StateField {...field("state")} required placeholder={t("shops.form.statePlaceholder")} />
-        <TextField {...field("pincode")} required inputMode="numeric" placeholder="411037" className="font-mono" />
+        <TextField {...field("pincode")} rule="pincode" required inputMode="numeric" placeholder="411037" className="font-mono" />
       </Section>
 
       <Section title={t("shops.form.sectionTax")}>
         <TextField
-          {...field("gstNumber", { labelKey: "gst" })}
+          {...field("gstNumber", { labelKey: "gst" })} rule="gst"
           maxLength={15}
           placeholder="27AAPFU0939F1ZV"
           hint={t("shops.form.gstHint")}

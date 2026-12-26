@@ -56,8 +56,8 @@ const authMessages = {
     },
     errors: {
       EMAIL_REQUIRED: "Please enter your email address",
-      EMAIL_INVALID: "Please enter a valid email address",
-      PHONE_INVALID: "Please enter a valid mobile number",
+      EMAIL_INVALID: "Enter a valid email, like name@example.com",
+      PHONE_INVALID: "Enter a 10-digit mobile number that starts with 6, 7, 8 or 9",
       PHONE_REQUIRED: "Please enter your mobile number",
       OTP_FORMAT: "Please enter the 6-digit OTP",
       OTP_INVALID: "OTP is invalid or has expired. Please request a new one.",
@@ -133,8 +133,8 @@ const authMessages = {
     },
     errors: {
       EMAIL_REQUIRED: "कृपया अपना ईमेल पता डालें",
-      EMAIL_INVALID: "कृपया सही ईमेल पता डालें",
-      PHONE_INVALID: "कृपया सही मोबाइल नंबर डालें",
+      EMAIL_INVALID: "सही ईमेल डालें, जैसे name@example.com",
+      PHONE_INVALID: "10 अंकों का मोबाइल नंबर डालें, जो 6, 7, 8 या 9 से शुरू हो",
       PHONE_REQUIRED: "कृपया अपना मोबाइल नंबर डालें",
       OTP_FORMAT: "कृपया 6 अंकों का OTP डालें",
       OTP_INVALID: "OTP गलत है या समाप्त हो गया है। कृपया नया OTP माँगें।",

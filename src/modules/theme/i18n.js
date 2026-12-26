@@ -40,6 +40,12 @@ const themeMessages = {
         uploaded: "Image updated",
         removed: "Image removed",
       },
+      presets: {
+        title: "Ready-made themes",
+        hint: "Tap a theme to see it in the preview, change any color below if you like, then save.",
+        items: { original: "Original", freshLeaf: "Fresh Leaf", mustardField: "Mustard Field", goldenWheat: "Golden Wheat", richSoil: "Rich Soil", monsoonSky: "Monsoon Sky" },
+        about: { original: "The default colors", freshLeaf: "Leaf green and orange", mustardField: "Olive and mustard yellow", goldenWheat: "Ripe wheat gold", richSoil: "Farm soil brown", monsoonSky: "Rain blue and new green" },
+      },
       colors: {
         title: "Colors",
         hint: "Pick 3 colors. Text colors and lighter shades are made automatically.",
@@ -168,6 +174,12 @@ const themeMessages = {
         remove: "हटाएँ",
         uploaded: "फ़ोटो बदल दी गई",
         removed: "फ़ोटो हटा दी गई",
+      },
+      presets: {
+        title: "तैयार थीम",
+        hint: "थीम दबाकर प्रीव्यू में देखें, चाहें तो नीचे कोई रंग बदलें, फिर सेव करें।",
+        items: { original: "मूल थीम", freshLeaf: "हरी पत्ती", mustardField: "सरसों का खेत", goldenWheat: "सुनहरा गेहूँ", richSoil: "उपजाऊ मिट्टी", monsoonSky: "सावन का आसमान" },
+        about: { original: "पहले से लगे रंग", freshLeaf: "पत्ती हरा और नारंगी", mustardField: "जैतूनी और सरसों पीला", goldenWheat: "पके गेहूँ का सुनहरा", richSoil: "खेत की मिट्टी का भूरा", monsoonSky: "बारिश का नीला और नया हरा" },
       },
       colors: {
         title: "रंग",

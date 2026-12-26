@@ -330,6 +330,7 @@ function ProviderCard({ channel, enabled, value, saved, catalog, effective, isSh
           <TextField
             key={f.key}
             label={label}
+            rule={["email", "phone"].includes(f.type) ? f.type : undefined}
             required={f.required}
             type={f.type === "number" ? "number" : f.type === "email" ? "email" : "text"}
             inputMode={f.type === "phone" ? "tel" : f.type === "number" ? "numeric" : undefined}
@@ -355,7 +356,7 @@ function ProviderCard({ channel, enabled, value, saved, catalog, effective, isSh
         </Button>
         <div className="flex items-end gap-2">
           <div className="flex-1">
-            <TextField label={t("admin.otp.testTo")} type={isPhone ? "tel" : "email"} inputMode={isPhone ? "tel" : "email"} value={to} placeholder={isPhone ? "98XXXXXXXX" : "name@example.com"} error={sendErrors.to} onChange={(e) => setTo(e.target.value)} />
+            <TextField key={isPhone ? "phone" : "email"} rule={isPhone ? "phone" : "email"} label={t("admin.otp.testTo")} type={isPhone ? "tel" : "email"} inputMode={isPhone ? "tel" : "email"} value={to} placeholder={isPhone ? "98XXXXXXXX" : "name@example.com"} error={sendErrors.to} onChange={(e) => setTo(e.target.value)} />
           </div>
           <Button type="button" variant="secondary" size="sm" icon="send" loading={sendTest.isPending} disabled={!to.trim()} onClick={runSend}>
             {t("admin.otp.sendTest")}

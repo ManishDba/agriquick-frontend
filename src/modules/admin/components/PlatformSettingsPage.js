@@ -67,8 +67,8 @@ function GeneralForm({ initial, t }) {
           <option value="en">English</option>
         </select>
       </label>
-      <TextField label={t("admin.platform.f.email")} type="email" value={v.supportEmail} error={fields.supportEmail} onChange={set("supportEmail")} />
-      <TextField label={t("admin.platform.f.phone")} inputMode="tel" value={v.supportPhone} error={fields.supportPhone} onChange={set("supportPhone")} />
+      <TextField rule="email" label={t("admin.platform.f.email")} type="email" value={v.supportEmail} error={fields.supportEmail} onChange={set("supportEmail")} />
+      <TextField rule="phone" label={t("admin.platform.f.phone")} inputMode="tel" value={v.supportPhone} error={fields.supportPhone} onChange={set("supportPhone")} />
       <div className="sm:col-span-2">
         <TextField label={t("admin.platform.f.maintenance")} hint={t("admin.platform.f.maintenanceHint")} value={v.maintenanceMessage} maxLength={200} error={fields.maintenanceMessage} onChange={set("maintenanceMessage")} />
       </div>

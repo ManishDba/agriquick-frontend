@@ -250,12 +250,12 @@ function AccountDialog({ account, shopId, onClose }) {
           placeholder={t(`payments.accounts.labelPlaceholder.${form.type}`)}
           error={fields.label}
         />
-        {form.type === "UPI" && <TextField label={t("payments.accounts.upiId")} required value={form.upiId} onChange={set("upiId")} placeholder="shopname@okaxis" error={fields.upiId} />}
+        {form.type === "UPI" && <TextField rule="upi" label={t("payments.accounts.upiId")} required value={form.upiId} onChange={set("upiId")} placeholder="shopname@okaxis" error={fields.upiId} />}
         {form.type === "BANK" && (
           <>
             <TextField label={t("payments.accounts.bankName")} value={form.bankName} onChange={set("bankName")} error={fields.bankName} />
             <TextField
-              label={t("payments.accounts.accountNumber")}
+              rule="account" label={t("payments.accounts.accountNumber")}
               required={!isEdit}
               inputMode="numeric"
               value={form.accountNumber}
@@ -264,7 +264,7 @@ function AccountDialog({ account, shopId, onClose }) {
               hint={isEdit ? t("payments.accounts.accountKeep") : undefined}
               error={fields.accountNumber}
             />
-            <TextField label={t("payments.accounts.ifsc")} required value={form.ifsc} onChange={set("ifsc")} placeholder="SBIN0001234" error={fields.ifsc} />
+            <TextField rule="ifsc" label={t("payments.accounts.ifsc")} required value={form.ifsc} onChange={set("ifsc")} placeholder="SBIN0001234" error={fields.ifsc} />
           </>
         )}
         {form.type !== "CASH" && <TextField label={t("payments.accounts.holderName")} value={form.holderName} onChange={set("holderName")} error={fields.holderName} />}

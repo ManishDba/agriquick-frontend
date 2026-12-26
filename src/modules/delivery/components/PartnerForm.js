@@ -75,9 +75,9 @@ function PartnerForm({ partner }) {
         <ErrorBanner error={rest} />
         <Section title={t("delivery.form.personal")} description={t("delivery.form.personalHint")}>
           <TextField label={t("delivery.fields.name")} required maxLength={150} value={form.name} onChange={set("name")} error={fields.name} autoComplete="name" />
-          <TextField label={t("delivery.fields.phone")} required type="tel" inputMode="tel" maxLength={20} value={form.phone} onChange={set("phone")} error={fields.phone} />
+          <TextField rule="phone" label={t("delivery.fields.phone")} required type="tel" inputMode="tel" maxLength={20} value={form.phone} onChange={set("phone")} error={fields.phone} />
           <TextField
-            label={t("delivery.fields.email")}
+            rule="email" label={t("delivery.fields.email")}
             required={!editing}
             type="email"
             maxLength={254}
@@ -101,8 +101,8 @@ function PartnerForm({ partner }) {
         </Section>
         <Section title={t("delivery.form.vehicle")} description={t("delivery.form.vehicleHint")}>
           <SelectField label={t("delivery.fields.vehicleType")} value={form.vehicleType} onChange={set("vehicleType")} error={fields.vehicleType} options={VEHICLE_TYPES.map((v) => ({ value: v, label: t(`delivery.vehicle.${v}`) }))} />
-          <TextField label={t("delivery.fields.vehicleNumber")} maxLength={20} value={form.vehicleNumber} onChange={set("vehicleNumber")} error={fields.vehicleNumber} hint={t("delivery.form.vehicleNumberHint")} autoCapitalize="characters" />
-          <TextField label={t("delivery.fields.licenseNumber")} maxLength={20} value={form.licenseNumber} onChange={set("licenseNumber")} error={fields.licenseNumber} autoCapitalize="characters" />
+          <TextField rule="vehicle" label={t("delivery.fields.vehicleNumber")} maxLength={20} value={form.vehicleNumber} onChange={set("vehicleNumber")} error={fields.vehicleNumber} hint={t("delivery.form.vehicleNumberHint")} autoCapitalize="characters" />
+          <TextField rule="license" label={t("delivery.fields.licenseNumber")} maxLength={20} value={form.licenseNumber} onChange={set("licenseNumber")} error={fields.licenseNumber} autoCapitalize="characters" />
         </Section>
         <div className="flex justify-end gap-2">
           <Link href={editing ? deliveryHref.details(partner.id) : deliveryHref.list} className="inline-flex items-center rounded-theme border border-border bg-surface px-4 py-2.5 text-sm font-semibold hover:border-primary hover:text-primary">

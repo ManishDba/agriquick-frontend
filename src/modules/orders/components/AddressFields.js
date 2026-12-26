@@ -22,14 +22,14 @@ export default function AddressFields({ value, onChange, errors = {}, prefix }) 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <TextField {...field("name", { required: true, maxLength: 150, autoComplete: "name" })} />
-      <TextField {...field("phone", { required: true, type: "tel", inputMode: "tel", maxLength: 20, autoComplete: "tel" })} />
+      <TextField {...field("phone", { rule: "phone", required: true, type: "tel", inputMode: "tel", maxLength: 20, autoComplete: "tel" })} />
       <div className="sm:col-span-2">
         <TextField {...field("address", { required: true, maxLength: 255, hint: t("orders.address.addressHint"), autoComplete: "street-address" })} />
       </div>
       <TextField {...field("landmark", { maxLength: 150 })} />
       <TextField {...field("city", { required: true, maxLength: 100, autoComplete: "address-level2" })} />
       <StateField {...field("state", { required: true })} />
-      <TextField {...field("pincode", { required: true, inputMode: "numeric", maxLength: 6, autoComplete: "postal-code" })} />
+      <TextField {...field("pincode", { rule: "pincode", required: true, inputMode: "numeric", maxLength: 6, autoComplete: "postal-code" })} />
     </div>
   );
 }

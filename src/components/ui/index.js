@@ -20,6 +20,7 @@ export { default as Switch } from "./Switch";
 export { OwnerBadge, StatusBadge, Thumb } from "./RecordBadges";
 export { default as ImageField } from "./ImageField";
 export { default as FormSection } from "./FormSection";
+export { default as GstPortalFill } from "./GstPortalFill";
 export { DetailCard, DetailItem } from "./DetailCard";
 export { default as SearchSelect } from "./SearchSelect";
 export { default as QrCode } from "./QrCode";

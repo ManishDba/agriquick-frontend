@@ -2,6 +2,7 @@ const offersMessages = {
   en: {
     errors: {
       OFFER_NOT_FOUND: "Offer not found",
+      OFFER_CHANGED: "The offer has changed. Please check the total and place the order again.",
       OFFER_CODE_TAKEN: "This code is already used by another offer",
       OFFER_CODE_INVALID: "Code: 4-20 letters or numbers",
       OFFER_DATES_INVALID: "End date must be on or after the start date",
@@ -14,7 +15,9 @@ const offersMessages = {
       title: "Offers",
       description: "Discounts and promotions for your shop's customers",
       descriptionPlatform: "Offers for all shops or for one shop",
-      checkoutNote: "Customers see active offers in the catalog. Applying an offer code at checkout will come in a later update.",
+      checkoutNote: "The best active offer is applied in the customer's cart by itself. No code is needed. Counter billing is not affected.",
+      applied: "Offer: {value}",
+      addMore: "Add items worth {amount} more to get {value}",
       add: "Add offer",
       addTitle: "New offer",
       editTitle: "Edit offer",
@@ -47,6 +50,7 @@ const offersMessages = {
   hi: {
     errors: {
       OFFER_NOT_FOUND: "ऑफ़र नहीं मिला",
+      OFFER_CHANGED: "ऑफ़र बदल गया है। कुल रकम देखकर फिर से ऑर्डर करें।",
       OFFER_CODE_TAKEN: "यह कोड किसी और ऑफ़र में है",
       OFFER_CODE_INVALID: "कोड: 4-20 अक्षर या अंक",
       OFFER_DATES_INVALID: "आखिरी तारीख शुरू की तारीख के बाद होनी चाहिए",
@@ -59,7 +63,9 @@ const offersMessages = {
       title: "ऑफ़र",
       description: "आपकी दुकान के ग्राहकों के लिए छूट और ऑफ़र",
       descriptionPlatform: "सब दुकानों या एक दुकान के लिए ऑफ़र",
-      checkoutNote: "ग्राहकों को चालू ऑफ़र कैटलॉग में दिखते हैं। चेकआउट पर कोड लगाना आगे के अपडेट में आएगा।",
+      checkoutNote: "सबसे अच्छा चालू ऑफ़र ग्राहक की कार्ट में अपने आप लग जाता है। कोड डालना नहीं पड़ता। काउंटर बिल पर असर नहीं।",
+      applied: "ऑफ़र: {value}",
+      addMore: "{amount} का सामान और जोड़ें और {value} पाएँ",
       add: "ऑफ़र जोड़ें",
       addTitle: "नया ऑफ़र",
       editTitle: "ऑफ़र बदलें",

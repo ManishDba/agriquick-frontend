@@ -4,16 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import * as authService from "../services/auth.service";
 import useCountdown from "../hooks/useCountdown";
 import { useI18n } from "@/i18n";
+import { FIELD_RULES, fieldProblem } from "@/lib/fieldRules";
 import BrandLogo from "@/theme/components/BrandLogo";
 import GoogleSignIn from "./GoogleSignIn";
 import Spinner from "./Spinner";
 
 // Reference: ui/agriquick_otp_login_sign_up
 // Ek card: email -> "Send OTP" -> usi card mein OTP field -> "Verify OTP & Sign In"
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-// Mobile: 10 ank ya +desh code ke saath (backend pakka roop banata hai)
-const PHONE_RE = /^\+?[0-9][0-9\s-]{6,18}[0-9]$/;
 
 // Channel -> field ki jaankari. Backend naya channel (sms/whatsapp) chalu kare
 // to bas yahan ek entry; tabs apne aap dikh jayenge.
@@ -84,15 +81,13 @@ export default function LoginCard({ onVerified }) {
   }, [phase]);
 
   const field = CHANNEL_FIELDS[channel];
+  const rule = channel === "email" ? "email" : "phone";
   const value = identifier.trim().toLowerCase();
 
   const sendOtp = async (mode = "send") => {
-    if (channel === "email" && !EMAIL_RE.test(value)) {
-      setError({ code: value ? "EMAIL_INVALID" : "EMAIL_REQUIRED" });
-      return;
-    }
-    if (channel !== "email" && !PHONE_RE.test(value)) {
-      setError({ code: value ? "PHONE_INVALID" : "PHONE_REQUIRED" });
+    const problem = value ? fieldProblem(rule, value) : rule === "email" ? "EMAIL_REQUIRED" : "PHONE_REQUIRED";
+    if (problem) {
+      setError({ code: problem });
       return;
     }
     setError(null);
@@ -206,7 +201,7 @@ export default function LoginCard({ onVerified }) {
             placeholder={t(field.placeholderKey)}
             value={identifier}
             onChange={(e) => {
-              setIdentifier(e.target.value);
+              setIdentifier(FIELD_RULES[rule].clean?.(e.target.value) ?? e.target.value);
               if (error) setError(null);
             }}
             aria-invalid={phase === "identifier" && Boolean(error)}

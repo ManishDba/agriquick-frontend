@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Badge, Button, ConfirmDialog, EmptyState, ErrorBanner, Icon, SkeletonRows, Thumb, useNotify, MrpStrike, OffBadge } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { useAuth } from "@/modules/auth";
+import { OfferHint, OfferRow } from "@/modules/offers";
 import { formatMoney, formatQty } from "@/lib/format";
 import { useCart, useClearCart, useRemoveCartItem, useUpdateCartItem, useValidateCart, loginHref } from "../hooks/useCartQueries";
 import { ISSUE_TONE } from "../config/cartOptions";
@@ -110,6 +111,7 @@ function CartBody({ shopId }) {
         <dl className="flex flex-col gap-2 border-b border-border pb-4 text-sm">
           <Row label={t("cart.summary.items", { count: summary.itemCount })} value={t("cart.summary.quantity", { count: formatQty(summary.totalQuantity, locale) })} />
           <Row label={t("cart.summary.subtotal")} value={formatMoney(summary.subtotal, locale)} mono />
+          <OfferRow summary={summary} />
           {summary.gstExtra > 0 && <Row label={t("cart.summary.gstExtra")} value={`+ ${formatMoney(summary.gstExtra, locale)}`} mono />}
           {summary.gstIncluded > 0 && <Row label={t("cart.summary.gstIncluded")} value={formatMoney(summary.gstIncluded, locale)} mono muted />}
         </dl>
@@ -117,6 +119,7 @@ function CartBody({ shopId }) {
           <span className="font-semibold">{t("cart.summary.total")}</span>
           <span className="font-heading text-2xl font-bold tabular-nums">{formatMoney(summary.total, locale)}</span>
         </div>
+        <OfferHint summary={summary} />
         {summary.mrpSaved > 0 && <p className="rounded-theme bg-success-container px-3 py-2 text-sm font-semibold text-success">{t("cart.mrpSaved", { amount: formatMoney(summary.mrpSaved, locale) })}</p>}
         {summary.issues > 0 && (
           <p role="status" className="flex items-start gap-2 rounded-theme bg-danger-container px-3 py-2 text-sm text-danger">
