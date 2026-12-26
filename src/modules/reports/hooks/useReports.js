@@ -15,6 +15,12 @@ export const useExportReport = () =>
       openFile(() => service.exportReport(name, params, format), { mode: format === "pdf" ? "print" : "download", filename: `agriquick-${name}-${params.from || ""}-${params.to || ""}.${format}` }),
   });
 
+export const useExportExpenses = () =>
+  useMutation({
+    mutationFn: ({ params, format }) =>
+      openFile(() => service.exportExpenses(params, format), { mode: format === "pdf" ? "print" : "download", filename: `agriquick-expenses-${params.from || ""}-${params.to || ""}.${format}` }),
+  });
+
 export const useExpenses = (params) => useQuery({ queryKey: ["reports", "expenses-list", params], queryFn: () => service.listExpenses(params), placeholderData: keepPreviousData });
 const useChange = (mutationFn) => {
   const queryClient = useQueryClient();

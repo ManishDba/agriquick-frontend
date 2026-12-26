@@ -1,6 +1,6 @@
 // Super Admin panel ke shabd
-const MODULES_EN = { health: "Health", shops: "Shops", authentication: "Login", access: "Users & roles", theme: "Theme", categories: "Categories", brands: "Brands", suppliers: "Suppliers", products: "Products", inventory: "Stock", purchases: "Purchases", cart: "Online shop", orders: "Orders", invoices: "Invoices", payments: "Payments", pos: "Counter billing", returns: "Returns", khata: "Khata", collections: "Payment history & reminders", notifications: "Notifications", delivery: "Delivery", reviews: "Reviews", reports: "Reports", dashboard: "Dashboard widgets", audit: "Activity log", offers: "Offers", complaints: "Complaints", platform: "Admin panel" };
-const MODULES_HI = { health: "हेल्थ", shops: "दुकानें", authentication: "लॉगिन", access: "उपयोगकर्ता और भूमिका", theme: "थीम", categories: "श्रेणियाँ", brands: "ब्रांड", suppliers: "सप्लायर", products: "सामान", inventory: "स्टॉक", purchases: "खरीद", cart: "ऑनलाइन दुकान", orders: "ऑर्डर", invoices: "बिल", payments: "भुगतान", pos: "काउंटर बिलिंग", returns: "वापसी", khata: "खाता", collections: "भुगतान इतिहास और याद", notifications: "सूचनाएँ", delivery: "डिलीवरी", reviews: "रिव्यू", reports: "रिपोर्ट", dashboard: "डैशबोर्ड विजेट", audit: "गतिविधि लॉग", offers: "ऑफ़र", complaints: "शिकायतें", platform: "एडमिन पैनल" };
+const MODULES_EN = { health: "Health", shops: "Shops", authentication: "Login", access: "Users & roles", theme: "Theme", categories: "Categories", brands: "Brands", suppliers: "Suppliers", products: "Products", inventory: "Stock", purchases: "Purchases", cart: "Online shop", orders: "Orders", invoices: "Invoices", payments: "Payments", pos: "Counter billing", returns: "Returns", khata: "Khata", collections: "Payment history & reminders", notifications: "Notifications", delivery: "Delivery", reviews: "Reviews", reports: "Reports", expenses: "Expenses", dashboard: "Dashboard widgets", audit: "Activity log", offers: "Offers", complaints: "Complaints", platform: "Admin panel" };
+const MODULES_HI = { health: "हेल्थ", shops: "दुकानें", authentication: "लॉगिन", access: "उपयोगकर्ता और भूमिका", theme: "थीम", categories: "श्रेणियाँ", brands: "ब्रांड", suppliers: "सप्लायर", products: "सामान", inventory: "स्टॉक", purchases: "खरीद", cart: "ऑनलाइन दुकान", orders: "ऑर्डर", invoices: "बिल", payments: "भुगतान", pos: "काउंटर बिलिंग", returns: "वापसी", khata: "खाता", collections: "भुगतान इतिहास और याद", notifications: "सूचनाएँ", delivery: "डिलीवरी", reviews: "रिव्यू", reports: "रिपोर्ट", expenses: "खर्च", dashboard: "डैशबोर्ड विजेट", audit: "गतिविधि लॉग", offers: "ऑफ़र", complaints: "शिकायतें", platform: "एडमिन पैनल" };
 
 const ITEMS_EN = {
   shops: { title: "Shops", desc: "Add shops, activate, deactivate or suspend" },
@@ -144,6 +144,7 @@ const adminMessages = {
           offers: "Offers shown to customers",
           complaints: "Customer complaints",
           reports: "Sales, profit and customer reports",
+          expenses: "Salary, petrol, loading and other shop expenses",
           theme: "Shop's own colours and banners",
         },
       },
@@ -305,6 +306,7 @@ const adminMessages = {
           offers: "ग्राहकों को दिखने वाले ऑफ़र",
           complaints: "ग्राहकों की शिकायतें",
           reports: "बिक्री, मुनाफ़ा और ग्राहक रिपोर्ट",
+          expenses: "तनख्वाह, पेट्रोल, लोडिंग और दुकान के बाकी खर्च",
           theme: "दुकान के अपने रंग और बैनर",
         },
       },

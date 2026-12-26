@@ -7,7 +7,7 @@ import { useI18n } from "@/i18n";
 import { formErrors } from "@/lib/format";
 import { useSaveSupplier } from "../hooks/useSupplierQueries";
 
-const FIELDS = ["name", "contactPerson", "phone", "email", "address", "city", "state", "pincode", "gstNumber", "notes"];
+const FIELDS = ["name", "contactPerson", "phone", "email", "address", "city", "state", "pincode", "gstNumber", "notes", "upiId", "accountHolder", "bankName", "accountNumber", "ifsc"];
 const CODE_FIELDS = { SUPPLIER_EXISTS: "name", SUPPLIER_GST_TAKEN: "gstNumber", SHOP_REQUIRED: "shopId", SHOP_NOT_FOUND: "shopId" };
 
 /** Supplier banana / badalna. Platform admin ko naye supplier ki shop chunni hoti hai. */
@@ -43,6 +43,9 @@ function SupplierForm({ supplier, me, onClose, onSaved }) {
     let value = e.target.value;
     if (field === "pincode") value = value.replace(/\D/g, "").slice(0, 6);
     if (field === "gstNumber") value = value.toUpperCase().replace(/\s/g, "").slice(0, 15);
+    if (field === "accountNumber") value = value.replace(/\D/g, "").slice(0, 20);
+    if (field === "ifsc") value = value.toUpperCase().replace(/\s/g, "").slice(0, 11);
+    if (field === "upiId") value = value.trim();
     if (field === "openingBalance") value = value.replace(/[^\d.,]/g, "");
     setForm((f) => ({ ...f, [field]: value }));
     if (save.error) save.reset();
@@ -116,6 +119,16 @@ function SupplierForm({ supplier, me, onClose, onSaved }) {
         <TextField {...field("city")} maxLength={100} placeholder="Pune" />
         <StateField {...field("state")} placeholder={t("suppliers.form.statePlaceholder")} />
         <TextField {...field("pincode")} inputMode="numeric" placeholder="411037" className="font-mono" />
+      </FormSection>
+
+      <FormSection title={t("suppliers.form.sectionPay")}>
+        <div className="sm:col-span-2">
+          <TextField {...field("upiId")} maxLength={100} inputMode="email" autoCapitalize="none" placeholder="dealer@okaxis" hint={t("suppliers.form.upiIdHint")} className="font-mono" />
+        </div>
+        <TextField {...field("accountHolder")} maxLength={100} />
+        <TextField {...field("bankName")} maxLength={100} placeholder="State Bank of India" />
+        <TextField {...field("accountNumber")} inputMode="numeric" className="font-mono" />
+        <TextField {...field("ifsc")} placeholder="SBIN0001234" className="font-mono uppercase" />
       </FormSection>
 
       <FormSection title={t("suppliers.form.sectionAccounts")}>

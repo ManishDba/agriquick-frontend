@@ -30,7 +30,8 @@ export const features = {
   delivery: flag(process.env.NEXT_PUBLIC_FEATURE_DELIVERY), // delivery partners + order assign
   notifications: true, // suchnayein (bell, center, pasand) hamesha chalu
   reviews: flag(process.env.NEXT_PUBLIC_FEATURE_REVIEWS), // customer reviews + ratings
-  reports: flag(process.env.NEXT_PUBLIC_FEATURE_REPORTS), // reports & analytics + kharche
+  reports: flag(process.env.NEXT_PUBLIC_FEATURE_REPORTS), // reports & analytics
+  expenses: flag(process.env.NEXT_PUBLIC_FEATURE_EXPENSES), // shop ke kharche ka register
   dashboard: flag(process.env.NEXT_PUBLIC_FEATURE_DASHBOARD), // role-wise dashboard widgets
   audit: flag(process.env.NEXT_PUBLIC_FEATURE_AUDIT), // activity / audit logs
   offers: flag(process.env.NEXT_PUBLIC_FEATURE_OFFERS), // offers / promotions

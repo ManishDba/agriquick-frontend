@@ -6,6 +6,7 @@ import { BackLink, Badge, Button, ErrorBanner, Icon, PageHeader, SegmentedContro
 import { useI18n } from "@/i18n";
 import { formErrors, formatMoney } from "@/lib/format";
 import { useGeneral, useModules, usePlans, useSaveGeneral, useSetModule } from "../api";
+import { moduleName } from "../moduleName";
 import { adminHref } from "../config/panel";
 
 // Platform settings (sirf super admin): aam settings, modules ka runtime switch, plans (subscription, future-ready).
@@ -91,7 +92,7 @@ function Modules() {
   const set = useSetModule();
   if (modules.error) return <ErrorBanner error={modules.error} onRetry={() => modules.refetch()} />;
   if (modules.isPending) return <SkeletonRows rows={6} />;
-  const toggle = (m) => set.mutate({ name: m.name, enabled: !m.enabled }, { onSuccess: () => notify.success(t(m.enabled ? "admin.modules.turnedOff" : "admin.modules.turnedOn", { name: t(`admin.moduleName.${m.name}`) })), onError: (e) => notify.error(e) });
+  const toggle = (m) => set.mutate({ name: m.name, enabled: !m.enabled }, { onSuccess: () => notify.success(t(m.enabled ? "admin.modules.turnedOff" : "admin.modules.turnedOn", { name: moduleName(t, m.name) })), onError: (e) => notify.error(e) });
   return (
     <section className="space-y-3">
       <p className="flex items-start gap-2 rounded-theme bg-accent/15 px-3 py-2 text-sm">
@@ -100,11 +101,11 @@ function Modules() {
       </p>
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {modules.data.map((m) => {
-          const name = t(`admin.moduleName.${m.name}`);
+          const name = moduleName(t, m.name);
           return (
             <li key={m.name} className="flex items-center justify-between gap-3 rounded-card border border-border bg-surface p-3 shadow-card">
               <span className="min-w-0">
-                <span className="block truncate font-semibold">{name.startsWith("admin.moduleName.") ? m.name : name}</span>
+                <span className="block truncate font-semibold">{name}</span>
                 <span className="mt-0.5 flex flex-wrap gap-1">
                   {m.core && <Badge tone="info">{t("admin.modules.core")}</Badge>}
                   {!m.envEnabled && <Badge tone="neutral">{t("admin.modules.envOff")}</Badge>}

@@ -15,7 +15,7 @@ import { khataNavigation } from "@/modules/khata/config/navigation";
 import { collectionsNavigation } from "@/modules/collections/config/navigation";
 import { deliveryNavigation } from "@/modules/delivery/config/navigation";
 import { reviewsNavigation } from "@/modules/reviews/config/navigation";
-import { reportsNavigation } from "@/modules/reports/config/navigation";
+import { expensesNavigation, reportsNavigation } from "@/modules/reports/config/navigation";
 import { getSettingsGroups, settingsHref } from "./settings";
 import { adminNavigation } from "@/modules/admin/config/panel";
 import { offersNavigation } from "@/modules/offers/config/navigation";
@@ -61,6 +61,7 @@ const sections = [
   { group: "grow", feature: "reviews", items: reviewsNavigation },
   { group: "grow", feature: "offers", items: offersNavigation },
   { group: "grow", feature: "complaints", items: complaintsNavigation },
+  { group: "grow", feature: "expenses", items: expensesNavigation },
   { group: "grow", feature: "reports", items: reportsNavigation },
 ];
 

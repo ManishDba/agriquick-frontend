@@ -18,6 +18,8 @@ import { useAuth } from "@/modules/auth";
 import { useI18n } from "@/i18n";
 import { formatDate, formatMoney } from "@/lib/format";
 import { useSupplier, useSupplierTransactions } from "../hooks/useSupplierQueries";
+import PaySupplierDialog from "./PaySupplierDialog";
+import { BankRows, CopyRow } from "./PayToDetails";
 import SupplierFormDialog from "./SupplierFormDialog";
 import SupplierStatusButton from "./SupplierStatusButton";
 import { Outstanding } from "./SuppliersManager";
@@ -38,6 +40,7 @@ function SupplierDetails({ supplierId }) {
   const notify = useNotify();
   const { data: s, error, isPending, refetch } = useSupplier(supplierId);
   const [editing, setEditing] = useState(false);
+  const [paying, setPaying] = useState(false);
 
   if (isPending) {
     return (
@@ -62,6 +65,9 @@ function SupplierDetails({ supplierId }) {
           <p className="text-sm text-muted">{[s.contactPerson, s.shop?.name].filter(Boolean).join(" · ")}</p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
+          <Button icon="wallet" onClick={() => setPaying(true)}>
+            {t("suppliers.pay.action")}
+          </Button>
           <Button variant="secondary" icon="edit" onClick={() => setEditing(true)}>
             {t("suppliers.detail.edit")}
           </Button>
@@ -137,7 +143,38 @@ function SupplierDetails({ supplierId }) {
         </Card>
       </div>
 
+      <Card title={t("suppliers.payTo.title")} icon="wallet">
+        {s.upiId || s.accountNumber ? (
+          <div className="grid gap-x-8 sm:grid-cols-2">
+            {s.upiId && (
+              <dl>
+                <CopyRow label={t("suppliers.form.upiId")} value={s.upiId} />
+              </dl>
+            )}
+            {s.accountNumber && <BankRows supplier={s} />}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted">{t("suppliers.payTo.empty")}</p>
+            <Button size="sm" variant="secondary" icon="plus" onClick={() => setEditing(true)}>
+              {t("suppliers.pay.addDetails")}
+            </Button>
+          </div>
+        )}
+      </Card>
+
       <TransactionHistory supplierId={s.id} />
+
+      {paying && (
+        <PaySupplierDialog
+          supplier={s}
+          onClose={() => setPaying(false)}
+          onEdit={() => {
+            setPaying(false);
+            setEditing(true);
+          }}
+        />
+      )}
 
       <SupplierFormDialog
         open={editing}

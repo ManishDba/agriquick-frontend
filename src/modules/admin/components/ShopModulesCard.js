@@ -3,6 +3,7 @@
 import { DetailCard, ErrorBanner, SkeletonRows, Switch, useNotify } from "@/components/ui";
 import { useI18n } from "@/i18n";
 import { useSetShopModule, useShopModules } from "../api";
+import { moduleAbout, moduleName } from "../moduleName";
 
 /** Super admin: is shop ko kaunse modules mile (toggle dabate hi save). Band = menu + API dono; data nahi mitta. */
 export default function ShopModulesCard({ shopId }) {
@@ -10,11 +11,11 @@ export default function ShopModulesCard({ shopId }) {
   const notify = useNotify();
   const query = useShopModules(shopId);
   const set = useSetShopModule(shopId);
-  const nameOf = (m) => t(`admin.moduleName.${m}`);
+  const nameOf = (m) => moduleName(t, m);
   const note = (m) => {
     if (!m.platformOn) return t("admin.shopModules.offEverywhere");
     if (m.on && m.needs.length) return t("admin.shopModules.needs", { names: m.needs.map(nameOf).join(", ") });
-    return t(`admin.shopModules.about.${m.name}`);
+    return moduleAbout(t, m.name);
   };
   const toggle = (m, enabled) =>
     set.mutate(

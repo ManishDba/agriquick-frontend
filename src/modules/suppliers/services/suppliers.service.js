@@ -16,4 +16,5 @@ export const getSupplier = (id) => api.get(`/suppliers/${id}`);
 export const listSupplierTransactions = (id, params) => api.get(`/suppliers/${id}/transactions${query(params)}`);
 export const createSupplier = (data) => api.post("/suppliers", data);
 export const updateSupplier = (id, data) => api.patch(`/suppliers/${id}`, data);
+export const paySupplier = (id, data) => api.post(`/suppliers/${id}/payments`, data);
 export const setSupplierStatus = (id, status) => api.patch(`/suppliers/${id}/status`, { status });

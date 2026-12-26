@@ -7,6 +7,7 @@ import { Button, Icon, PageHeader, useNotify } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { ShopFilterSelect } from "@/modules/shops";
 import { useI18n } from "@/i18n";
+import { isFeatureEnabled } from "@/config/features";
 import { useExportReport } from "../hooks/useReports";
 import { reportsHref } from "../config/navigation";
 import { TABS } from "../config/reportOptions";
@@ -47,7 +48,7 @@ export default function ReportsPage() {
         description={isPlatform ? t("reports.descriptionPlatform") : t("reports.description")}
         actions={
           <>
-            {can("expense.manage") && (
+            {can("expense.manage") && isFeatureEnabled("expenses") && (
               <Link href={reportsHref.expenses} className="inline-flex items-center gap-1.5 rounded-theme border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold hover:border-primary hover:text-primary">
                 <Icon name="wallet" size={14} />
                 {t("reports.nav.expenses")}

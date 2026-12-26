@@ -22,3 +22,4 @@ export { default as ImageField } from "./ImageField";
 export { default as FormSection } from "./FormSection";
 export { DetailCard, DetailItem } from "./DetailCard";
 export { default as SearchSelect } from "./SearchSelect";
+export { default as QrCode } from "./QrCode";

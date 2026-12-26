@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ErrorBanner, Icon, SegmentedControl, SkeletonRows, controlClass, SearchInput } from "@/components/ui";
 import { useAuth } from "@/modules/auth";
 import { useI18n } from "@/i18n";
+import { isFeatureEnabled } from "@/config/features";
 import { formatMoney, formatQty } from "@/lib/format";
 import { useReport } from "../hooks/useReports";
 import { reportsHref } from "../config/navigation";
@@ -178,7 +179,7 @@ export function ProfitTab({ filters }) {
             format={money}
             emptyText={t("reports.noExpenses")}
             action={
-              can("expense.manage") && (
+              can("expense.manage") && isFeatureEnabled("expenses") && (
                 <Link href={reportsHref.expenses} className="text-sm font-semibold text-primary hover:underline">
                   {t("reports.manageExpenses")}
                 </Link>
@@ -225,9 +226,11 @@ export function PurchasesTab({ filters }) {
               format={money}
               emptyText={t("reports.noExpenses")}
               action={
-                <Link href={reportsHref.expenses} className="text-sm font-semibold text-primary hover:underline">
-                  {t("reports.manageExpenses")}
-                </Link>
+                isFeatureEnabled("expenses") && (
+                  <Link href={reportsHref.expenses} className="text-sm font-semibold text-primary hover:underline">
+                    {t("reports.manageExpenses")}
+                  </Link>
+                )
               }
             />
             <DataTable table={d.tables[0]} title={t("reports.tables.expenses")} />

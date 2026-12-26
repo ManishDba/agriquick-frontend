@@ -48,3 +48,12 @@ export const useSaveSupplier = () =>
 
 export const useSetSupplierStatus = () =>
   useSupplierMutation(({ id, status }) => suppliersService.setSupplierStatus(id, status));
+
+/** Supplier ko diya paisa: purchase orders ka baaki bhi badalta hai */
+export const usePaySupplier = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }) => suppliersService.paySupplier(id, data),
+    onSuccess: () => ["suppliers", "purchases", "dashboard", "reports"].forEach((key) => queryClient.invalidateQueries({ queryKey: [key] })),
+  });
+};
